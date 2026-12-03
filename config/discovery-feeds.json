@@ -1,0 +1,66 @@
+[
+  {
+    "name": "2hacc/TVBox",
+    "url": "https://raw.githubusercontent.com/2hacc/TVBox/main/h/h.json",
+    "tiers": ["full"],
+    "verified": "2026-12-04",
+    "endpoints": 34,
+    "note": "单文件产出最多，28 KB"
+  },
+  {
+    "name": "qist/99188",
+    "url": "https://raw.githubusercontent.com/qist/tvbox/master/99188.json",
+    "tiers": ["full"],
+    "verified": "2026-12-04",
+    "endpoints": 23,
+    "note": "17 KB"
+  },
+  {
+    "name": "jifeng250/tvbox-sources",
+    "url": "https://raw.githubusercontent.com/jifeng250/tvbox-sources/main/tvbox.json",
+    "tiers": ["full"],
+    "verified": "2026-12-04",
+    "endpoints": 19,
+    "note": "335 KB，体积最大但站点数最多（1276）"
+  },
+  {
+    "name": "niubihu1/tvbox",
+    "url": "https://raw.githubusercontent.com/niubihu1/tvbox/main/1.json",
+    "tiers": ["full"],
+    "verified": "2026-12-04",
+    "endpoints": 18,
+    "note": "97 KB"
+  },
+  {
+    "name": "yw88075/tvbox",
+    "url": "https://raw.githubusercontent.com/yw88075/tvbox/main/yw.json",
+    "tiers": ["full"],
+    "verified": "2026-12-04",
+    "endpoints": 17,
+    "note": "45 KB"
+  },
+  {
+    "name": "qist/jsm",
+    "url": "https://raw.githubusercontent.com/qist/tvbox/master/jsm.json",
+    "tiers": ["full"],
+    "verified": "2026-12-04",
+    "endpoints": 15,
+    "note": "48 KB"
+  },
+  {
+    "name": "jifeng250/curated",
+    "url": "https://raw.githubusercontent.com/jifeng250/tvbox-sources/main/curated.json",
+    "tiers": ["full"],
+    "verified": "2026-12-04",
+    "endpoints": 15,
+    "note": "33 KB，作者精选"
+  },
+  {
+    "name": "liu673cn/box",
+    "url": "https://raw.githubusercontent.com/liu673cn/box/main/m.json",
+    "tiers": ["full"],
+    "verified": "2026-12-04",
+    "endpoints": 12,
+    "note": "56 KB，顶部带 // 注释（不影响正则提取）"
+  }
+]

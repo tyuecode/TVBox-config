@@ -1,0 +1,21 @@
+# 依赖与构建
+node_modules/
+.wrangler/
+dist/
+*.log
+
+# 本地机密
+.admin-token
+.env
+.env.*
+.dev.vars
+token.txt
+
+# 系统
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# 临时
+*.tmp
+temp/

@@ -1,0 +1,619 @@
+{
+  "spider": "https://cdn.gitcode.net/qq_26898231/TVBox/-/raw/main/JAR/XC.jar;md5;e53eb37c4dc3dce1c8ee0c996ca3a024",
+  "sites": [
+    {
+      "key": "dyttzy",
+      "name": "电影天堂",
+      "type": 1,
+      "api": "https://tyue.cc.cd/?url=http%3A%2F%2Fcaiji.dyttzyapi.com%2Fapi.php%2Fprovide%2Fvod%2F",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "changeable": 1,
+      "ext": "http://caiji.dyttzyapi.com"
+    },
+    {
+      "key": "bfzy",
+      "name": "暴风资源",
+      "type": 1,
+      "api": "https://tyue.cc.cd/?url=https%3A%2F%2Fbfzyapi.com%2Fapi.php%2Fprovide%2Fvod%2F",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "changeable": 1
+    },
+    {
+      "key": "tyyszy",
+      "name": "天涯资源",
+      "type": 1,
+      "api": "https://tyue.cc.cd/?url=https%3A%2F%2Ftyyszy.com%2Fapi.php%2Fprovide%2Fvod%2F",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "changeable": 1
+    },
+    {
+      "key": "ffzy",
+      "name": "非凡影视",
+      "type": 1,
+      "api": "https://tyue.cc.cd/?url=https%3A%2F%2Fapi.ffzyapi.com%2Fapi.php%2Fprovide%2Fvod%2F",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "changeable": 1,
+      "ext": "http://ffzy5.tv"
+    },
+    {
+      "key": "zy360",
+      "name": "360资源",
+      "type": 1,
+      "api": "https://tyue.cc.cd/?url=https%3A%2F%2F360zy.com%2Fapi.php%2Fprovide%2Fvod%2F",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "changeable": 1
+    },
+    {
+      "key": "maotaizy",
+      "name": "茅台资源",
+      "type": 1,
+      "api": "https://tyue.cc.cd/?url=https%3A%2F%2Fcaiji.maotaizy.cc%2Fapi.php%2Fprovide%2Fvod%2F",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "changeable": 1
+    },
+    {
+      "key": "wolong",
+      "name": "卧龙资源",
+      "type": 1,
+      "api": "https://tyue.cc.cd/?url=https%3A%2F%2Fwolongzyw.com%2Fapi.php%2Fprovide%2Fvod%2F",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "changeable": 1
+    },
+    {
+      "key": "jisu",
+      "name": "极速资源",
+      "type": 1,
+      "api": "https://tyue.cc.cd/?url=https%3A%2F%2Fjszyapi.com%2Fapi.php%2Fprovide%2Fvod%2F",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "changeable": 1,
+      "ext": "https://jszyapi.com"
+    },
+    {
+      "key": "dbzy",
+      "name": "豆瓣资源",
+      "type": 1,
+      "api": "https://tyue.cc.cd/?url=https%3A%2F%2Fdbzy.tv%2Fapi.php%2Fprovide%2Fvod%2F",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "changeable": 1
+    },
+    {
+      "key": "mozhua",
+      "name": "魔爪资源",
+      "type": 1,
+      "api": "https://tyue.cc.cd/?url=https%3A%2F%2Fmozhuazy.com%2Fapi.php%2Fprovide%2Fvod%2F",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "changeable": 1
+    },
+    {
+      "key": "mdzy",
+      "name": "魔都资源",
+      "type": 1,
+      "api": "https://tyue.cc.cd/?url=https%3A%2F%2Fwww.mdzyapi.com%2Fapi.php%2Fprovide%2Fvod%2F",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "changeable": 1
+    },
+    {
+      "key": "zuid",
+      "name": "最大资源",
+      "type": 1,
+      "api": "https://tyue.cc.cd/?url=https%3A%2F%2Fapi.zuidapi.com%2Fapi.php%2Fprovide%2Fvod%2F",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "changeable": 1
+    },
+    {
+      "key": "yinghua",
+      "name": "樱花资源",
+      "type": 1,
+      "api": "https://tyue.cc.cd/?url=https%3A%2F%2Fm3u8.apiyhzy.com%2Fapi.php%2Fprovide%2Fvod%2F",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "changeable": 1
+    },
+    {
+      "key": "wujin",
+      "name": "无尽资源",
+      "type": 1,
+      "api": "https://tyue.cc.cd/?url=https%3A%2F%2Fapi.wujinapi.me%2Fapi.php%2Fprovide%2Fvod%2F",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "changeable": 1
+    },
+    {
+      "key": "wwzy",
+      "name": "旺旺短剧",
+      "type": 1,
+      "api": "https://tyue.cc.cd/?url=https%3A%2F%2Fwwzy.tv%2Fapi.php%2Fprovide%2Fvod%2F",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "changeable": 1
+    },
+    {
+      "key": "ikun",
+      "name": "iKun资源",
+      "type": 1,
+      "api": "https://tyue.cc.cd/?url=https%3A%2F%2Fikunzyapi.com%2Fapi.php%2Fprovide%2Fvod%2F",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "changeable": 1
+    },
+    {
+      "key": "lzi",
+      "name": "量子资源",
+      "type": 1,
+      "api": "https://tyue.cc.cd/?url=https%3A%2F%2Fcj.lziapi.com%2Fapi.php%2Fprovide%2Fvod%2F",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "changeable": 1
+    },
+    {
+      "key": "bdzy",
+      "name": "百度资源",
+      "type": 1,
+      "api": "https://tyue.cc.cd/?url=https%3A%2F%2Fapi.apibdzy.com%2Fapi.php%2Fprovide%2Fvod%2F",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "changeable": 1
+    },
+    {
+      "key": "hongniuzy",
+      "name": "红牛资源",
+      "type": 1,
+      "api": "https://tyue.cc.cd/?url=https%3A%2F%2Fwww.hongniuzy2.com%2Fapi.php%2Fprovide%2Fvod%2F",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "changeable": 1
+    },
+    {
+      "key": "xinlangaa",
+      "name": "新浪资源",
+      "type": 1,
+      "api": "https://tyue.cc.cd/?url=https%3A%2F%2Fapi.xinlangapi.com%2Fxinlangapi.php%2Fprovide%2Fvod%2F",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "changeable": 1
+    },
+    {
+      "key": "ckzy",
+      "name": "CK资源",
+      "type": 1,
+      "api": "https://tyue.cc.cd/?url=https%3A%2F%2Fckzy.me%2Fapi.php%2Fprovide%2Fvod%2F",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "changeable": 1,
+      "ext": "https://ckzy.me"
+    },
+    {
+      "key": "ukuapi",
+      "name": "U酷资源",
+      "type": 1,
+      "api": "https://tyue.cc.cd/?url=https%3A%2F%2Fapi.ukuapi.com%2Fapi.php%2Fprovide%2Fvod%2F",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "changeable": 1,
+      "ext": "https://api.ukuapi.com"
+    },
+    {
+      "key": "1080zyk",
+      "name": "1080资源",
+      "type": 1,
+      "api": "https://tyue.cc.cd/?url=https%3A%2F%2Fapi.1080zyku.com%2Finc%2Fapijson.php%2F",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "changeable": 1,
+      "ext": "https://api.1080zyku.com"
+    },
+    {
+      "key": "hhzyapi",
+      "name": "豪华资源",
+      "type": 1,
+      "api": "https://tyue.cc.cd/?url=https%3A%2F%2Fhhzyapi.com%2Fapi.php%2Fprovide%2Fvod%2F",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "changeable": 1,
+      "ext": "https://hhzyapi.com"
+    },
+    {
+      "key": "subocaiji",
+      "name": "速博资源",
+      "type": 1,
+      "api": "https://tyue.cc.cd/?url=https%3A%2F%2Fsubocaiji.com%2Fapi.php%2Fprovide%2Fvod%2F",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "changeable": 1
+    },
+    {
+      "key": "p2100",
+      "name": "飘零资源",
+      "type": 1,
+      "api": "https://tyue.cc.cd/?url=https%3A%2F%2Fp2100.net%2Fapi.php%2Fprovide%2Fvod%2F",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "changeable": 1,
+      "ext": "https://p2100.net"
+    },
+    {
+      "key": "aqyzy",
+      "name": "爱奇艺",
+      "type": 1,
+      "api": "https://tyue.cc.cd/?url=https%3A%2F%2Fiqiyizyapi.com%2Fapi.php%2Fprovide%2Fvod%2F",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "changeable": 1,
+      "ext": "https://iqiyizyapi.com"
+    },
+    {
+      "key": "yzzy",
+      "name": "优质资源",
+      "type": 1,
+      "api": "https://tyue.cc.cd/?url=https%3A%2F%2Fapi.yzzy-api.com%2Finc%2Fapijson.php%2F",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "changeable": 1
+    },
+    {
+      "key": "rycj",
+      "name": "如意资源",
+      "type": 1,
+      "api": "https://tyue.cc.cd/?url=https%3A%2F%2Fcj.rycjapi.com%2Fapi.php%2Fprovide%2Fvod%2F",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "changeable": 1
+    },
+    {
+      "key": "jinyingzy",
+      "name": "金鹰点播",
+      "type": 1,
+      "api": "https://tyue.cc.cd/?url=https%3A%2F%2Fjinyingzy.com%2Fapi.php%2Fprovide%2Fvod%2F",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "changeable": 1,
+      "ext": "https://jinyingzy.com"
+    },
+    {
+      "key": "guangsuapi",
+      "name": "光速资源",
+      "type": 1,
+      "api": "https://tyue.cc.cd/?url=https%3A%2F%2Fapi.guangsuapi.com%2Fapi.php%2Fprovide%2Fvod%2F",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "changeable": 1,
+      "ext": "https://api.guangsuapi.com"
+    },
+    {
+      "key": "www_maoyanzy_com",
+      "name": "🎬猫眼资源",
+      "type": 1,
+      "api": "https://tyue.cc.cd/?url=https%3A%2F%2Fapi.maoyanapi.top%2Fapi.php%2Fprovide%2Fvod",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "changeable": 1,
+      "ext": "https://www.maoyanzy.com"
+    },
+    {
+      "key": "api_wwzy_tv",
+      "name": "🎬旺旺资源",
+      "type": 1,
+      "api": "https://tyue.cc.cd/?url=https%3A%2F%2Fapi.wwzy.tv%2Fapi.php%2Fprovide%2Fvod",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "changeable": 1,
+      "ext": "https://api.wwzy.tv"
+    },
+    {
+      "key": "api_ukuapi88_com",
+      "name": "🎬U酷影视",
+      "type": 1,
+      "api": "https://tyue.cc.cd/?url=https%3A%2F%2Fapi.ukuapi88.com%2Fapi.php%2Fprovide%2Fvod",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "changeable": 1,
+      "ext": "https://www.ukuzy.com"
+    },
+    {
+      "key": "caiji_moduapi_cc",
+      "name": "🎬魔都动漫",
+      "type": 1,
+      "api": "https://tyue.cc.cd/?url=https%3A%2F%2Fcaiji.moduapi.cc%2Fapi.php%2Fprovide%2Fvod",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "changeable": 1,
+      "ext": "https://caiji.moduapi.cc"
+    },
+    {
+      "key": "91md_me",
+      "name": "🔞麻豆视频",
+      "type": 1,
+      "api": "https://tyue.cc.cd/?url=https%3A%2F%2F91md.me%2Fapi.php%2Fprovide%2Fvod",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "changeable": 1,
+      "ext": "https://91md.me"
+    },
+    {
+      "key": "155zy2_com",
+      "name": "🔞155-资源",
+      "type": 1,
+      "api": "https://tyue.cc.cd/?url=https%3A%2F%2F155api.com%2Fapi.php%2Fprovide%2Fvod",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "changeable": 1,
+      "ext": "https://155zy2.com"
+    },
+    {
+      "key": "apiyutu_com",
+      "name": "🔞玉兔资源",
+      "type": 1,
+      "api": "https://tyue.cc.cd/?url=https%3A%2F%2Fapiyutu.com%2Fapi.php%2Fprovide%2Fvod",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "changeable": 1,
+      "ext": "https://apiyutu.com"
+    },
+    {
+      "key": "fhapi9_com",
+      "name": "🔞番号资源",
+      "type": 1,
+      "api": "https://tyue.cc.cd/?url=http%3A%2F%2Ffhapi9.com%2Fapi.php%2Fprovide%2Fvod",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "changeable": 1,
+      "ext": "http://fhapi9.com"
+    },
+    {
+      "key": "apilsbzy1_com",
+      "name": "🔞-老色逼-",
+      "type": 1,
+      "api": "https://tyue.cc.cd/?url=https%3A%2F%2Fapilsbzy1.com%2Fapi.php%2Fprovide%2Fvod",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "changeable": 1,
+      "ext": "https://apilsbzy1.com"
+    },
+    {
+      "key": "xiaojizy_live",
+      "name": "🔞小鸡资源",
+      "type": 1,
+      "api": "https://tyue.cc.cd/?url=https%3A%2F%2Fapi.xiaojizy.live%2Fprovide%2Fvod",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "changeable": 1,
+      "ext": "https://xiaojizy.live"
+    },
+    {
+      "key": "hsckzy_xyz",
+      "name": "🔞黄色仓库",
+      "type": 1,
+      "api": "https://tyue.cc.cd/?url=https%3A%2F%2Fhsckzy.xyz%2Fapi.php%2Fprovide%2Fvod",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "changeable": 1,
+      "ext": "https://hsckzy.xyz"
+    },
+    {
+      "key": "apidanaizi_com",
+      "name": "🔞-大奶子-",
+      "type": 1,
+      "api": "https://tyue.cc.cd/?url=https%3A%2F%2Fapidanaizi.com%2Fapi.php%2Fprovide%2Fvod",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "changeable": 1,
+      "ext": "https://apidanaizi.com"
+    },
+    {
+      "key": "jkunzyapi_com",
+      "name": "🔞jkun资源",
+      "type": 1,
+      "api": "https://tyue.cc.cd/?url=https%3A%2F%2Fjkunzyapi.com%2Fapi.php%2Fprovide%2Fvod",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "changeable": 1,
+      "ext": "https://jkunzyapi.com"
+    },
+    {
+      "key": "lbapi9_com",
+      "name": "🔞乐播资源",
+      "type": 1,
+      "api": "https://tyue.cc.cd/?url=https%3A%2F%2Flbapi9.com%2Fapi.php%2Fprovide%2Fvod",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "changeable": 1,
+      "ext": "https://lbapi9.com"
+    },
+    {
+      "key": "naixxzy_com",
+      "name": "🔞奶香资源",
+      "type": 1,
+      "api": "https://tyue.cc.cd/?url=https%3A%2F%2FNaixxzy.com%2Fapi.php%2Fprovide%2Fvod",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "changeable": 1,
+      "ext": "https://Naixxzy.com"
+    },
+    {
+      "key": "slapibf_com",
+      "name": "🔞森林资源",
+      "type": 1,
+      "api": "https://tyue.cc.cd/?url=https%3A%2F%2Fbeiyong.slapibf.com%2Fapi.php%2Fprovide%2Fvod",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "changeable": 1,
+      "ext": "https://slapibf.com"
+    },
+    {
+      "key": "apilj_com",
+      "name": "🔞辣椒资源",
+      "type": 1,
+      "api": "https://tyue.cc.cd/?url=https%3A%2F%2Fapilj.com%2Fapi.php%2Fprovide%2Fvod",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "changeable": 1,
+      "ext": "https://apilj.com"
+    },
+    {
+      "key": "shayuapi_com",
+      "name": "🔞鲨鱼资源",
+      "type": 1,
+      "api": "https://tyue.cc.cd/?url=https%3A%2F%2Fshayuapi.com%2Fapi.php%2Fprovide%2Fvod",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "changeable": 1,
+      "ext": "https://shayuapi.com"
+    },
+    {
+      "key": "didizy_com",
+      "name": "🔞滴滴资源",
+      "type": 1,
+      "api": "https://tyue.cc.cd/?url=https%3A%2F%2Fapi.ddapi.cc%2Fapi.php%2Fprovide%2Fvod",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "changeable": 1,
+      "ext": "https://didizy.com"
+    },
+    {
+      "key": "heiliaozy_cc",
+      "name": "🔞黑料资源",
+      "type": 1,
+      "api": "https://tyue.cc.cd/?url=https%3A%2F%2Fwww.heiliaozyapi.com%2Fapi.php%2Fprovide%2Fvod",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "changeable": 1,
+      "ext": "https://heiliaozy.cc"
+    },
+    {
+      "key": "thzy8_me",
+      "name": "🔞桃花资源",
+      "type": 1,
+      "api": "https://tyue.cc.cd/?url=https%3A%2F%2Fthzy1.me%2Fapi.php%2Fprovide%2Fvod",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "changeable": 1,
+      "ext": "https://thzy8.me"
+    },
+    {
+      "key": "www_jingpinx_com",
+      "name": "🔞精品资源",
+      "type": 1,
+      "api": "https://tyue.cc.cd/?url=https%3A%2F%2Fwww.jingpinx.com%2Fapi.php%2Fprovide%2Fvod",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "changeable": 1,
+      "ext": "https://www.jingpinx.com"
+    },
+    {
+      "key": "souavzyw_com",
+      "name": "🔞souavZY",
+      "type": 1,
+      "api": "https://tyue.cc.cd/?url=https%3A%2F%2Fapi.souavzyw.net%2Fapi.php%2Fprovide%2Fvod",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "changeable": 1,
+      "ext": "https://api.souavzyw.net"
+    }
+  ],
+  "lives": [
+    {
+      "name": "Summer-TV同款直播(iptv-api每日更新)",
+      "type": 0,
+      "url": "https://raw.githubusercontent.com/10000ge10000/iptv-api/refs/heads/master/output/user_result.m3u",
+      "epg": "https://epg.112114.eu.org/?ch={name}&date={date}"
+    },
+    {
+      "name": "公开IPTV源IPv4(txt)",
+      "type": 0,
+      "url": "https://live.zbds.top/tv/iptv4.txt",
+      "epg": "https://epg.112114.eu.org/?ch={name}&date={date}"
+    }
+  ],
+  "parses": [
+    {
+      "name": "极速解析",
+      "type": 0,
+      "url": "https://jx.xmflv.com/?url=",
+      "ext": {
+        "flag": [
+          "all"
+        ]
+      }
+    },
+    {
+      "name": "Json并发",
+      "type": 2,
+      "url": "Parallel"
+    }
+  ],
+  "flags": [
+    "youku",
+    "qq",
+    "iqiyi",
+    "qiyi",
+    "letv",
+    "sohu",
+    "mgtv"
+  ]
+}

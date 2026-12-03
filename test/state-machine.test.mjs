@@ -1,0 +1,311 @@
+/**
+ * 状态机单元测试 — 不联网，纯逻辑
+ * 运行：node test/state-machine.test.mjs
+ */
+
+import {
+  applyProbeResults,
+  promoteFromPool,
+  prunePool,
+  PURGE_THRESHOLD,
+  STATUS,
+} from '../scripts/lib/registry.mjs'
+import { isHealthy, isConfirmedDead, isUnreachable, VERDICT } from '../scripts/lib/health.mjs'
+import { renderTier, validateSubscription, SHARED_TEMPLATE } from '../scripts/lib/render.mjs'
+
+let pass = 0
+let fail = 0
+const failures = []
+
+function check(name, cond, detail) {
+  if (cond) {
+    pass++
+    console.log(`  ok   ${name}`)
+  } else {
+    fail++
+    failures.push({ name, detail })
+    console.log(`  FAIL ${name}${detail ? '  → ' + detail : ''}`)
+  }
+}
+
+function eq(name, actual, expected) {
+  const a = JSON.stringify(actual)
+  const e = JSON.stringify(expected)
+  check(name, a === e, a !== e ? `期望 ${e}，实际 ${a}` : '')
+}
+
+function mkSource(key, status = STATUS.ACTIVE, failStreak = 0, tiers = ['full'], extra = {}) {
+  return {
+    key,
+    name: key,
+    api: `https://${key}/api.php/provide/vod`,
+    isAdult: false,
+    tiers,
+    status,
+    failStreak,
+    site: { key, name: key, type: 1, api: `https://${key}/api.php/provide/vod` },
+    ...extra,
+  }
+}
+
+function mkResult(key, verdict) {
+  return { key, verdict, status: verdict === VERDICT.OK ? 200 : 500, items: verdict === VERDICT.OK ? 20 : 0, note: '' }
+}
+
+console.log('\n=== 1. verdict 分类 ===')
+check('ok 是健康', isHealthy(VERDICT.OK))
+check('nolist 不健康', !isHealthy(VERDICT.NO_LIST))
+check('NOT_JSON 是确认死亡', isConfirmedDead(VERDICT.NOT_JSON))
+check('HTTP_ERR 是确认死亡', isConfirmedDead(VERDICT.HTTP_ERR))
+check('NO_LIST 是确认死亡', isConfirmedDead(VERDICT.NO_LIST))
+check('LIST_ONLY 是确认死亡', isConfirmedDead(VERDICT.LIST_ONLY))
+check('LIST_ONLY 不健康', !isHealthy(VERDICT.LIST_ONLY))
+check('TIMEOUT 不是确认死亡', !isConfirmedDead(VERDICT.TIMEOUT))
+check('NETWORK 不是确认死亡', !isConfirmedDead(VERDICT.NETWORK))
+check('TIMEOUT 属于 unreachable', isUnreachable(VERDICT.TIMEOUT))
+check('NETWORK 属于 unreachable', isUnreachable(VERDICT.NETWORK))
+check('OK 既不是死也不是不可达', !isConfirmedDead(VERDICT.OK) && !isUnreachable(VERDICT.OK))
+
+console.log('\n=== 2. 确认死亡才计数 ===')
+{
+  let srcs = [mkSource('a')]
+  for (let d = 1; d <= 3; d++) {
+    srcs = applyProbeResults(srcs, [mkResult('a', VERDICT.NOT_JSON)], `2026-12-0${d}`).sources
+  }
+  eq('返回网页3天 → failStreak=3', srcs[0].failStreak, 3)
+  eq('状态 degraded', srcs[0].status, STATUS.DEGRADED)
+}
+
+console.log('\n=== 3. 满 7 天剔除 ===')
+{
+  let srcs = [mkSource('a')]
+  let lastPurged = null
+  for (let d = 1; d <= PURGE_THRESHOLD; d++) {
+    const r = applyProbeResults(srcs, [mkResult('a', VERDICT.HTTP_ERR)], `2026-12-0${d}`)
+    srcs = r.sources
+    lastPurged = r.purged
+    if (d < PURGE_THRESHOLD) check(`第${d}天未剔除`, r.purged.length === 0)
+  }
+  eq('第7天状态 = purged', srcs[0].status, STATUS.PURGED)
+  eq('第7天进墓园', lastPurged.length, 1)
+}
+
+console.log('\n=== 4. 连不上不计数（防误杀核心）===')
+{
+  let srcs = [mkSource('a')]
+  for (let d = 1; d <= 10; d++) {
+    srcs = applyProbeResults(srcs, [mkResult('a', VERDICT.NETWORK)], `2026-12-${String(d).padStart(2, '0')}`).sources
+  }
+  eq('连续10天连不上 failStreak 仍为 0', srcs[0].failStreak, 0)
+  check('状态未被剔除', srcs[0].status !== STATUS.PURGED)
+  eq('unreachableStreak=10', srcs[0].unreachableStreak, 10)
+}
+
+console.log('\n=== 5. 连不上 + 交叉复核确认 → 才计数 ===')
+{
+  let srcs = [mkSource('a')]
+  const confirmedDead = new Set(['a'])
+  for (let d = 1; d <= PURGE_THRESHOLD; d++) {
+    srcs = applyProbeResults(srcs, [mkResult('a', VERDICT.TIMEOUT)], `2026-12-0${d}`, { confirmedDead }).sources
+  }
+  eq('复核确认后 7 天剔除', srcs[0].status, STATUS.PURGED)
+  eq('failStreak=7', srcs[0].failStreak, PURGE_THRESHOLD)
+}
+
+console.log('\n=== 6. 本机全不通但云端可用 → 不会被删（真实场景）===')
+{
+  // 模拟 2026-12-04 的情况：23 个源本机不通，但云端可用
+  const srcs = Array.from({ length: 23 }, (_, i) => mkSource(`blocked${i}`))
+  const results = srcs.map((s) => mkResult(s.key, VERDICT.NETWORK))
+
+  let cur = srcs
+  for (let d = 1; d <= 10; d++) {
+    const r = applyProbeResults(cur, results, `2026-12-${String(d).padStart(2, '0')}`)
+    cur = r.sources
+    if (d === 10) {
+      eq('10天后仍无剔除', r.purged.length, 0)
+      eq('10天后仍在订阅里', cur.filter((s) => s.status !== STATUS.PURGED).length, 23)
+    }
+  }
+  check('全部仍存活', cur.every((s) => s.status !== STATUS.PURGED))
+}
+
+console.log('\n=== 7. 中途恢复清零 ===')
+{
+  let srcs = [mkSource('a')]
+  for (let d = 1; d <= 3; d++) {
+    srcs = applyProbeResults(srcs, [mkResult('a', VERDICT.HTTP_ERR)], `2026-12-0${d}`).sources
+  }
+  const r = applyProbeResults(srcs, [mkResult('a', VERDICT.OK)], '2026-12-04')
+  eq('恢复后 active', r.sources[0].status, STATUS.ACTIVE)
+  eq('恢复后 failStreak=0', r.sources[0].failStreak, 0)
+  eq('恢复名单有它', r.recovered.length, 1)
+}
+
+console.log('\n=== 8. 已剔除的不重复剔除 ===')
+{
+  const srcs = [mkSource('a', STATUS.PURGED, 7)]
+  const r = applyProbeResults(srcs, [mkResult('a', VERDICT.TIMEOUT)], '2026-12-10')
+  eq('不再进 purged 名单', r.purged.length, 0)
+  eq('状态保持', r.sources[0].status, STATUS.PURGED)
+}
+
+console.log('\n=== 9. 未测到的源原样保留 ===')
+{
+  const srcs = [mkSource('a'), mkSource('b')]
+  const r = applyProbeResults(srcs, [mkResult('a', VERDICT.OK)], '2026-12-04')
+  eq('b 状态不变', r.sources[1].status, STATUS.ACTIVE)
+  eq('b failStreak 不变', r.sources[1].failStreak, 0)
+}
+
+console.log('\n=== 10. 备源池补位 ===')
+{
+  const srcs = [mkSource('dead', STATUS.PURGED, 7)]
+  const pool = [
+    { key: 'good1', name: 'good1', api: 'https://g1/api', tiers: ['full'], healthOk: true, lastOk: '2026-12-03' },
+    { key: 'good2', name: 'good2', api: 'https://g2/api', tiers: ['lite'], healthOk: true, lastOk: '2026-12-02' },
+    { key: 'bad', name: 'bad', api: 'https://b/api', tiers: ['full'], healthOk: false, lastOk: null },
+  ]
+  const r = promoteFromPool(srcs, pool, '2026-12-04', { slots: 2 })
+  check('补位了', r.promoted.length > 0)
+  check('补的源 active', r.sources.find((s) => s.key === 'good1')?.status === STATUS.ACTIVE)
+  check('坏的不补', !r.sources.find((s) => s.key === 'bad'))
+  check('补过的出池', !r.pool.find((p) => p.key === 'good1'))
+  check('坏的留池', !!r.pool.find((p) => p.key === 'bad'))
+}
+
+console.log('\n=== 10b. 补位数量受 slots 约束（不膨胀）===')
+{
+  const srcs = [mkSource('dead', STATUS.PURGED, 7)]
+  const pool = [
+    { key: 'g1', name: 'g1', api: 'https://g1', tiers: ['lite', 'adult', 'full'], healthOk: true, lastOk: '2026-12-03' },
+    { key: 'g2', name: 'g2', api: 'https://g2', tiers: ['lite', 'adult', 'full'], healthOk: true, lastOk: '2026-12-03' },
+    { key: 'g3', name: 'g3', api: 'https://g3', tiers: ['lite', 'adult', 'full'], healthOk: true, lastOk: '2026-12-03' },
+  ]
+  eq('slots=1 补 1 个', promoteFromPool(srcs, pool, '2026-12-04', { slots: 1 }).promoted.length, 1)
+  eq('slots=2 补 2 个', promoteFromPool(srcs, pool, '2026-12-04', { slots: 2 }).promoted.length, 2)
+  eq('slots=0 不补', promoteFromPool(srcs, pool, '2026-12-04', { slots: 0 }).promoted.length, 0)
+}
+
+console.log('\n=== 11. 池子空不硬凑 ===')
+{
+  const srcs = [mkSource('dead', STATUS.PURGED, 7)]
+  const pool = [{ key: 'x', name: 'x', api: 'https://x', tiers: ['full'], healthOk: false }]
+  const r = promoteFromPool(srcs, pool, '2026-12-04')
+  eq('没有补位', r.promoted.length, 0)
+  eq('源数量不变', r.sources.length, 1)
+}
+
+console.log('\n=== 12. 不重复添加已在表里的源 ===')
+{
+  const srcs = [mkSource('a')]
+  const pool = [{ key: 'a', name: 'a', api: 'https://a', tiers: ['full'], healthOk: true, lastOk: '2026-12-03' }]
+  const r = promoteFromPool(srcs, pool, '2026-12-04')
+  eq('没有重复', r.promoted.length, 0)
+}
+
+console.log('\n=== 13. 池子淘汰 ===')
+{
+  const pool = [
+    { key: 'ok', api: 'https://ok', failStreak: 5 },
+    { key: 'bad', api: 'https://bad', failStreak: 13 },
+    { key: 'fresh', api: 'https://fresh', failStreak: 0 },
+  ]
+  const results = [
+    { key: 'ok', verdict: VERDICT.OK },
+    { key: 'bad', verdict: VERDICT.TIMEOUT },
+    { key: 'fresh', verdict: VERDICT.TIMEOUT },
+  ]
+  const pruned = prunePool(pool, results, '2026-12-04')
+  check('恢复的清零', pruned.find((p) => p.key === 'ok').failStreak === 0)
+  check('14次的淘汰', !pruned.find((p) => p.key === 'bad'))
+  check('刚失败的留下', !!pruned.find((p) => p.key === 'fresh'))
+}
+
+console.log('\n=== 14. 成人源永不进 lite ===')
+{
+  const srcs = [
+    { ...mkSource('adult', STATUS.ACTIVE, 0, ['lite', 'adult']), isAdult: true },
+    { ...mkSource('clean', STATUS.ACTIVE, 0, ['lite', 'adult']), isAdult: false },
+  ]
+  eq('lite 只有 1 个', renderTier(srcs, 'lite').sites.length, 1)
+  eq('lite 是干净源', renderTier(srcs, 'lite').sites[0].key, 'clean')
+  eq('adult 有 2 个', renderTier(srcs, 'adult').sites.length, 2)
+}
+
+console.log('\n=== 15. 墓园源不出现在订阅 ===')
+{
+  const allTiers = ['lite', 'adult', 'full']
+  const srcs = [
+    mkSource('live', STATUS.ACTIVE, 0, allTiers),
+    mkSource('gone', STATUS.PURGED, 7, allTiers),
+    mkSource('shaky', STATUS.DEGRADED, 3, allTiers),
+  ]
+  for (const t of ['lite', 'adult', 'full']) {
+    const keys = renderTier(srcs, t).sites.map((s) => s.key)
+    check(`${t} 不含墓园源`, !keys.includes('gone'))
+    check(`${t} 含观察中的源`, keys.includes('shaky'))
+  }
+}
+
+console.log('\n=== 16. 订阅结构完整 ===')
+{
+  const cfg = renderTier([mkSource('a')], 'full')
+  check('有 spider', typeof cfg.spider === 'string' && cfg.spider.startsWith('http'))
+  check('有 lives', Array.isArray(cfg.lives) && cfg.lives.length === 2)
+  check('有 parses', Array.isArray(cfg.parses) && cfg.parses.length === 2)
+  check('有 flags', Array.isArray(cfg.flags) && cfg.flags.length === 7)
+  eq('spider 原样保留', cfg.spider, SHARED_TEMPLATE.spider)
+  eq('site type=1', cfg.sites[0].type, 1)
+}
+
+console.log('\n=== 17. 中转地址改写（方案 A 核心）===')
+{
+  const plain = renderTier([mkSource('a')], 'full')
+  eq('不配中转则保持原始地址', plain.sites[0].api, 'https://a/api.php/provide/vod')
+
+  const proxied = renderTier([mkSource('a')], 'full', { relayBase: 'https://relay.example.com' })
+  eq(
+    '改写成中转地址',
+    proxied.sites[0].api,
+    'https://relay.example.com/?url=' + encodeURIComponent('https://a/api.php/provide/vod')
+  )
+
+  // 令牌走路径
+  const withToken = renderTier([mkSource('a')], 'full', {
+    relayBase: 'https://relay.example.com',
+    relayToken: 't0k3n',
+  })
+  eq(
+    '令牌放路径',
+    withToken.sites[0].api,
+    'https://relay.example.com/t0k3n/?url=' + encodeURIComponent('https://a/api.php/provide/vod')
+  )
+
+  // 末尾斜杠不应产生双斜杠
+  const withSlash = renderTier([mkSource('a')], 'full', { relayBase: 'https://relay.example.com/' })
+  check('末尾斜杠被规范化', !withSlash.sites[0].api.includes('//?url='), withSlash.sites[0].api)
+}
+
+console.log('\n=== 18. 订阅护栏：所有 api 必须走中转 ===')
+{
+  const srcs = [mkSource('a'), mkSource('b'), mkSource('c')]
+  const cfg = renderTier(srcs, 'full', { relayBase: 'https://relay.example.com' })
+  const issues = validateSubscription(cfg, 'https://relay.example.com')
+  eq('全部合规', issues.length, 0)
+
+  // 故意破坏一个，护栏必须报出来
+  const broken = JSON.parse(JSON.stringify(cfg))
+  broken.sites[0].api = 'https://direct.com/api.php/provide/vod'
+  const issues2 = validateSubscription(broken, 'https://relay.example.com')
+  check('能发现漏改的源', issues2.length > 0)
+}
+
+console.log('\n' + '='.repeat(50))
+console.log(`通过 ${pass} / ${pass + fail}`)
+if (fail > 0) {
+  console.log('\n失败项：')
+  for (const f of failures) console.log(`  - ${f.name}${f.detail ? ': ' + f.detail : ''}`)
+  process.exit(1)
+}
+console.log('全部通过 ✅')

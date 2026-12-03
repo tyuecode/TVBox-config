@@ -1,0 +1,316 @@
+/**
+ * TVBox Mesh Relay + Subscriber
+ *
+ * 一个 Worker 干两件事：
+ *   1. 中转   /?url=<encoded>           把请求转发到源站（订阅里每个 api 都指向这里）
+ *   2. 订阅   /sub/lite|adult|full     从 GitHub 仓库读取订阅并返回
+ *
+ * ===== 为什么订阅不存 KV =====
+ * 订阅由 Actions 每天生成并 commit 到仓库。Worker 直接读仓库文件，
+ * 不需要额外的同步步骤，也就不会出现「KV 里是旧数据」的问题。
+ * 实测 Worker 到 raw.githubusercontent 约 1.16s，到 jsDelivr 约 2.27s，
+ * 所以直连 raw 更快，还能少一个第三方依赖。
+ *
+ * ===== 令牌 =====
+ * 令牌走**路径**而不是 query：
+ *   https://域名/<TOKEN>/?url=<encoded>
+ * 因为 TVBox 会在 api 后面追加 ?ac=videolist&wd=xxx，
+ * 令牌放 query 会拼成畸形串。订阅端点则允许 ?token=。
+ *
+ * 不设 ACCESS_TOKEN 时完全公开，等同原版行为。
+ */
+
+const RESERVED_PARAMS = new Set(['url', 'token'])
+
+const UA =
+  'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36'
+
+const EXCLUDE_HEADERS = new Set([
+  'content-encoding',
+  'content-length',
+  'transfer-encoding',
+  'connection',
+  'keep-alive',
+  'set-cookie',
+  'set-cookie2',
+  'content-security-policy',
+  'content-security-policy-report-only',
+  'x-frame-options',
+])
+
+const CORS = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+  'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-Access-Token',
+  'Access-Control-Max-Age': '86400',
+}
+
+const TIERS = ['lite', 'adult', 'full']
+
+export default {
+  async fetch(request, env, ctx) {
+    const url = new URL(request.url)
+    const pathname = url.pathname
+
+    if (request.method === 'OPTIONS') {
+      return new Response(null, { status: 204, headers: CORS })
+    }
+
+    // ---- 健康检查 ----
+    if (pathname === '/health') {
+      return new Response('OK', { status: 200, headers: CORS })
+    }
+
+    const token = (env.ACCESS_TOKEN || '').trim()
+    const segs = pathname.split('/').filter(Boolean)
+    const pathToken = segs[0] || ''
+    const queryToken = url.searchParams.get('token') || ''
+
+    // ---- 订阅端点（可用 ?token= 或路径令牌）----
+    // 只认 /sub/<tier>.json 或 /<token>/sub/<tier>.json，避免把任意 .json 当成订阅
+    const subMatch = pathname.match(/^(?:\/[^/]+)?\/sub\/([a-z]+)\.json$/)
+    if (subMatch) {
+      if (!TIERS.includes(subMatch[1])) {
+        return json({ error: 'unknown tier', tiers: TIERS }, 404)
+      }
+      if (token && pathToken !== token && queryToken !== token) {
+        return json({ error: 'Unauthorized' }, 401)
+      }
+      return handleSub(subMatch[1], env, ctx)
+    }
+
+    // ---- 中转 ----
+    // 令牌校验：带令牌时，路径首段必须是令牌
+    if (token && pathToken !== token && queryToken !== token) {
+      return json(
+        { error: 'Unauthorized', hint: 'use /<ACCESS_TOKEN>/?url=...' },
+        401
+      )
+    }
+
+    const target = url.searchParams.get('url')
+    if (target) {
+      return handleProxy(request, url, target)
+    }
+
+    // ---- 首页 ----
+    return handleHome(url.origin, token)
+  },
+}
+
+// ============================================================
+// 订阅
+// ============================================================
+
+async function handleSub(tier, env, ctx) {
+  const repo = env.SUB_REPO // 形如 user/repo
+  const branch = env.SUB_BRANCH || 'main'
+
+  if (!repo) {
+    return json({ error: 'SUB_REPO not configured' }, 500)
+  }
+
+  const upstream = `https://raw.githubusercontent.com/${repo}/${branch}/subscription/${tier}.json`
+
+  // 边缘缓存是可选的：Node 环境（测试）和某些运行时没有 caches API，
+  // 缺失时直接回源，不能因此崩溃。
+  const cache = typeof caches !== 'undefined' ? caches.default : null
+  const cacheKey = new Request(upstream, { method: 'GET' })
+
+  if (cache) {
+    const hit = await cache.match(cacheKey)
+    if (hit) {
+      return new Response(hit.body, {
+        status: 200,
+        headers: { ...Object.fromEntries(hit.headers), ...CORS },
+      })
+    }
+  }
+
+  const r = await fetch(upstream, {
+    headers: { 'User-Agent': UA },
+    cf: { cacheTtl: 300, cacheEverything: true },
+  })
+
+  if (!r.ok) {
+    return json({ error: `upstream ${r.status}`, tier }, 502)
+  }
+
+  const body = await r.text()
+  // 校验是合法 JSON，避免把 GitHub 的 404 页面透传出去
+  try {
+    JSON.parse(body)
+  } catch {
+    return json({ error: 'upstream returned non-JSON', tier }, 502)
+  }
+
+  const res = new Response(body, {
+    headers: {
+      'Content-Type': 'application/json;charset=UTF-8',
+      'Cache-Control': 'public, max-age=300',
+      ...CORS,
+    },
+  })
+
+  if (cache && ctx && ctx.waitUntil) {
+    ctx.waitUntil(cache.put(cacheKey, res.clone()))
+  }
+
+  return res
+}
+
+// ============================================================
+// 中转
+// ============================================================
+
+/**
+ * 还原目标地址。
+ *
+ * TVBox 会在 api 后追加 ?ac=videolist&wd=xxx，拼出来是：
+ *   https://域名/?url=https%3A%2F%2Fx.com%2Fvod&ac=videolist&wd=xxx
+ *
+ * url.searchParams.get('url') 能正确取出编码后的值，
+ * 但外层多余的参数要补回到目标地址上，否则源站收不到查询条件。
+ */
+function resolveTarget(url, rawTarget) {
+  let target = rawTarget
+  const existing = new Set()
+  try {
+    for (const k of new URL(target).searchParams.keys()) existing.add(k)
+  } catch {
+    /* 非法 URL 交给后续校验 */
+  }
+
+  const extras = []
+  for (const [k, v] of url.searchParams) {
+    if (RESERVED_PARAMS.has(k)) continue
+    if (existing.has(k)) continue
+    extras.push([k, v])
+  }
+
+  if (extras.length) {
+    const sep = target.includes('?') ? '&' : '?'
+    target += sep + extras.map(([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(v)}`).join('&')
+  }
+  return target
+}
+
+async function handleProxy(request, url, rawTarget) {
+  if (!/^https?:\/\//i.test(rawTarget)) {
+    return json({ error: 'Invalid target URL', url: rawTarget }, 400)
+  }
+
+  const target = resolveTarget(url, rawTarget)
+
+  let targetURL
+  try {
+    targetURL = new URL(target)
+  } catch {
+    return json({ error: 'Invalid URL', url: target }, 400)
+  }
+
+  // 自环防护：不能代理自己
+  if (targetURL.host === url.host) {
+    return json({ error: 'Loop detected' }, 400)
+  }
+
+  const controller = new AbortController()
+  const timeoutMs = Number(url.searchParams.get('timeout') || 20000)
+  const timer = setTimeout(() => controller.abort(), Math.min(timeoutMs, 25000))
+
+  try {
+    const proxyReq = new Request(targetURL.toString(), {
+      method: request.method,
+      headers: {
+        'User-Agent': request.headers.get('User-Agent') || UA,
+        Accept: request.headers.get('Accept') || 'application/json, text/plain, */*',
+      },
+      body:
+        request.method !== 'GET' && request.method !== 'HEAD'
+          ? await request.arrayBuffer()
+          : undefined,
+      redirect: 'follow',
+      signal: controller.signal,
+    })
+
+    const res = await fetch(proxyReq)
+
+    const headers = new Headers(CORS)
+    for (const [k, v] of res.headers) {
+      if (!EXCLUDE_HEADERS.has(k.toLowerCase())) headers.set(k, v)
+    }
+
+    return new Response(res.body, {
+      status: res.status,
+      statusText: res.statusText,
+      headers,
+    })
+  } catch (err) {
+    const msg = String((err && err.message) || err)
+    console.error('[proxy]', targetURL.toString(), msg)
+    return json(
+      {
+        error: /abort/i.test(msg) ? 'Upstream timeout' : 'Proxy Error',
+        message: msg.slice(0, 120),
+        target: targetURL.toString(),
+      },
+      504
+    )
+  } finally {
+    clearTimeout(timer)
+  }
+}
+
+// ============================================================
+// 其他
+// ============================================================
+
+function handleHome(origin, token) {
+  const esc = (s) =>
+    String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+
+  const tk = token ? `/${esc(token)}` : ''
+  const qt = token ? `?token=${esc(token)}` : ''
+
+  return new Response(
+    `<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>TVBox Mesh</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;max-width:760px;margin:40px auto;padding:0 16px;line-height:1.8;color:#222}
+h2{margin-top:28px;font-size:16px;border-bottom:1px solid #eee;padding-bottom:6px}
+pre{background:#f6f6f6;padding:12px;border-radius:6px;overflow-x:auto;font-size:13px}
+code{background:#f0f0f0;padding:2px 5px;border-radius:3px}
+.muted{color:#888;font-size:13px}
+</style></head><body>
+<h1>TVBox Mesh</h1>
+<p class="muted">订阅源托管与中转。所有源请求经本 Worker 转发。</p>
+
+<h2>订阅地址</h2>
+${TIERS.map(
+    (t) =>
+      `<pre>${esc(origin)}/sub/${t}.json${qt}</pre>`
+  ).join('')}
+
+<h2>中转</h2>
+<pre>${esc(origin)}${tk}/?url=&lt;编码后的目标地址&gt;</pre>
+
+<h2>档位</h2>
+<table border="1" cellpadding="6" style="border-collapse:collapse;font-size:14px">
+<tr><td>lite</td><td>精简版，无成人内容</td></tr>
+<tr><td>adult</td><td>精简 + 成人</td></tr>
+<tr><td>full</td><td>完整版</td></tr>
+</table>
+
+<p class="muted">订阅每天 01:10 (CST) 自动更新。连续失败 7 天的源会被自动剔除并用备源补位。</p>
+</body></html>`,
+    { headers: { 'Content-Type': 'text/html;charset=utf-8', ...CORS } }
+  )
+}
+
+function json(obj, status = 200) {
+  return new Response(JSON.stringify(obj, null, 2), {
+    status,
+    headers: { 'Content-Type': 'application/json;charset=UTF-8', ...CORS },
+  })
+}

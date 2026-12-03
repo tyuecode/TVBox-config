@@ -1,0 +1,45 @@
+name = "tvbox-mesh"
+main = "src/index.js"
+compatibility_date = "2025-01-01"
+
+# ============================================================
+# 一个 Worker 干两件事：中转源站 + 托管订阅
+#
+# 不需要 KV：订阅由 Actions 每天生成并 commit 到仓库，
+# Worker 直接从 raw.githubusercontent 读取（实测 1.16s）。
+# 这样不存在「KV 里是旧数据」的同步问题。
+# ============================================================
+
+[vars]
+# 订阅仓库
+SUB_REPO = "tyuecode/TVBox-config"
+
+# 订阅分支
+SUB_BRANCH = "main"
+
+# 中转访问令牌
+# 设置后：
+#   中转   https://域名/<TOKEN>/?url=<encoded>
+#   订阅   https://域名/sub/lite.json?token=<TOKEN>
+#
+# ⚠ 部署时用 `wrangler secret put ACCESS_TOKEN` 写入，
+#   不要直接写在这个文件里再提交到公开仓库。
+# ACCESS_TOKEN = ""
+
+[observability]
+enabled = true
+
+# 免费版每次 50 子请求。中转每次只用 1 个，不受影响。
+[limits]
+subrequests = 45
+
+# ============================================================
+# 自定义域名（必做）
+# *.workers.dev 在国内大概率不可达，必须绑自己的域名。
+# 二选一：
+#   1. Dashboard → Workers → Triggers → Custom Domains 手动加
+#   2. 取消下面注释，用 wrangler 部署时自动配
+# ============================================================
+# routes = [
+#   { pattern = "tv.你的域名.com", custom_domain = true }
+# ]

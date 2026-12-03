@@ -1,0 +1,7 @@
+{
+  "_comment": "中转与订阅的公共场所。这不是机密：订阅里每个 api 都带着这个地址。",
+  "relayBase": "https://tyue.cc.cd",
+  "relayToken": "",
+  "_relayBase_note": "Cloudflare Worker 地址，不带末尾斜杠。绑自定义域名后才可用（*.workers.dev 国内不通）。",
+  "_relayToken_note": "留空 = 完全公开。若将来设了 Worker 的 ACCESS_TOKEN，把令牌填在这里。"
+}
