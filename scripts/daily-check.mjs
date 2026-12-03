@@ -257,6 +257,24 @@ async function main() {
     at: new Date().toISOString(),
   }
 
+  /**
+   * 同一天重跑不应该产生无意义的 diff。
+   * 保留原有记录的 at 时间戳，只有数字真的变了才更新。
+   */
+  const prev = report.find((r) => r.date === date)
+  const sameNumbers =
+    prev &&
+    prev.ok === summary.ok &&
+    prev.fail === summary.fail &&
+    prev.purged === summary.purged &&
+    prev.promoted === summary.promoted &&
+    prev.degraded === summary.degraded &&
+    prev.unknown === summary.unknown
+
+  if (sameNumbers) {
+    summary.at = prev.at
+  }
+
   const nextReport = [...report.filter((r) => r.date !== date), summary]
     .sort((a, b) => a.date.localeCompare(b.date))
     .slice(-90)

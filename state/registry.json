@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-03T18:27:12.323Z",
+  "updatedAt": "2026-12-03T18:55:40.248Z",
   "template": {
     "spider": "https://cdn.gitcode.net/qq_26898231/TVBox/-/raw/main/JAR/XC.jar;md5;e53eb37c4dc3dce1c8ee0c996ca3a024",
     "lives": [
@@ -242,7 +242,7 @@
       "lastOk": null,
       "lastCheck": "2026-12-04",
       "lastVerdict": "notjson",
-      "lastNote": "<!-- 512520087604 -->\n<!DOCTYPE html>\n<html lang=\"en\">\n<head",
+      "lastNote": "域名出售页",
       "source": "seed",
       "site": {
         "key": "wolong",
@@ -333,7 +333,7 @@
       "lastOk": null,
       "lastCheck": "2026-12-04",
       "lastVerdict": "notjson",
-      "lastNote": "<!-- 213731509299 -->\n<!DOCTYPE html>\n<html lang=\"en\">\n<head",
+      "lastNote": "域名出售页",
       "source": "seed",
       "site": {
         "key": "mozhua",
@@ -483,7 +483,7 @@
       "lastOk": null,
       "lastCheck": "2026-12-04",
       "lastVerdict": "notjson",
-      "lastNote": "<!DOCTYPE html>\n<html lang=\"zh-CN\">\n\t<head>\n\t\t<title>天涯影视资源 ",
+      "lastNote": "天涯影视资源 | 海量资源永久免费 var maccms={\"path\":\"\",",
       "source": "seed",
       "site": {
         "key": "wwzy",
@@ -1032,7 +1032,7 @@
       "lastOk": null,
       "lastCheck": "2026-12-04",
       "lastVerdict": "notjson",
-      "lastNote": "<!DOCTYPE html>\n<html lang=\"zh-CN\">\n\t<head>\n\t\t<title>天涯影视资源 ",
+      "lastNote": "天涯影视资源 | 海量资源永久免费 var maccms={\"path\":\"\",",
       "source": "seed",
       "site": {
         "key": "api_wwzy_tv",
@@ -1298,13 +1298,13 @@
         "adult",
         "full"
       ],
-      "status": "active",
+      "status": "degraded",
       "failStreak": 0,
       "addedAt": "2026-12-04",
       "lastOk": "2026-12-04",
       "lastCheck": "2026-12-04",
-      "lastVerdict": "ok",
-      "lastNote": "",
+      "lastVerdict": "listonly",
+      "lastNote": "list ok(20) but search http",
       "source": "seed",
       "site": {
         "key": "hsckzy_xyz",
@@ -2099,7 +2099,7 @@
       "lastOk": null,
       "lastCheck": "2026-12-04",
       "lastVerdict": "notjson",
-      "lastNote": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<rss version=\"5.1\"><l",
+      "lastNote": "RSS/XML",
       "source": "seed",
       "site": {
         "key": "dadizy11_com",

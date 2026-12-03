@@ -23,6 +23,20 @@
 import { probeSource, isHealthy, isConfirmedDead, VERDICT } from './health.mjs'
 
 /**
+ * 把「返回了网页」的响应压成稳定描述，避免源站随机 ID 污染 git diff。
+ * 与 health.mjs 里的 summarizeHtml 保持同一套规则。
+ */
+function summarize(text) {
+  const t = String(text).replace(/<!--[\s\S]*?-->/g, ' ').replace(/\s+/g, ' ').trim()
+  if (/domain (is )?for sale/i.test(t)) return '域名出售页'
+  if (/<title>\s*<\/title>/i.test(t)) return '空标题页'
+  if (/^<\?xml/i.test(String(text).trim())) return 'RSS/XML'
+  if (/^\s*closed\s*$/i.test(t)) return 'closed'
+  const plain = t.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()
+  return (plain || t).slice(0, 40)
+}
+
+/**
  * 通过中转通道（Cloudflare Worker）探测。
  *
  * 约定接口：GET {relay}/?url={encodeURIComponent(api)}
@@ -86,7 +100,8 @@ async function fetchThrough(url, timeoutMs) {
     const t = text.trim()
     if (!t) return { verdict: VERDICT.EMPTY, status: res.status, items: 0, note: '' }
     if (t[0] !== '{' && t[0] !== '[') {
-      return { verdict: VERDICT.NOT_JSON, status: res.status, items: 0, note: t.slice(0, 60) }
+      // 与直连探测保持一致的稳定摘要，避免随机 ID 污染 git diff
+      return { verdict: VERDICT.NOT_JSON, status: res.status, items: 0, note: summarize(t) }
     }
 
     let data

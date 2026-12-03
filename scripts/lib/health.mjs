@@ -48,6 +48,30 @@ export function isHealthy(verdict) {
 }
 
 /**
+ * 把「返回了网页」的响应压成一句稳定的描述。
+ *
+ * 为什么要处理：这些源站返回的停放页/错误页里常嵌随机 ID
+ * （`<!-- 512520087604 -->`、`<title>` 里的随机串），
+ * 原样截 60 字存进 state，会让自己每天的 git diff 都是噪音，
+ * 真正有意义的状态变化被淹没。
+ */
+function summarizeHtml(text) {
+  const t = text.replace(/<!--[\s\S]*?-->/g, ' ').replace(/\s+/g, ' ').trim()
+
+  if (/this domain is for sale/i.test(t)) return '域名出售页'
+  if (/domain for sale/i.test(t)) return '域名出售页'
+  if (/<title>\s*<\/title>/i.test(t)) return '空标题页'
+  if (/403|forbidden/i.test(t) && t.length < 400) return '403 页面'
+  if (/404|not found/i.test(t) && t.length < 400) return '404 页面'
+  if (/^<\?xml/i.test(text.trim())) return 'RSS/XML'
+  if (/^\s*closed\s*$/i.test(t)) return 'closed'
+
+  // 兜底：取第一个有意义的文本片段
+  const plain = t.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()
+  return (plain || t).slice(0, 40)
+}
+
+/**
  * 这个失败是否「确认源已死」，还是只是「当前出口连不上」。
  *
  * 这个区分至关重要：
@@ -129,7 +153,9 @@ async function probeOnce(api, timeoutMs) {
     const head = trimmed[0]
     if (head !== '{' && head !== '[') {
       base.verdict = VERDICT.NOT_JSON
-      base.note = trimmed.slice(0, 60).replace(/\s+/g, ' ')
+      // note 只留一份稳定的摘要：源站返回的 HTML 里常带随机注释 ID
+      // （如 <!-- 512520087604 -->），直接存会让每天的 git diff 都是噪音
+      base.note = summarizeHtml(trimmed)
       return base
     }
 

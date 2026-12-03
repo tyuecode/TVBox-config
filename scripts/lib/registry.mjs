@@ -69,6 +69,17 @@ export function applyProbeResults(sources, results, date, opts = {}) {
     if (!r) return src // 本轮没测到，原样保留
 
     const s = { ...src }
+
+    /**
+     * 幂等保护：同一天重复体检不重复计数。
+     *
+     * 没有这道闸的话，Actions 手动重跑一次就会让 failStreak 多跳一天，
+     * 「连续 7 天」实际会变成 3.5 天就剔除——把抖动源误杀。
+     *
+     * 判定依据是 lastCheck 是否已经是今天。
+     */
+    const alreadyCheckedToday = s.lastCheck === date
+
     s.lastCheck = date
     s.lastVerdict = r.verdict
     s.lastNote = r.note || ''
@@ -86,14 +97,15 @@ export function applyProbeResults(sources, results, date, opts = {}) {
 
     // ---- 2. 连不上：记账但不计入剔除天数 ----
     if (isUnreachable(r.verdict)) {
-      s.unreachableStreak = (s.unreachableStreak || 0) + 1
+      if (!alreadyCheckedToday) {
+        s.unreachableStreak = (s.unreachableStreak || 0) + 1
+        if (confirmedDead.has(s.key)) {
+          s.failStreak = (s.failStreak || 0) + 1
+        }
+      }
 
-      // 只有经过交叉复核确认的，才真的计入失败
-      if (confirmedDead.has(s.key)) {
-        s.failStreak = (s.failStreak || 0) + 1
-      } else {
-        // 未复核：保持原 failStreak 不变，但标记出来供人工/自动复核
-        if (s.unreachableStreak >= 3) {
+      if (!confirmedDead.has(s.key)) {
+        if ((s.unreachableStreak || 0) >= 3) {
           unreachable.push({
             key: s.key,
             name: s.name,
@@ -101,15 +113,16 @@ export function applyProbeResults(sources, results, date, opts = {}) {
             days: s.unreachableStreak,
           })
         }
-        // 状态仍然算观察中，但不推进剔除
-        if (s.status === STATUS.ACTIVE && s.unreachableStreak >= 3) {
+        if (s.status === STATUS.ACTIVE && (s.unreachableStreak || 0) >= 3) {
           s.status = STATUS.DEGRADED
         }
         return s
       }
     } else {
       // ---- 3. 确认已死 ----
-      s.failStreak = (s.failStreak || 0) + 1
+      if (!alreadyCheckedToday) {
+        s.failStreak = (s.failStreak || 0) + 1
+      }
       s.unreachableStreak = 0
     }
 

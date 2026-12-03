@@ -1,15 +1,15 @@
 [
   {
     "date": "2026-12-04",
-    "ok": 47,
-    "fail": 24,
-    "confirmedDead": 24,
+    "ok": 46,
+    "fail": 25,
+    "confirmedDead": 25,
     "unknown": 0,
     "relayUsable": 16,
     "purged": 0,
     "promoted": 0,
     "recovered": 0,
-    "degraded": 24,
+    "degraded": 25,
     "poolSize": 0,
     "tierCounts": {
       "lite": 35,
@@ -18,6 +18,6 @@
     },
     "relayEnabled": true,
     "judgedBy": "relay",
-    "at": "2026-12-03T18:27:12.323Z"
+    "at": "2026-12-03T18:55:40.248Z"
   }
 ]
