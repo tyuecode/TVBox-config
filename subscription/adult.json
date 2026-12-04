@@ -1,5 +1,4 @@
 {
-  "spider": "https://cdn.gitcode.net/qq_26898231/TVBox/-/raw/main/JAR/XC.jar;md5;e53eb37c4dc3dce1c8ee0c996ca3a024",
   "sites": [
     {
       "key": "dyttzy",
@@ -580,13 +579,13 @@
     {
       "name": "Summer-TV同款直播(iptv-api每日更新)",
       "type": 0,
-      "url": "https://raw.githubusercontent.com/10000ge10000/iptv-api/refs/heads/master/output/user_result.m3u",
+      "url": "https://tyue.cc.cd/?url=https%3A%2F%2Fraw.githubusercontent.com%2F10000ge10000%2Fiptv-api%2Frefs%2Fheads%2Fmaster%2Foutput%2Fuser_result.m3u",
       "epg": "https://epg.112114.eu.org/?ch={name}&date={date}"
     },
     {
       "name": "公开IPTV源IPv4(txt)",
       "type": 0,
-      "url": "https://live.zbds.top/tv/iptv4.txt",
+      "url": "https://tyue.cc.cd/?url=https%3A%2F%2Flive.zbds.top%2Ftv%2Fiptv4.txt",
       "epg": "https://epg.112114.eu.org/?ch={name}&date={date}"
     }
   ],

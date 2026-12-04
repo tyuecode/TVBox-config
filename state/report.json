@@ -5,7 +5,7 @@
     "fail": 25,
     "confirmedDead": 25,
     "unknown": 0,
-    "relayUsable": 16,
+    "relayUsable": 15,
     "purged": 0,
     "promoted": 0,
     "recovered": 0,
@@ -18,6 +18,6 @@
     },
     "relayEnabled": true,
     "judgedBy": "relay",
-    "at": "2026-12-03T18:55:40.248Z"
+    "at": "2026-12-04T04:49:59.165Z"
   }
 ]

@@ -1,7 +1,6 @@
 {
-  "updatedAt": "2026-12-03T18:55:40.248Z",
+  "updatedAt": "2026-12-04T04:49:59.165Z",
   "template": {
-    "spider": "https://cdn.gitcode.net/qq_26898231/TVBox/-/raw/main/JAR/XC.jar;md5;e53eb37c4dc3dce1c8ee0c996ca3a024",
     "lives": [
       {
         "name": "Summer-TV同款直播(iptv-api每日更新)",
@@ -1298,13 +1297,13 @@
         "adult",
         "full"
       ],
-      "status": "degraded",
+      "status": "active",
       "failStreak": 0,
       "addedAt": "2026-12-04",
       "lastOk": "2026-12-04",
       "lastCheck": "2026-12-04",
-      "lastVerdict": "listonly",
-      "lastNote": "list ok(20) but search http",
+      "lastVerdict": "ok",
+      "lastNote": "",
       "source": "seed",
       "site": {
         "key": "hsckzy_xyz",
@@ -1478,13 +1477,13 @@
         "adult",
         "full"
       ],
-      "status": "active",
-      "failStreak": 0,
+      "status": "degraded",
+      "failStreak": 1,
       "addedAt": "2026-12-04",
-      "lastOk": "2026-12-04",
+      "lastOk": null,
       "lastCheck": "2026-12-04",
-      "lastVerdict": "ok",
-      "lastNote": "",
+      "lastVerdict": "listonly",
+      "lastNote": "list ok(20) but search timeout",
       "source": "seed",
       "site": {
         "key": "apilj_com",

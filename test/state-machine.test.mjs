@@ -251,12 +251,28 @@ console.log('\n=== 15. 墓园源不出现在订阅 ===')
 console.log('\n=== 16. 订阅结构完整 ===')
 {
   const cfg = renderTier([mkSource('a')], 'full')
-  check('有 spider', typeof cfg.spider === 'string' && cfg.spider.startsWith('http'))
+
+  // spider 必须不存在：原配置那个 cdn.gitcode.net 地址已 NXDOMAIN，
+  // 会让 TVBox 启动时报「网络错误 jar load err」。
+  // 本项目全为 type=1 CMS 站，不经过 JAR，去掉无损失。
+  check('不含 spider 字段', !('spider' in cfg), JSON.stringify(Object.keys(cfg)))
+  check('不含失效 JAR 地址', !JSON.stringify(cfg).includes('gitcode'))
+
   check('有 lives', Array.isArray(cfg.lives) && cfg.lives.length === 2)
   check('有 parses', Array.isArray(cfg.parses) && cfg.parses.length === 2)
   check('有 flags', Array.isArray(cfg.flags) && cfg.flags.length === 7)
-  eq('spider 原样保留', cfg.spider, SHARED_TEMPLATE.spider)
   eq('site type=1', cfg.sites[0].type, 1)
+}
+
+console.log('\n=== 16b. 直播源套中转 ===')
+{
+  const plain = renderTier([mkSource('a')], 'full')
+  check('不配中转时保持原地址', plain.lives[0].url.startsWith('https://raw.githubusercontent.com'))
+
+  const proxied = renderTier([mkSource('a')], 'full', { relayBase: 'https://relay.example.com' })
+  check('配了中转则改写', proxied.lives[0].url.startsWith('https://relay.example.com/?url='))
+  check('第二条也改写', proxied.lives[1].url.startsWith('https://relay.example.com/?url='))
+  check('epg 保持原样', proxied.lives[0].epg.includes('epg.112114'))
 }
 
 console.log('\n=== 17. 中转地址改写（方案 A 核心）===')

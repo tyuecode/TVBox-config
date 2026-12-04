@@ -67,10 +67,12 @@ async function main() {
     loaded[tier] = cfg
     console.log(`  ${tier.padEnd(6)} ${String(cfg.sites.length).padStart(3)} 源  ← ${file}`)
 
-    // 用第一份的模板段作为基准
+    // 只保留实际会用到的模板段。
+    // spider 故意丢弃：原始配置那个 cdn.gitcode.net 地址已 NXDOMAIN，
+    // 保留它只会让 TVBox 启动时报「网络错误 jar load err」。
+    // 本项目全部是 type=1 CMS 站，取数走 HTTP，不经过 JAR。
     if (!template) {
       template = {
-        spider: cfg.spider,
         lives: cfg.lives,
         parses: cfg.parses,
         flags: cfg.flags,
@@ -78,16 +80,20 @@ async function main() {
     }
   }
 
-  // 校验模板段三份一致
+  // 校验模板段三份一致（spider 不参与比对，它已被丢弃）
   console.log('\n模板段一致性:')
   for (const { tier } of TIER_FILES) {
     const cfg = loaded[tier]
     const same =
-      cfg.spider === template.spider &&
       JSON.stringify(cfg.lives) === JSON.stringify(template.lives) &&
       JSON.stringify(cfg.parses) === JSON.stringify(template.parses) &&
       JSON.stringify(cfg.flags) === JSON.stringify(template.flags)
     console.log(`  ${tier.padEnd(6)} ${same ? '✓ 一致' : '⚠ 不同（将以加载的第一份为准）'}`)
+  }
+
+  if (loaded.full && loaded.full.spider) {
+    console.log('\n⚠ 源配置携带 spider（已丢弃，不写入订阅）:')
+    console.log(`  ${loaded.full.spider}`)
   }
 
   // 以 full 为准收集全部源，记录档位归属

@@ -17,10 +17,30 @@
  * 一次搜索 ≈ 源数 次请求，个人用绰绰有余，但订阅地址不能公开。
  */
 
-/** 三档共享的模板段，必须原样保留 */
+/**
+ * 三档共享的模板段
+ *
+ * ===== 关于 spider ====
+ * 原配置带的 spider 是：
+ *   https://cdn.gitcode.net/qq_26898231/TVBox/-/raw/main/JAR/XC.jar;md5;...
+ * 实测（2026-12-04）：cdn.gitcode.net 已 NXDOMAIN，域名不存在。
+ * TVBox 启动时无条件尝试下载该 JAR，失败即弹「网络错误 jar load err」。
+ *
+ * 为什么不直接删字段而是整段移除：
+ *   spider 是 JAR 插件包，只服务 type=3/4（Spider 插件站）的源。
+ *   本项目的 71 个源全部是 type=1（CMS 采集接口），取数走 HTTP，
+ *   根本不经过 JAR —— 也就是说这个字段从头到尾没被用上，只制造报错。
+ *
+ *   实测过 gitcode.com 上的同名路径，返回的是 HTML 页面不是 JAR
+ *   （前 4 字节 3C 21 44 4F = "<!DO"，JAR 应为 50 4B 03 04），
+ *   所以改域名也救不回来。
+ *
+ *   部分 TVBox 分支对「spider 存在但为空串」会尝试下载 ""，
+ *   因此采取整个键移除，而不是置空。
+ *
+ * 将来若真要接入 Spider 站，在这里加回 spider 并确保地址可用。
+ */
 export const SHARED_TEMPLATE = {
-  spider:
-    'https://cdn.gitcode.net/qq_26898231/TVBox/-/raw/main/JAR/XC.jar;md5;e53eb37c4dc3dce1c8ee0c996ca3a024',
   lives: [
     {
       name: 'Summer-TV同款直播(iptv-api每日更新)',
@@ -97,20 +117,27 @@ export function renderTier(sources, tier, opts = {}) {
       if (relayBase) {
         const original = site.api || s.api
         site.api = buildRelayUrl(relayBase, relayToken, original)
-        // ext 是给网页兜底用的，不走中转
-        if (site.ext) site.ext = site.ext
       }
 
       return site
     })
 
-  return {
-    spider: SHARED_TEMPLATE.spider,
+  // 直播源也套中转。
+  // raw.githubusercontent.com 在国内是间歇可用（实测 5 次里 2 次通、3 次超时），
+  // 不套中转的话直播列表会随机加载失败。
+  const lives = SHARED_TEMPLATE.lives.map((l) => {
+    if (!relayBase || !l.url) return l
+    return { ...l, url: buildRelayUrl(relayBase, relayToken, l.url) }
+  })
+
+  const out = {
     sites,
-    lives: SHARED_TEMPLATE.lives,
+    lives,
     parses: SHARED_TEMPLATE.parses,
     flags: SHARED_TEMPLATE.flags,
   }
+
+  return out
 }
 
 /**
