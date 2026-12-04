@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-04T04:49:59.165Z",
+  "updatedAt": "2026-12-04T07:28:46.507Z",
   "template": {
     "lives": [
       {
@@ -265,13 +265,13 @@
         "adult",
         "full"
       ],
-      "status": "degraded",
-      "failStreak": 1,
+      "status": "active",
+      "failStreak": 0,
       "addedAt": "2026-12-04",
-      "lastOk": null,
+      "lastOk": "2026-12-04",
       "lastCheck": "2026-12-04",
-      "lastVerdict": "listonly",
-      "lastNote": "list ok(20) but search http",
+      "lastVerdict": "ok",
+      "lastNote": "",
       "source": "seed",
       "site": {
         "key": "jisu",
@@ -446,13 +446,13 @@
         "adult",
         "full"
       ],
-      "status": "degraded",
-      "failStreak": 1,
+      "status": "active",
+      "failStreak": 0,
       "addedAt": "2026-12-04",
-      "lastOk": null,
+      "lastOk": "2026-12-04",
       "lastCheck": "2026-12-04",
-      "lastVerdict": "listonly",
-      "lastNote": "list ok(20) but search http",
+      "lastVerdict": "ok",
+      "lastNote": "",
       "source": "seed",
       "site": {
         "key": "wujin",
@@ -566,13 +566,13 @@
         "adult",
         "full"
       ],
-      "status": "active",
+      "status": "degraded",
       "failStreak": 0,
       "addedAt": "2026-12-04",
       "lastOk": "2026-12-04",
       "lastCheck": "2026-12-04",
-      "lastVerdict": "ok",
-      "lastNote": "",
+      "lastVerdict": "http",
+      "lastNote": "relay HTTP 403",
       "source": "seed",
       "site": {
         "key": "bdzy",
@@ -815,8 +815,8 @@
       "addedAt": "2026-12-04",
       "lastOk": null,
       "lastCheck": "2026-12-04",
-      "lastVerdict": "notjson",
-      "lastNote": "closed",
+      "lastVerdict": "http",
+      "lastNote": "relay HTTP 403",
       "source": "seed",
       "site": {
         "key": "p2100",
@@ -963,13 +963,13 @@
         "adult",
         "full"
       ],
-      "status": "degraded",
-      "failStreak": 1,
+      "status": "active",
+      "failStreak": 0,
       "addedAt": "2026-12-04",
-      "lastOk": null,
+      "lastOk": "2026-12-04",
       "lastCheck": "2026-12-04",
-      "lastVerdict": "listonly",
-      "lastNote": "list ok(20) but search http",
+      "lastVerdict": "ok",
+      "lastNote": "",
       "source": "seed",
       "site": {
         "key": "guangsuapi",
@@ -1477,13 +1477,13 @@
         "adult",
         "full"
       ],
-      "status": "degraded",
-      "failStreak": 1,
+      "status": "active",
+      "failStreak": 0,
       "addedAt": "2026-12-04",
-      "lastOk": null,
+      "lastOk": "2026-12-04",
       "lastCheck": "2026-12-04",
-      "lastVerdict": "listonly",
-      "lastNote": "list ok(20) but search timeout",
+      "lastVerdict": "ok",
+      "lastNote": "",
       "source": "seed",
       "site": {
         "key": "apilj_com",
@@ -1744,13 +1744,13 @@
       "tiers": [
         "full"
       ],
-      "status": "degraded",
-      "failStreak": 1,
+      "status": "active",
+      "failStreak": 0,
       "addedAt": "2026-12-04",
-      "lastOk": null,
+      "lastOk": "2026-12-04",
       "lastCheck": "2026-12-04",
-      "lastVerdict": "listonly",
-      "lastNote": "list ok(20) but search http",
+      "lastVerdict": "ok",
+      "lastNote": "",
       "source": "seed",
       "site": {
         "key": "www_huyaapi_com",
@@ -1808,7 +1808,7 @@
       "lastOk": null,
       "lastCheck": "2026-12-04",
       "lastVerdict": "listonly",
-      "lastNote": "list ok(20) but search http",
+      "lastNote": "list ok(20) but search notjson",
       "source": "seed",
       "site": {
         "key": "suonizy_net",
