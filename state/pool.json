@@ -1,1 +1,162 @@
-[]
+[
+  {
+    "key": "madouse_la",
+    "name": "madouse_la",
+    "api": "http://madouse.la/api.php/provide/vod",
+    "tiers": [
+      "full"
+    ],
+    "isAdult": false,
+    "status": "pending",
+    "healthOk": true,
+    "failStreak": 0,
+    "addedAt": "2026-12-04",
+    "source": "discovery:qist/99188",
+    "lastOk": "2026-12-04",
+    "items": 30
+  },
+  {
+    "key": "cj_ffzyapi_com",
+    "name": "cj_ffzyapi_com",
+    "api": "http://cj.ffzyapi.com/api.php/provide/vod",
+    "tiers": [
+      "full"
+    ],
+    "isAdult": false,
+    "status": "pending",
+    "healthOk": true,
+    "failStreak": 0,
+    "addedAt": "2026-12-04",
+    "source": "discovery:qist/99188",
+    "lastOk": "2026-12-04",
+    "items": 20
+  },
+  {
+    "key": "ffzy_tv",
+    "name": "ffzy_tv",
+    "api": "https://ffzy.tv/api.php/provide/vod",
+    "tiers": [
+      "full"
+    ],
+    "isAdult": false,
+    "status": "pending",
+    "healthOk": true,
+    "failStreak": 0,
+    "addedAt": "2026-12-04",
+    "source": "discovery:qist/99188",
+    "lastOk": "2026-12-04",
+    "items": 20
+  },
+  {
+    "key": "lzizy1_com",
+    "name": "lzizy1_com",
+    "api": "https://lzizy1.com/api.php/provide/vod",
+    "tiers": [
+      "full"
+    ],
+    "isAdult": false,
+    "status": "pending",
+    "healthOk": true,
+    "failStreak": 0,
+    "addedAt": "2026-12-04",
+    "source": "discovery:jifeng250/tvbox-sources",
+    "lastOk": "2026-12-04",
+    "items": 20
+  },
+  {
+    "key": "xiguazy_tv",
+    "name": "xiguazy_tv",
+    "api": "https://xiguazy.tv/api.php/provide/vod",
+    "tiers": [
+      "full"
+    ],
+    "isAdult": false,
+    "status": "pending",
+    "healthOk": true,
+    "failStreak": 0,
+    "addedAt": "2026-12-04",
+    "source": "discovery:niubihu1/tvbox",
+    "lastOk": "2026-12-04",
+    "items": 20
+  },
+  {
+    "key": "cdn_dzzyapi_com",
+    "name": "cdn_dzzyapi_com",
+    "api": "https://cdn.dzzyapi.com/api.php/provide/vod",
+    "tiers": [
+      "full"
+    ],
+    "isAdult": false,
+    "status": "pending",
+    "healthOk": true,
+    "failStreak": 0,
+    "addedAt": "2026-12-04",
+    "source": "discovery:niubihu1/tvbox",
+    "lastOk": "2026-12-04",
+    "items": 20
+  },
+  {
+    "key": "subocj_com",
+    "name": "subocj_com",
+    "api": "https://subocj.com/api.php/provide/vod",
+    "tiers": [
+      "full"
+    ],
+    "isAdult": false,
+    "status": "pending",
+    "healthOk": true,
+    "failStreak": 0,
+    "addedAt": "2026-12-04",
+    "source": "discovery:niubihu1/tvbox",
+    "lastOk": "2026-12-04",
+    "items": 20
+  },
+  {
+    "key": "lovedan_net",
+    "name": "lovedan_net",
+    "api": "https://lovedan.net/api.php/provide/vod",
+    "tiers": [
+      "full"
+    ],
+    "isAdult": false,
+    "status": "pending",
+    "healthOk": true,
+    "failStreak": 0,
+    "addedAt": "2026-12-04",
+    "source": "discovery:jifeng250/curated",
+    "lastOk": "2026-12-04",
+    "items": 20
+  },
+  {
+    "key": "ffzy1_tv",
+    "name": "ffzy1_tv",
+    "api": "http://ffzy1.tv/api.php/provide/vod",
+    "tiers": [
+      "full"
+    ],
+    "isAdult": false,
+    "status": "pending",
+    "healthOk": true,
+    "failStreak": 0,
+    "addedAt": "2026-12-04",
+    "source": "discovery:liu673cn/box",
+    "lastOk": "2026-12-04",
+    "items": 20
+  },
+  {
+    "key": "app_bfzyapi_com",
+    "name": "app_bfzyapi_com",
+    "api": "https://app.bfzyapi.com/api.php/provide/vod",
+    "tiers": [
+      "full"
+    ],
+    "isAdult": false,
+    "status": "pending",
+    "healthOk": true,
+    "failStreak": 0,
+    "addedAt": "2026-12-04",
+    "source": "discovery:liu673cn/box",
+    "lastOk": "2026-12-04",
+    "items": 20
+  }
+]
