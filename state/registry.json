@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-04T07:28:46.507Z",
+  "updatedAt": "2026-12-04T07:33:13.601Z",
   "template": {
     "lives": [
       {
@@ -1686,13 +1686,13 @@
       "tiers": [
         "full"
       ],
-      "status": "active",
+      "status": "degraded",
       "failStreak": 0,
       "addedAt": "2026-12-04",
       "lastOk": "2026-12-04",
       "lastCheck": "2026-12-04",
-      "lastVerdict": "ok",
-      "lastNote": "",
+      "lastVerdict": "http",
+      "lastNote": "relay HTTP 520",
       "source": "seed",
       "site": {
         "key": "zuidazy_co",
