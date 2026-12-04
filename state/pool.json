@@ -1,21 +1,5 @@
 [
   {
-    "key": "cj_ffzyapi_com",
-    "name": "cj_ffzyapi_com",
-    "api": "http://cj.ffzyapi.com/api.php/provide/vod",
-    "tiers": [
-      "full"
-    ],
-    "isAdult": false,
-    "status": "pending",
-    "healthOk": true,
-    "failStreak": 0,
-    "addedAt": "2026-12-04",
-    "source": "discovery:qist/99188",
-    "lastOk": "2026-12-04",
-    "items": 20
-  },
-  {
     "key": "ffzy_tv",
     "name": "ffzy_tv",
     "api": "https://ffzy.tv/api.php/provide/vod",
@@ -28,7 +12,7 @@
     "failStreak": 0,
     "addedAt": "2026-12-04",
     "source": "discovery:qist/99188",
-    "lastOk": "2026-12-04",
+    "lastOk": "2026-12-05",
     "items": 20
   },
   {
@@ -44,7 +28,7 @@
     "failStreak": 0,
     "addedAt": "2026-12-04",
     "source": "discovery:jifeng250/tvbox-sources",
-    "lastOk": "2026-12-04",
+    "lastOk": "2026-12-05",
     "items": 20
   },
   {
@@ -60,7 +44,7 @@
     "failStreak": 0,
     "addedAt": "2026-12-04",
     "source": "discovery:niubihu1/tvbox",
-    "lastOk": "2026-12-04",
+    "lastOk": "2026-12-05",
     "items": 20
   },
   {
@@ -76,7 +60,7 @@
     "failStreak": 0,
     "addedAt": "2026-12-04",
     "source": "discovery:niubihu1/tvbox",
-    "lastOk": "2026-12-04",
+    "lastOk": "2026-12-05",
     "items": 20
   },
   {
@@ -92,7 +76,7 @@
     "failStreak": 0,
     "addedAt": "2026-12-04",
     "source": "discovery:niubihu1/tvbox",
-    "lastOk": "2026-12-04",
+    "lastOk": "2026-12-05",
     "items": 20
   },
   {
@@ -104,8 +88,8 @@
     ],
     "isAdult": false,
     "status": "pending",
-    "healthOk": true,
-    "failStreak": 0,
+    "healthOk": false,
+    "failStreak": 1,
     "addedAt": "2026-12-04",
     "source": "discovery:jifeng250/curated",
     "lastOk": "2026-12-04",
@@ -120,11 +104,11 @@
     ],
     "isAdult": false,
     "status": "pending",
-    "healthOk": false,
-    "failStreak": 1,
+    "healthOk": true,
+    "failStreak": 0,
     "addedAt": "2026-12-04",
     "source": "discovery:liu673cn/box",
-    "lastOk": "2026-12-04",
+    "lastOk": "2026-12-05",
     "items": 20
   },
   {
@@ -140,7 +124,7 @@
     "failStreak": 0,
     "addedAt": "2026-12-04",
     "source": "discovery:liu673cn/box",
-    "lastOk": "2026-12-04",
+    "lastOk": "2026-12-05",
     "items": 20
   },
   {
@@ -152,8 +136,8 @@
     ],
     "isAdult": false,
     "status": "pending",
-    "healthOk": true,
-    "failStreak": 0,
+    "healthOk": false,
+    "failStreak": 1,
     "addedAt": "2026-12-04",
     "source": "discovery:maoystv/6",
     "lastOk": "2026-12-04",
@@ -172,7 +156,7 @@
     "failStreak": 0,
     "addedAt": "2026-12-04",
     "source": "discovery:TVboxorg/official",
-    "lastOk": "2026-12-04",
+    "lastOk": "2026-12-05",
     "items": 20
   },
   {
@@ -188,7 +172,7 @@
     "failStreak": 0,
     "addedAt": "2026-12-04",
     "source": "discovery:TVboxorg/official",
-    "lastOk": "2026-12-04",
+    "lastOk": "2026-12-05",
     "items": 20
   }
 ]

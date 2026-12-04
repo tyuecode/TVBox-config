@@ -1,32 +1,32 @@
 {
   "summary": {
-    "date": "2026-12-04",
-    "ok": 46,
-    "fail": 25,
-    "confirmedDead": 12,
+    "date": "2026-12-05",
+    "ok": 48,
+    "fail": 24,
+    "confirmedDead": 13,
     "unknown": 0,
-    "relayUsable": 15,
+    "relayUsable": 0,
     "purged": 0,
     "promoted": 1,
     "recovered": 0,
-    "degraded": 12,
-    "polluting": 13,
-    "depolluted": 0,
-    "poolSize": 12,
+    "degraded": 13,
+    "polluting": 11,
+    "depolluted": 3,
+    "poolSize": 11,
     "tierCounts": {
-      "lite": 29,
-      "adult": 46,
-      "full": 59
+      "lite": 31,
+      "adult": 48,
+      "full": 62
     },
     "relayEnabled": true,
     "judgedBy": "relay",
-    "at": "2026-12-04T09:05:18.321Z"
+    "at": "2026-12-04T23:51:31.259Z"
   },
   "purged": [],
   "promoted": [
     {
-      "key": "madouse_la",
-      "name": "madouse_la",
+      "key": "cj_ffzyapi_com",
+      "name": "cj_ffzyapi_com",
       "tier": "full",
       "source": "discovery:qist/99188"
     }
@@ -47,13 +47,6 @@
       "note": "list ok(20) but search nolist"
     },
     {
-      "key": "jisu",
-      "name": "极速资源",
-      "since": "2026-12-04",
-      "reason": "listonly",
-      "note": "list ok(20) but search http"
-    },
-    {
       "key": "zuid",
       "name": "最大资源",
       "since": "2026-12-04",
@@ -68,11 +61,11 @@
       "note": "list ok(20) but search http"
     },
     {
-      "key": "wujin",
-      "name": "无尽资源",
-      "since": "2026-12-04",
-      "reason": "listonly",
-      "note": "list ok(20) but search http"
+      "key": "lbapi9_com",
+      "name": "🔞乐播资源",
+      "since": "2026-12-05",
+      "reason": "unsearchable",
+      "note": "自搜失败：搜自己的「乳牙ruya6996-白丝自慰」返回 0 条"
     },
     {
       "key": "naixxzy_com",
@@ -80,13 +73,6 @@
       "since": "2026-12-04",
       "reason": "listonly",
       "note": "list ok(50) but search notjson"
-    },
-    {
-      "key": "slapibf_com",
-      "name": "🔞森林资源",
-      "since": "2026-12-04",
-      "reason": "unsearchable",
-      "note": "自搜失败：搜自己的「SS-138我的女孩安娜·花柳プ」返回 0 条"
     },
     {
       "key": "zuidazy_co",
@@ -107,7 +93,7 @@
       "name": "🎬索尼资源",
       "since": "2026-12-04",
       "reason": "listonly",
-      "note": "list ok(20) but search http"
+      "note": "list ok(20) but search notjson"
     },
     {
       "key": "kuaichezy_com",
@@ -124,6 +110,19 @@
       "note": "list ok(20) but search notjson"
     }
   ],
-  "depolluted": [],
+  "depolluted": [
+    {
+      "key": "jisu",
+      "name": "极速资源"
+    },
+    {
+      "key": "wujin",
+      "name": "无尽资源"
+    },
+    {
+      "key": "slapibf_com",
+      "name": "🔞森林资源"
+    }
+  ],
   "unknownKeys": []
 }

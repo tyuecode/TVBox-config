@@ -53,6 +53,17 @@
       "changeable": 1
     },
     {
+      "key": "jisu",
+      "name": "极速资源",
+      "type": 1,
+      "api": "https://tyue.cc.cd/?url=https%3A%2F%2Fjszyapi.com%2Fapi.php%2Fprovide%2Fvod%2F",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "changeable": 1,
+      "ext": "https://jszyapi.com"
+    },
+    {
       "key": "dbzy",
       "name": "豆瓣资源",
       "type": 1,
@@ -77,6 +88,16 @@
       "name": "魔都资源",
       "type": 1,
       "api": "https://tyue.cc.cd/?url=https%3A%2F%2Fwww.mdzyapi.com%2Fapi.php%2Fprovide%2Fvod%2F",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "changeable": 1
+    },
+    {
+      "key": "wujin",
+      "name": "无尽资源",
+      "type": 1,
+      "api": "https://tyue.cc.cd/?url=https%3A%2F%2Fapi.wujinapi.me%2Fapi.php%2Fprovide%2Fvod%2F",
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1,
@@ -404,15 +425,15 @@
       "ext": "https://jkunzyapi.com"
     },
     {
-      "key": "lbapi9_com",
-      "name": "🔞乐播资源",
+      "key": "slapibf_com",
+      "name": "🔞森林资源",
       "type": 1,
-      "api": "https://tyue.cc.cd/?url=https%3A%2F%2Flbapi9.com%2Fapi.php%2Fprovide%2Fvod",
+      "api": "https://tyue.cc.cd/?url=https%3A%2F%2Fbeiyong.slapibf.com%2Fapi.php%2Fprovide%2Fvod",
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1,
       "changeable": 1,
-      "ext": "https://lbapi9.com"
+      "ext": "https://slapibf.com"
     },
     {
       "key": "apilj_com",
