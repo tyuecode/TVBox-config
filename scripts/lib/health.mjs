@@ -24,8 +24,10 @@
 
 /** 体检结果枚举 */
 export const VERDICT = {
-  OK: 'ok',            // 列表和搜索都正常
-  LIST_ONLY: 'listonly', // 列表能出但搜不到东西 —— 在 TVBox 里等于废源
+  OK: 'ok',            // 列表和搜索都正常，且不会忽略搜索词
+  POLLUTING: 'polluting', // 忽略 wd 参数，搜什么返回什么 → 污染搜索结果
+  UNSERCHABLE: 'unsearchable', // 有列表，但搜不到东西（含搜不到自己的内容）
+  LIST_ONLY: 'listonly', // 列表能出但搜索接口不通
   EMPTY: 'empty',
   NOT_JSON: 'notjson',   // 返回了网页（域名停放页、404 页等）→ 确认已死
   NO_LIST: 'nolist',     // JSON 合法但没数据
@@ -38,13 +40,49 @@ export const VERDICT = {
 /**
  * 只有 OK 才算健康。
  *
- * LIST_ONLY 不算健康：2026-12-04 实测 11 个源（tyyszy/jisu/wujin/guangsuapi…）
- * 裸请求返回 20 条、total 十几万，但用 wd= 搜索一律返回 0 条，
- * 连库里真实存在的片名都搜不到。这类源在 TVBox 里就是废的——
- * 用户搜任何东西都不会有结果。只测列表会把它误判为健康。
+ * UNSERCHABLE 不算健康：源有列表，但搜不到东西——包括搜不到自己库里的内容。
+ * 2026-12-04 实测 10 个源（tyyszy/jisu/maotaizy/yinghua/wujin…）属于这类。
+ * 在 TVBox 里用户的动作就是搜索，这类源搜什么都出不来，等于废源。
+ *
+ * POLLUTING 不算健康：这类源忽略 wd 参数，搜什么都返回自己的内容。
+ * 实测 zuid/zuidazy_co 对不存在的词也返回 20 条，
+ * 用户搜索时它们的结果混进去，把正确结果挤到后面。
  */
 export function isHealthy(verdict) {
   return verdict === VERDICT.OK
+}
+
+/**
+ * 这类失败是否「搜索不可用」，归入 polluting 状态立即从订阅移除。
+ *
+ * POLLUTING   忽略 wd，搜什么都返回自己的内容 → 污染排序
+ * UNSERCHABLE 有列表但搜不到东西，含搜不到自己库里的内容
+ * LIST_ONLY   搜索接口直接不通（403/超时/返回 HTML）
+ *
+ * 三者共同点：源活着、列表能出，但用户搜索时什么都得不到。
+ * 用户决定：全部立即移出订阅，但不删源（源站修好可自动恢复）。
+ *
+ * 注意与 isConfirmedDead 的区别：
+ *   isConfirmedDead 驱动 7 天剔除（不可恢复的死亡）
+ *   isSearchBroken  驱动立即移除（可恢复的服务质量问题）
+ */
+export function isSearchBroken(verdict) {
+  return (
+    verdict === VERDICT.POLLUTING ||
+    verdict === VERDICT.UNSERCHABLE ||
+    verdict === VERDICT.LIST_ONLY
+  )
+}
+
+/**
+ * 这类失败是否「源站自己明确表示不好使」。
+ *
+ * 与 isConfirmedDead 的区别：
+ *   isConfirmedDead 用于驱动 7 天剔除（不可恢复的死亡）
+ *   isServiceBad    用于判断「还能不能提供服务」，包含可恢复的污染
+ */
+export function isServiceBad(verdict) {
+  return verdict === VERDICT.POLLUTING || verdict === VERDICT.UNSERCHABLE
 }
 
 /**

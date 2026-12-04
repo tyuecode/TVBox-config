@@ -134,11 +134,16 @@ async function main() {
 
   // ---- 状态机 ----
   // 传给状态机的 verdict 以「最终结论」为准，保证剔除判据和用户口径一致
+  // final 只是大类（ok/dead/unknown/polluting），
+  // 具体原因要取 relay.verdict（polluting / unsearchable / listonly …），
+  // 否则日志里所有搜索问题都会显示成同一个原因。
   const results = probes.map((p) => ({
     key: p.key,
     verdict:
       p.final === 'ok'
         ? 'ok'
+        : p.final === 'polluting'
+        ? (p.relay && p.relay.verdict) || 'polluting'
         : p.final === 'dead'
         ? (p.relay ? p.relay.verdict : p.primary.verdict)
         : 'network',
@@ -152,6 +157,25 @@ async function main() {
   if (applied.purged.length) {
     log(`\n剔除 ${applied.purged.length} 个源（连续失败满 ${PURGE_THRESHOLD} 天）:`)
     applied.purged.forEach((p) => log(`  - ${p.name} (${p.key}) ${p.lastVerdict}`))
+  }
+  if (applied.polluting.length) {
+    log(`\n移出订阅 ${applied.polluting.length} 个源（搜索不可用，源本身不删）:`)
+    applied.polluting.forEach((p) => {
+      const why =
+        p.reason === 'polluting'
+          ? '忽略搜索词'
+          : p.reason === 'unsearchable'
+          ? '搜不到内容'
+          : p.reason === 'listonly'
+          ? '搜索接口不通'
+          : p.reason || '搜索不可用'
+      log(`  ~ ${p.name} (${p.key})  ${why}`)
+    })
+    log('  源站恢复搜索后会回到 active，自动重新出现在订阅里')
+  }
+  if (applied.depolluted.length) {
+    log(`\n污染恢复 ${applied.depolluted.length} 个源:`)
+    applied.depolluted.forEach((p) => log(`  + ${p.name} (${p.key})`))
   }
   if (applied.recovered.length) log(`\n恢复 ${applied.recovered.length} 个源`)
   if (applied.degraded.length) {
@@ -179,6 +203,8 @@ async function main() {
     )
     const poolResults = poolProbes.map((r) => ({
       key: r.key,
+      // 只有 final==='ok'（列表+搜索都过）才算合格候选。
+      // polluting 一律不进池——补进来只会重蹈覆辙。
       verdict: r.final === 'ok' ? 'ok' : r.final === 'dead' ? 'http' : 'network',
     }))
     nextPool = prunePool(pool, poolResults, date)
@@ -186,17 +212,19 @@ async function main() {
   }
 
   // ---- 补位 ----
+  // 补位槽位 = 被移出订阅的数量（剔除 + 搜索不可用）。
+  // 这两类都让订阅少了源，池子里有合格候选就补上，避免源数持续下降。
   let finalSources = applied.sources
   let promoted = []
-  if (applied.purged.length > 0) {
-    const promo = promoteFromPool(finalSources, nextPool, date, {
-      slots: applied.purged.length,
-    })
+  const vacancies = applied.purged.length + applied.polluting.length
+
+  if (vacancies > 0) {
+    const promo = promoteFromPool(finalSources, nextPool, date, { slots: vacancies })
     finalSources = promo.sources
     nextPool = promo.pool
     promoted = promo.promoted
     if (promoted.length) {
-      log(`\n从备源池补位 ${promoted.length} 个:`)
+      log(`\n从备源池补位 ${promoted.length} 个（空缺 ${vacancies}）:`)
       promoted.forEach((p) => log(`  + ${p.name} (${p.key}) → ${p.tier} 档`))
     } else {
       log('\n有剔除但池子里没有合格候选，保持空缺')
@@ -239,6 +267,8 @@ async function main() {
   }
 
   // ---- 汇总 ----
+  const pollutingCount = finalSources.filter((s) => s.status === 'polluting').length
+
   const summary = {
     date,
     ok: okCount,
@@ -250,6 +280,8 @@ async function main() {
     promoted: promoted.length,
     recovered: applied.recovered.length,
     degraded: applied.degraded.length,
+    polluting: pollutingCount,
+    depolluted: applied.depolluted.length,
     poolSize: nextPool.length,
     tierCounts: Object.fromEntries(TIERS.map((t) => [t, subs[t].sites.length])),
     relayEnabled: !!RELAY_URL,
@@ -269,7 +301,8 @@ async function main() {
     prev.purged === summary.purged &&
     prev.promoted === summary.promoted &&
     prev.degraded === summary.degraded &&
-    prev.unknown === summary.unknown
+    prev.unknown === summary.unknown &&
+    prev.polluting === summary.polluting
 
   if (sameNumbers) {
     summary.at = prev.at
@@ -296,6 +329,16 @@ async function main() {
     summary,
     purged: applied.purged,
     promoted,
+    polluting: finalSources
+      .filter((s) => s.status === 'polluting')
+      .map((s) => ({
+        key: s.key,
+        name: s.name,
+        since: s.pollutingSince,
+        reason: s.pollutingReason || 'polluting',
+        note: s.lastNote,
+      })),
+    depolluted: applied.depolluted,
     unknownKeys: probes.filter((r) => r.final === 'unknown').map((r) => r.key),
   })
 

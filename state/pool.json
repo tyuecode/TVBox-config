@@ -1,21 +1,5 @@
 [
   {
-    "key": "madouse_la",
-    "name": "madouse_la",
-    "api": "http://madouse.la/api.php/provide/vod",
-    "tiers": [
-      "full"
-    ],
-    "isAdult": false,
-    "status": "pending",
-    "healthOk": true,
-    "failStreak": 0,
-    "addedAt": "2026-12-04",
-    "source": "discovery:qist/99188",
-    "lastOk": "2026-12-04",
-    "items": 30
-  },
-  {
     "key": "cj_ffzyapi_com",
     "name": "cj_ffzyapi_com",
     "api": "http://cj.ffzyapi.com/api.php/provide/vod",
@@ -136,8 +120,8 @@
     ],
     "isAdult": false,
     "status": "pending",
-    "healthOk": true,
-    "failStreak": 0,
+    "healthOk": false,
+    "failStreak": 1,
     "addedAt": "2026-12-04",
     "source": "discovery:liu673cn/box",
     "lastOk": "2026-12-04",

@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-04T07:33:13.601Z",
+  "updatedAt": "2026-12-04T09:05:18.321Z",
   "template": {
     "lives": [
       {
@@ -114,8 +114,8 @@
         "adult",
         "full"
       ],
-      "status": "degraded",
-      "failStreak": 1,
+      "status": "polluting",
+      "failStreak": 0,
       "addedAt": "2026-12-04",
       "lastOk": null,
       "lastCheck": "2026-12-04",
@@ -132,6 +132,8 @@
         "filterable": 1,
         "changeable": 1
       },
+      "pollutingSince": "2026-12-04",
+      "pollutingReason": "listonly",
       "unreachableStreak": 0
     },
     {
@@ -205,8 +207,8 @@
         "adult",
         "full"
       ],
-      "status": "degraded",
-      "failStreak": 1,
+      "status": "polluting",
+      "failStreak": 0,
       "addedAt": "2026-12-04",
       "lastOk": null,
       "lastCheck": "2026-12-04",
@@ -223,6 +225,8 @@
         "filterable": 1,
         "changeable": 1
       },
+      "pollutingSince": "2026-12-04",
+      "pollutingReason": "listonly",
       "unreachableStreak": 0
     },
     {
@@ -265,13 +269,13 @@
         "adult",
         "full"
       ],
-      "status": "active",
+      "status": "polluting",
       "failStreak": 0,
       "addedAt": "2026-12-04",
-      "lastOk": "2026-12-04",
+      "lastOk": null,
       "lastCheck": "2026-12-04",
-      "lastVerdict": "ok",
-      "lastNote": "",
+      "lastVerdict": "listonly",
+      "lastNote": "list ok(20) but search http",
       "source": "seed",
       "site": {
         "key": "jisu",
@@ -284,6 +288,8 @@
         "changeable": 1,
         "ext": "https://jszyapi.com"
       },
+      "pollutingSince": "2026-12-04",
+      "pollutingReason": "listonly",
       "unreachableStreak": 0
     },
     {
@@ -386,13 +392,13 @@
         "adult",
         "full"
       ],
-      "status": "active",
+      "status": "polluting",
       "failStreak": 0,
       "addedAt": "2026-12-04",
-      "lastOk": "2026-12-04",
+      "lastOk": null,
       "lastCheck": "2026-12-04",
-      "lastVerdict": "ok",
-      "lastNote": "",
+      "lastVerdict": "polluting",
+      "lastNote": "忽略搜索词：搜不存在的词仍返回 20 条",
       "source": "seed",
       "site": {
         "key": "zuid",
@@ -404,6 +410,8 @@
         "filterable": 1,
         "changeable": 1
       },
+      "pollutingSince": "2026-12-04",
+      "pollutingReason": "polluting",
       "unreachableStreak": 0
     },
     {
@@ -416,8 +424,8 @@
         "adult",
         "full"
       ],
-      "status": "degraded",
-      "failStreak": 1,
+      "status": "polluting",
+      "failStreak": 0,
       "addedAt": "2026-12-04",
       "lastOk": null,
       "lastCheck": "2026-12-04",
@@ -434,6 +442,8 @@
         "filterable": 1,
         "changeable": 1
       },
+      "pollutingSince": "2026-12-04",
+      "pollutingReason": "listonly",
       "unreachableStreak": 0
     },
     {
@@ -446,13 +456,13 @@
         "adult",
         "full"
       ],
-      "status": "active",
+      "status": "polluting",
       "failStreak": 0,
       "addedAt": "2026-12-04",
-      "lastOk": "2026-12-04",
+      "lastOk": null,
       "lastCheck": "2026-12-04",
-      "lastVerdict": "ok",
-      "lastNote": "",
+      "lastVerdict": "listonly",
+      "lastNote": "list ok(20) but search http",
       "source": "seed",
       "site": {
         "key": "wujin",
@@ -464,6 +474,8 @@
         "filterable": 1,
         "changeable": 1
       },
+      "pollutingSince": "2026-12-04",
+      "pollutingReason": "listonly",
       "unreachableStreak": 0
     },
     {
@@ -566,13 +578,13 @@
         "adult",
         "full"
       ],
-      "status": "degraded",
+      "status": "active",
       "failStreak": 0,
       "addedAt": "2026-12-04",
       "lastOk": "2026-12-04",
       "lastCheck": "2026-12-04",
-      "lastVerdict": "http",
-      "lastNote": "relay HTTP 403",
+      "lastVerdict": "ok",
+      "lastNote": "",
       "source": "seed",
       "site": {
         "key": "bdzy",
@@ -815,8 +827,8 @@
       "addedAt": "2026-12-04",
       "lastOk": null,
       "lastCheck": "2026-12-04",
-      "lastVerdict": "http",
-      "lastNote": "relay HTTP 403",
+      "lastVerdict": "notjson",
+      "lastNote": "closed",
       "source": "seed",
       "site": {
         "key": "p2100",
@@ -1417,8 +1429,8 @@
         "adult",
         "full"
       ],
-      "status": "degraded",
-      "failStreak": 1,
+      "status": "polluting",
+      "failStreak": 0,
       "addedAt": "2026-12-04",
       "lastOk": null,
       "lastCheck": "2026-12-04",
@@ -1436,6 +1448,8 @@
         "changeable": 1,
         "ext": "https://Naixxzy.com"
       },
+      "pollutingSince": "2026-12-04",
+      "pollutingReason": "listonly",
       "unreachableStreak": 0
     },
     {
@@ -1447,13 +1461,13 @@
         "adult",
         "full"
       ],
-      "status": "active",
+      "status": "polluting",
       "failStreak": 0,
       "addedAt": "2026-12-04",
       "lastOk": "2026-12-04",
       "lastCheck": "2026-12-04",
-      "lastVerdict": "ok",
-      "lastNote": "",
+      "lastVerdict": "unsearchable",
+      "lastNote": "自搜失败：搜自己的「SS-138我的女孩安娜·花柳プ」返回 0 条",
       "source": "seed",
       "site": {
         "key": "slapibf_com",
@@ -1466,7 +1480,9 @@
         "changeable": 1,
         "ext": "https://slapibf.com"
       },
-      "unreachableStreak": 0
+      "unreachableStreak": 0,
+      "pollutingSince": "2026-12-04",
+      "pollutingReason": "unsearchable"
     },
     {
       "key": "apilj_com",
@@ -1686,13 +1702,13 @@
       "tiers": [
         "full"
       ],
-      "status": "degraded",
+      "status": "polluting",
       "failStreak": 0,
       "addedAt": "2026-12-04",
-      "lastOk": "2026-12-04",
+      "lastOk": null,
       "lastCheck": "2026-12-04",
-      "lastVerdict": "http",
-      "lastNote": "relay HTTP 520",
+      "lastVerdict": "polluting",
+      "lastNote": "忽略搜索词：搜不存在的词仍返回 20 条",
       "source": "seed",
       "site": {
         "key": "zuidazy_co",
@@ -1705,6 +1721,8 @@
         "changeable": 1,
         "ext": "https://zuidazy.co"
       },
+      "pollutingSince": "2026-12-04",
+      "pollutingReason": "polluting",
       "unreachableStreak": 0
     },
     {
@@ -1773,8 +1791,8 @@
       "tiers": [
         "full"
       ],
-      "status": "degraded",
-      "failStreak": 1,
+      "status": "polluting",
+      "failStreak": 0,
       "addedAt": "2026-12-04",
       "lastOk": null,
       "lastCheck": "2026-12-04",
@@ -1792,6 +1810,8 @@
         "changeable": 1,
         "ext": "https://yayazy3.com"
       },
+      "pollutingSince": "2026-12-04",
+      "pollutingReason": "listonly",
       "unreachableStreak": 0
     },
     {
@@ -1802,13 +1822,13 @@
       "tiers": [
         "full"
       ],
-      "status": "degraded",
-      "failStreak": 1,
+      "status": "polluting",
+      "failStreak": 0,
       "addedAt": "2026-12-04",
       "lastOk": null,
       "lastCheck": "2026-12-04",
       "lastVerdict": "listonly",
-      "lastNote": "list ok(20) but search notjson",
+      "lastNote": "list ok(20) but search http",
       "source": "seed",
       "site": {
         "key": "suonizy_net",
@@ -1821,6 +1841,8 @@
         "changeable": 1,
         "ext": "https://suonizy.net"
       },
+      "pollutingSince": "2026-12-04",
+      "pollutingReason": "listonly",
       "unreachableStreak": 0
     },
     {
@@ -1831,8 +1853,8 @@
       "tiers": [
         "full"
       ],
-      "status": "degraded",
-      "failStreak": 1,
+      "status": "polluting",
+      "failStreak": 0,
       "addedAt": "2026-12-04",
       "lastOk": null,
       "lastCheck": "2026-12-04",
@@ -1850,6 +1872,8 @@
         "changeable": 1,
         "ext": "https://kuaichezy.com"
       },
+      "pollutingSince": "2026-12-04",
+      "pollutingReason": "listonly",
       "unreachableStreak": 0
     },
     {
@@ -1860,8 +1884,8 @@
       "tiers": [
         "full"
       ],
-      "status": "degraded",
-      "failStreak": 1,
+      "status": "polluting",
+      "failStreak": 0,
       "addedAt": "2026-12-04",
       "lastOk": null,
       "lastCheck": "2026-12-04",
@@ -1879,6 +1903,8 @@
         "changeable": 1,
         "ext": "https://shandianzy.com"
       },
+      "pollutingSince": "2026-12-04",
+      "pollutingReason": "listonly",
       "unreachableStreak": 0
     },
     {
@@ -2170,6 +2196,32 @@
         "ext": "https://aosikazy.com"
       },
       "unreachableStreak": 0
+    },
+    {
+      "key": "madouse_la",
+      "name": "madouse_la",
+      "api": "http://madouse.la/api.php/provide/vod",
+      "isAdult": false,
+      "tiers": [
+        "full"
+      ],
+      "status": "active",
+      "failStreak": 0,
+      "addedAt": "2026-12-04",
+      "lastOk": "2026-12-04",
+      "lastCheck": "2026-12-04",
+      "lastVerdict": "ok",
+      "source": "discovery:qist/99188",
+      "site": {
+        "key": "madouse_la",
+        "name": "madouse_la",
+        "type": 1,
+        "api": "http://madouse.la/api.php/provide/vod",
+        "searchable": 1,
+        "quickSearch": 1,
+        "filterable": 1,
+        "changeable": 1
+      }
     }
   ]
 }

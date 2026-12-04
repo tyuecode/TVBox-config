@@ -6,16 +6,20 @@
  *      ^                       │
  *      └────── 体检恢复 ────────┘
  *
+ *   active   ──忽略搜索词──> polluting ──恢复──> active
+ *
  * 设计要点：
  *   - degraded 期间源**仍留在订阅里**。单日抖动不该立刻让用户丢源。
  *   - purged 进墓园保留记录，不删除。便于排查，也避免反复重新发现同一个死源。
  *   - 补位：剔除后从备源池挑体检通过的补进来。池子空了就留空缺，不硬凑。
+ *   - polluting 是独立状态，**不参与 7 天剔除计时**，也不删源。
+ *     这类源本身活着、列表正常，只是忽略搜索词。源站修好了能自动回 active。
  *
  * 状态存在 state/registry.json，由 Action 每日 commit 回仓库。
  * 这样每次变更都有 git diff 可查，也能随时 revert。
  */
 
-import { isHealthy, isConfirmedDead, isUnreachable, VERDICT } from './health.mjs'
+import { isHealthy, isConfirmedDead, isUnreachable, isSearchBroken, VERDICT } from './health.mjs'
 
 /** 连续失败多少天触发剔除。可按需调整 */
 export const PURGE_THRESHOLD = 7
@@ -27,6 +31,7 @@ export const STATUS = {
   ACTIVE: 'active',
   DEGRADED: 'degraded',
   PURGED: 'purged',
+  POLLUTING: 'polluting',
 }
 
 /** 今天（UTC+8）的 YYYY-MM-DD */
@@ -63,6 +68,8 @@ export function applyProbeResults(sources, results, date, opts = {}) {
   const recovered = []
   const degraded = []
   const unreachable = []
+  const polluting = []
+  const depolluted = []
 
   const next = sources.map((src) => {
     const r = byKey.get(src.key)
@@ -84,9 +91,37 @@ export function applyProbeResults(sources, results, date, opts = {}) {
     s.lastVerdict = r.verdict
     s.lastNote = r.note || ''
 
+    // ---- 0. 搜索不可用：污染 / 搜不到 / 搜索接口不通 ----
+    // 独立状态，不参与 7 天剔除计时，也不删源。
+    // 这类源本身活着、列表正常，但用户搜索时什么都得不到。
+    // 从订阅里过滤掉，等源站修好（verdict 回到 OK）自动恢复。
+    if (isSearchBroken(r.verdict)) {
+      if (s.status !== STATUS.PURGED) {
+        if (s.status !== STATUS.POLLUTING) {
+          polluting.push({
+            key: s.key,
+            name: s.name,
+            reason: r.verdict,
+            note: r.note || '',
+          })
+        }
+        s.status = STATUS.POLLUTING
+      }
+      s.pollutingSince = s.pollutingSince || date
+      s.pollutingReason = r.verdict
+      s.failStreak = 0 // 不是失效，清零避免之后误剔除
+      s.unreachableStreak = 0
+      // 保留 lastOk：它确实能返回内容，只是搜索不可信
+      return s
+    }
+
     // ---- 1. 可用 ----
     if (isHealthy(r.verdict)) {
       if (s.status === STATUS.DEGRADED) recovered.push(s.key)
+      if (s.status === STATUS.POLLUTING) {
+        depolluted.push({ key: s.key, name: s.name })
+        delete s.pollutingSince
+      }
       if (s.status !== STATUS.PURGED) s.status = STATUS.ACTIVE
       s.failStreak = 0
       s.unreachableStreak = 0
@@ -146,7 +181,7 @@ export function applyProbeResults(sources, results, date, opts = {}) {
     return s
   })
 
-  return { sources: next, purged, recovered, degraded, unreachable }
+  return { sources: next, purged, recovered, degraded, unreachable, polluting, depolluted }
 }
 
 /**
@@ -298,3 +333,4 @@ export function validateRegistry(sources) {
 
   return problems
 }
+

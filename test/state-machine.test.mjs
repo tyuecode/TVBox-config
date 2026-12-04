@@ -248,6 +248,95 @@ console.log('\n=== 15. 墓园源不出现在订阅 ===')
   }
 }
 
+console.log('\n=== 15b. 污染源：状态机标记 ===')
+{
+  // 模拟 zuid 这类「忽略 wd」的源
+  const srcs = [mkSource('zuid', STATUS.ACTIVE, 0, ['lite', 'adult', 'full'])]
+  const r = applyProbeResults(
+    srcs,
+    [{ key: 'zuid', verdict: 'polluting', note: '忽略搜索词：搜不存在的词仍返回 20 条' }],
+    '2026-12-04'
+  )
+  eq('标记为 polluting', r.sources[0].status, STATUS.POLLUTING)
+  eq('进入 polluting 清单', r.polluting.length, 1)
+  eq('failStreak 清零（不算失效）', r.sources[0].failStreak, 0)
+  check('不进入 purged', r.purged.length === 0)
+  check('不进入 degraded', r.degraded.length === 0)
+  eq('记录 pollutingSince', r.sources[0].pollutingSince, '2026-12-04')
+}
+
+console.log('\n=== 15c. 污染源：不出现在任何订阅 ===')
+{
+  const allTiers = ['lite', 'adult', 'full']
+  const srcs = [
+    mkSource('good', STATUS.ACTIVE, 0, allTiers),
+    { ...mkSource('zuid', STATUS.POLLUTING, 0, allTiers), pollutingSince: '2026-12-04' },
+  ]
+  for (const t of ['lite', 'adult', 'full']) {
+    const keys = renderTier(srcs, t).sites.map((s) => s.key)
+    check(`${t} 不含污染源`, !keys.includes('zuid'))
+    check(`${t} 保留正常源`, keys.includes('good'))
+  }
+}
+
+console.log('\n=== 15d. 污染源长期标记不会被 7 天剔除 ===')
+{
+  // 污染源连续标记 30 天，应该一直是 polluting，绝不能进墓园
+  let srcs = [mkSource('zuid', STATUS.ACTIVE, 0, ['full'])]
+  for (let d = 1; d <= 30; d++) {
+    const r = applyProbeResults(
+      srcs,
+      [{ key: 'zuid', verdict: 'polluting', note: '忽略搜索词' }],
+      `2026-12-${String(d).padStart(2, '0')}`
+    )
+    srcs = r.sources
+    if (d === 30) {
+      eq('30 天后仍是 polluting', srcs[0].status, STATUS.POLLUTING)
+      check('30 天后仍在登记表', srcs.length === 1)
+      check('从未被剔除', r.purged.length === 0)
+    }
+  }
+}
+
+console.log('\n=== 15e. 污染恢复后回到 active ===')
+{
+  let srcs = [mkSource('zuid', STATUS.ACTIVE, 0, ['full'])]
+  srcs = applyProbeResults(
+    srcs,
+    [{ key: 'zuid', verdict: 'polluting' }],
+    '2026-12-04'
+  ).sources
+  eq('先被标记', srcs[0].status, STATUS.POLLUTING)
+
+  const r = applyProbeResults(
+    srcs,
+    [{ key: 'zuid', verdict: 'ok' }],
+    '2026-12-05'
+  )
+  eq('恢复为 active', r.sources[0].status, STATUS.ACTIVE)
+  eq('进入 depolluted 清单', r.depolluted.length, 1)
+  check('pollutingSince 被清除', !r.sources[0].pollutingSince)
+  check('恢复后重新出现在订阅', renderTier(r.sources, 'full').sites.some((s) => s.key === 'zuid'))
+}
+
+console.log('\n=== 15f. 污染源不计入失败天数 ===')
+{
+  // 先挂 3 天，再被判污染，再挂 4 天 —— 不能因为累积到 7 天被剔除
+  let srcs = [mkSource('x', STATUS.ACTIVE, 0, ['full'])]
+  for (let d = 1; d <= 3; d++) {
+    srcs = applyProbeResults(srcs, [{ key: 'x', verdict: 'notjson' }], `2026-12-0${d}`).sources
+  }
+  eq('挂了3天 failStreak=3', srcs[0].failStreak, 3)
+
+  srcs = applyProbeResults(srcs, [{ key: 'x', verdict: 'polluting' }], '2026-12-04').sources
+  eq('污染后 failStreak 清零', srcs[0].failStreak, 0)
+
+  for (let d = 5; d <= 8; d++) {
+    srcs = applyProbeResults(srcs, [{ key: 'x', verdict: 'notjson' }], `2026-12-0${d}`).sources
+  }
+  check('未因累积被剔除', srcs[0].status !== STATUS.PURGED, srcs[0].status)
+}
+
 console.log('\n=== 16. 订阅结构完整 ===')
 {
   const cfg = renderTier([mkSource('a')], 'full')

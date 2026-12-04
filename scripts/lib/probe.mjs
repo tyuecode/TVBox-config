@@ -20,7 +20,7 @@
  * 这样订阅里留下的每一个源，都是「用户真能用」的源。
  */
 
-import { probeSource, isHealthy, isConfirmedDead, VERDICT } from './health.mjs'
+import { probeSource, isHealthy, isConfirmedDead, isSearchBroken, VERDICT } from './health.mjs'
 
 /**
  * 把「返回了网页」的响应压成稳定描述，避免源站随机 ID 污染 git diff。
@@ -41,10 +41,15 @@ function summarize(text) {
  *
  * 约定接口：GET {relay}/?url={encodeURIComponent(api)}
  *
- * 与直连探测口径完全一致：先测列表，再测搜索。
- * 只测列表会把「能出列表但搜不到东西」的源判成健康——
- * 2026-12-04 实测这类源有 11 个（tyyszy/jisu/wujin/guangsuapi…），
- * 在 TVBox 里是废的。
+ * 三关判定：
+ *   1. 列表    —— 能否返回合法 JSON 且有内容
+ *   2. 搜索    —— 带关键词能否搜到东西
+ *   3. 污染    —— 用一个**不可能存在的词**去搜，是否仍然返回内容
+ *
+ * 第 3 关是识别「忽略 wd 参数的源」的钥匙。
+ * 2026-12-04 实测：47 个正常源对不存在的词返回 0 条，
+ * 而 4 个污染源（zuid/zuidazy_co/maotaizy/rycj）照样返回 1~20 条。
+ * 这个判据几乎零误判——用不存在的东西搜不出来，本来就该是空。
  */
 async function probeViaRelay(api, opts) {
   const base = (opts.relayUrl || '').replace(/\/+$/, '')
@@ -55,6 +60,8 @@ async function probeViaRelay(api, opts) {
   const timeoutMs = opts.relayTimeoutMs ?? 25000
 
   const buildUrl = (target) => `${base}${tokenPath}/?url=${encodeURIComponent(target)}`
+  const sep = api.includes('?') ? '&' : '?'
+  const searchUrl = (kw) => `${api}${sep}ac=videolist&wd=${encodeURIComponent(kw)}`
 
   // ---- 第一关：列表 ----
   const listRes = await fetchThrough(buildUrl(api), timeoutMs)
@@ -62,9 +69,7 @@ async function probeViaRelay(api, opts) {
 
   // ---- 第二关：搜索 ----
   const keyword = opts.searchKeyword ?? '你好'
-  const sep = api.includes('?') ? '&' : '?'
-  const searchTarget = `${api}${sep}ac=videolist&wd=${encodeURIComponent(keyword)}`
-  const searchRes = await fetchThrough(buildUrl(searchTarget), timeoutMs)
+  const searchRes = await fetchThrough(buildUrl(searchUrl(keyword)), timeoutMs)
 
   if (!isHealthy(searchRes.verdict)) {
     return {
@@ -75,12 +80,85 @@ async function probeViaRelay(api, opts) {
       note: `list ok(${listRes.items}) but search ${searchRes.verdict}`,
     }
   }
+  // ---- 第三关：自搜 ----
+  // 从源的列表里取一条真实标题，拿它去搜这个源自己。
+  // 正常的源应该能找到自己库里的东西。
+  //
+  // 这比用固定关键词可靠：不依赖我的词库里有什么，
+  // 也不会因为「源站没有这部剧」而误判。
+  // 2026-12-04 实测：10 个源连自己的标题都搜不到（tyyszy/jisu/maomaizy…）。
+  if (opts.selfSearch !== false) {
+    const sample = await pickSampleTitle(base, tokenPath, api, timeoutMs)
+    if (sample) {
+      const selfRes = await fetchThrough(
+        buildUrl(searchUrl(sample)),
+        timeoutMs
+      )
+      // 连自己库里的东西都搜不到 → 搜索功能实际不可用
+      if (!isHealthy(selfRes.verdict) || selfRes.items === 0) {
+        return {
+          ...listRes,
+          verdict: VERDICT.UNSERCHABLE,
+          items: listRes.items,
+          searchItems: searchRes.items,
+          note: `自搜失败：搜自己的「${sample.slice(0, 16)}」返回 0 条`,
+        }
+      }
+    }
+  }
+
+  // ---- 第四关：污染检测 ----
+  // 用一个不可能存在的词搜索。正常源返回 0，忽略 wd 的源会返回内容。
+  if (opts.detectPollution !== false) {
+    const nonsense = opts.nonsenseKeyword ?? 'zzqx9k2m7v'
+    const nonsenseRes = await fetchThrough(buildUrl(searchUrl(nonsense)), timeoutMs)
+
+    // nonsenseRes 返回了内容 → 说明这个源根本不看 wd 参数
+    if (isHealthy(nonsenseRes.verdict) && nonsenseRes.items > 0) {
+      return {
+        ...listRes,
+        verdict: VERDICT.POLLUTING,
+        items: listRes.items,
+        searchItems: searchRes.items,
+        nonsenseItems: nonsenseRes.items,
+        note: `忽略搜索词：搜不存在的词仍返回 ${nonsenseRes.items} 条`,
+      }
+    }
+  }
 
   return {
     ...listRes,
     verdict: VERDICT.OK,
     searchItems: searchRes.items,
     note: '',
+  }
+}
+
+/**
+ * 从源自己的列表里挑一条可用于自搜的标题。
+ *
+ * 挑最新的一条（CMS 接口默认按更新时间倒序），
+ * 太短的标题（1 个字）容易子串误匹配，要求 ≥2 个字。
+ */
+async function pickSampleTitle(base, tokenPath, api, timeoutMs) {
+  const url = `${base}${tokenPath}/?url=${encodeURIComponent(api)}`
+  const controller = new AbortController()
+  const timer = setTimeout(() => controller.abort(), timeoutMs)
+  try {
+    const res = await fetch(url, { signal: controller.signal })
+    const text = await res.text()
+    if (!text.trim().startsWith('{')) return null
+    const data = JSON.parse(text)
+    const list = data?.list || []
+    for (const item of list.slice(0, 5)) {
+      const t = String(item.vod_name || '').trim()
+      if (t.length >= 2 && t.length <= 30) return t
+    }
+    return null
+  } catch {
+    return null
+  } finally {
+    clearTimeout(timer)
   }
 }
 
@@ -180,6 +258,14 @@ export async function probe(src, opts = {}) {
       return { key: src.key, final: 'unknown', basis: 'direct', primary, relay: null }
     }
 
+    // 服务质量问题：源活着、列表正常，但搜索不可用。
+    // 必须单独成一类，不能归到 dead（会误删）或 ok（会污染搜索）。
+    //   POLLUTING   忽略搜索词
+    //   UNSERCHABLE 搜不到东西
+    if (isSearchBroken(relay.verdict)) {
+      return { key: src.key, final: 'polluting', basis: 'relay', primary, relay }
+    }
+
     if (isHealthy(relay.verdict)) {
       return { key: src.key, final: 'ok', basis: 'relay', primary, relay }
     }
@@ -191,6 +277,9 @@ export async function probe(src, opts = {}) {
   }
 
   // 没有中转通道：退回主通道结果
+  if (isSearchBroken(primary.verdict)) {
+    return { key: src.key, final: 'polluting', basis: 'direct', primary, relay: null }
+  }
   if (isHealthy(primary.verdict)) {
     return { key: src.key, final: 'ok', basis: 'direct', primary, relay: null }
   }
@@ -232,3 +321,6 @@ export async function probeAll(sources, opts = {}) {
   await Promise.all(workers)
   return results
 }
+
+
+

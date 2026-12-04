@@ -1,23 +1,25 @@
 [
   {
     "date": "2026-12-04",
-    "ok": 49,
-    "fail": 22,
-    "confirmedDead": 22,
+    "ok": 46,
+    "fail": 25,
+    "confirmedDead": 12,
     "unknown": 0,
-    "relayUsable": 0,
+    "relayUsable": 15,
     "purged": 0,
-    "promoted": 0,
+    "promoted": 1,
     "recovered": 0,
-    "degraded": 22,
-    "poolSize": 0,
+    "degraded": 12,
+    "polluting": 13,
+    "depolluted": 0,
+    "poolSize": 12,
     "tierCounts": {
-      "lite": 35,
-      "adult": 54,
-      "full": 71
+      "lite": 29,
+      "adult": 46,
+      "full": 59
     },
     "relayEnabled": true,
     "judgedBy": "relay",
-    "at": "2026-12-04T07:33:13.601Z"
+    "at": "2026-12-04T09:05:18.321Z"
   }
 ]

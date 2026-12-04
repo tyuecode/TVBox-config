@@ -85,6 +85,22 @@ export function buildRelayUrl(relayBase, token, api) {
 }
 
 /**
+ * 这个源能不能出现在订阅里。
+ *
+ * 排除两类：
+ *   purged    —— 已剔除去墓园
+ *   polluting —— 忽略搜索词的源，放进来会污染搜索结果排序
+ *
+ * polluting 只是不出现在订阅里，源仍在登记表中保留记录，
+ * 源站恢复正常后会自动回到 active（见 registry.mjs 的状态机）。
+ */
+export function isSubscribable(src) {
+  if (src.status === 'purged') return false
+  if (src.status === 'polluting') return false
+  return true
+}
+
+/**
  * 生成某一档的 TVBox 配置。
  *
  * @param {Array} sources  登记表
@@ -98,7 +114,7 @@ export function renderTier(sources, tier, opts = {}) {
   const { relayBase, relayToken } = opts
 
   const sites = sources
-    .filter((s) => s.status !== 'purged') // 墓园里的永不出现在订阅
+    .filter(isSubscribable)
     .filter((s) => allowedInTier(s, tier))
     .map((s) => {
       const site = { ...(s.site || {}) }
