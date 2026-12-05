@@ -1,17 +1,17 @@
 {
   "summary": {
-    "date": "2026-12-05",
+    "date": "2026-12-06",
     "ok": 48,
-    "fail": 24,
-    "confirmedDead": 13,
+    "fail": 25,
+    "confirmedDead": 14,
     "unknown": 0,
     "relayUsable": 0,
     "purged": 0,
-    "promoted": 1,
+    "promoted": 0,
     "recovered": 0,
-    "degraded": 13,
+    "degraded": 14,
     "polluting": 11,
-    "depolluted": 3,
+    "depolluted": 0,
     "poolSize": 11,
     "tierCounts": {
       "lite": 31,
@@ -20,17 +20,10 @@
     },
     "relayEnabled": true,
     "judgedBy": "relay",
-    "at": "2026-12-04T23:51:31.259Z"
+    "at": "2026-12-05T23:08:42.508Z"
   },
   "purged": [],
-  "promoted": [
-    {
-      "key": "cj_ffzyapi_com",
-      "name": "cj_ffzyapi_com",
-      "tier": "full",
-      "source": "discovery:qist/99188"
-    }
-  ],
+  "promoted": [],
   "polluting": [
     {
       "key": "tyyszy",
@@ -65,7 +58,7 @@
       "name": "🔞乐播资源",
       "since": "2026-12-05",
       "reason": "unsearchable",
-      "note": "自搜失败：搜自己的「乳牙ruya6996-白丝自慰」返回 0 条"
+      "note": "自搜失败：搜自己的「小悠悠-lo裙白丝自慰」返回 0 条"
     },
     {
       "key": "naixxzy_com",
@@ -110,19 +103,6 @@
       "note": "list ok(20) but search notjson"
     }
   ],
-  "depolluted": [
-    {
-      "key": "jisu",
-      "name": "极速资源"
-    },
-    {
-      "key": "wujin",
-      "name": "无尽资源"
-    },
-    {
-      "key": "slapibf_com",
-      "name": "🔞森林资源"
-    }
-  ],
+  "depolluted": [],
   "unknownKeys": []
 }
