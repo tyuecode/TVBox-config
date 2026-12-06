@@ -1,26 +1,26 @@
 {
   "summary": {
-    "date": "2026-12-06",
-    "ok": 48,
-    "fail": 25,
+    "date": "2026-12-07",
+    "ok": 49,
+    "fail": 24,
     "confirmedDead": 14,
     "unknown": 0,
     "relayUsable": 0,
     "purged": 0,
     "promoted": 0,
-    "recovered": 0,
+    "recovered": 1,
     "degraded": 14,
-    "polluting": 11,
-    "depolluted": 0,
+    "polluting": 10,
+    "depolluted": 1,
     "poolSize": 11,
     "tierCounts": {
       "lite": 31,
-      "adult": 48,
-      "full": 62
+      "adult": 49,
+      "full": 63
     },
     "relayEnabled": true,
     "judgedBy": "relay",
-    "at": "2026-12-05T23:08:42.508Z"
+    "at": "2026-12-06T23:16:37.924Z"
   },
   "purged": [],
   "promoted": [],
@@ -52,13 +52,6 @@
       "since": "2026-12-04",
       "reason": "listonly",
       "note": "list ok(20) but search http"
-    },
-    {
-      "key": "lbapi9_com",
-      "name": "🔞乐播资源",
-      "since": "2026-12-05",
-      "reason": "unsearchable",
-      "note": "自搜失败：搜自己的「小悠悠-lo裙白丝自慰」返回 0 条"
     },
     {
       "key": "naixxzy_com",
@@ -103,6 +96,11 @@
       "note": "list ok(20) but search notjson"
     }
   ],
-  "depolluted": [],
+  "depolluted": [
+    {
+      "key": "lbapi9_com",
+      "name": "🔞乐播资源"
+    }
+  ],
   "unknownKeys": []
 }
