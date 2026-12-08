@@ -1,21 +1,5 @@
 [
   {
-    "key": "ffzy_tv",
-    "name": "ffzy_tv",
-    "api": "https://ffzy.tv/api.php/provide/vod",
-    "tiers": [
-      "full"
-    ],
-    "isAdult": false,
-    "status": "pending",
-    "healthOk": true,
-    "failStreak": 0,
-    "addedAt": "2026-12-04",
-    "source": "discovery:qist/99188",
-    "lastOk": "2026-12-07",
-    "items": 20
-  },
-  {
     "key": "lzizy1_com",
     "name": "lzizy1_com",
     "api": "https://lzizy1.com/api.php/provide/vod",
@@ -28,7 +12,7 @@
     "failStreak": 0,
     "addedAt": "2026-12-04",
     "source": "discovery:jifeng250/tvbox-sources",
-    "lastOk": "2026-12-07",
+    "lastOk": "2026-12-08",
     "items": 20
   },
   {
@@ -44,7 +28,7 @@
     "failStreak": 0,
     "addedAt": "2026-12-04",
     "source": "discovery:niubihu1/tvbox",
-    "lastOk": "2026-12-07",
+    "lastOk": "2026-12-08",
     "items": 20
   },
   {
@@ -60,7 +44,7 @@
     "failStreak": 0,
     "addedAt": "2026-12-04",
     "source": "discovery:niubihu1/tvbox",
-    "lastOk": "2026-12-07",
+    "lastOk": "2026-12-08",
     "items": 20
   },
   {
@@ -76,7 +60,7 @@
     "failStreak": 0,
     "addedAt": "2026-12-04",
     "source": "discovery:niubihu1/tvbox",
-    "lastOk": "2026-12-07",
+    "lastOk": "2026-12-08",
     "items": 20
   },
   {
@@ -89,7 +73,7 @@
     "isAdult": false,
     "status": "pending",
     "healthOk": false,
-    "failStreak": 3,
+    "failStreak": 4,
     "addedAt": "2026-12-04",
     "source": "discovery:jifeng250/curated",
     "lastOk": "2026-12-04",
@@ -108,7 +92,7 @@
     "failStreak": 0,
     "addedAt": "2026-12-04",
     "source": "discovery:liu673cn/box",
-    "lastOk": "2026-12-07",
+    "lastOk": "2026-12-08",
     "items": 20
   },
   {
@@ -124,7 +108,7 @@
     "failStreak": 0,
     "addedAt": "2026-12-04",
     "source": "discovery:liu673cn/box",
-    "lastOk": "2026-12-07",
+    "lastOk": "2026-12-08",
     "items": 20
   },
   {
@@ -140,7 +124,7 @@
     "failStreak": 0,
     "addedAt": "2026-12-04",
     "source": "discovery:maoystv/6",
-    "lastOk": "2026-12-07",
+    "lastOk": "2026-12-08",
     "items": 20
   },
   {
@@ -156,7 +140,7 @@
     "failStreak": 0,
     "addedAt": "2026-12-04",
     "source": "discovery:TVboxorg/official",
-    "lastOk": "2026-12-07",
+    "lastOk": "2026-12-08",
     "items": 20
   },
   {
@@ -172,7 +156,7 @@
     "failStreak": 0,
     "addedAt": "2026-12-04",
     "source": "discovery:TVboxorg/official",
-    "lastOk": "2026-12-07",
+    "lastOk": "2026-12-08",
     "items": 20
   }
 ]
