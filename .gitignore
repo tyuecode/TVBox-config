@@ -19,3 +19,6 @@ desktop.ini
 # 临时
 *.tmp
 temp/
+
+# 探测脚本的输出（临时）
+exit-probe-result.json

@@ -75,17 +75,6 @@ export function isSearchBroken(verdict) {
 }
 
 /**
- * 这类失败是否「源站自己明确表示不好使」。
- *
- * 与 isConfirmedDead 的区别：
- *   isConfirmedDead 用于驱动 7 天剔除（不可恢复的死亡）
- *   isServiceBad    用于判断「还能不能提供服务」，包含可恢复的污染
- */
-export function isServiceBad(verdict) {
-  return verdict === VERDICT.POLLUTING || verdict === VERDICT.UNSERCHABLE
-}
-
-/**
  * 把「返回了网页」的响应压成一句稳定的描述。
  *
  * 为什么要处理：这些源站返回的停放页/错误页里常嵌随机 ID

@@ -233,35 +233,49 @@ node test/worker.test.mjs          # 67 项：路由、中转、KV、push、残�
 ## 目录
 
 ```
-.github/workflows/daily-check.yml   每日体检 + 自动 commit
+.github/workflows/
+  daily-check.yml                   每日体检 + 自动 commit + 推送 KV
+  diagnose.yml                      手动诊断（跑 scripts/diagnose.mjs）
 worker/
-  src/index.js                      中转 + 订阅托管
-  wrangler.toml
+  src/index.js                      中转 + 订阅托管 + 推送接收
+  wrangler.toml                     仅 wrangler CLI 部署时需要
+  README.md                         网页部署步骤
 config/
   relay.json                        中转地址（公开信息，不是机密）
   discovery-feeds.json              源发现用的公开配置列表
 scripts/
-  seed.mjs                          初始化：三份配置 → 登记表
+  seed.mjs                          一次性：三份配置 → 登记表
   daily-check.mjs                   每日主流程
-  push-kv.mjs                       把订阅推进 Worker 的 KV
+  push-kv.mjs                       把订阅 POST 到 Worker 的 KV
+  diagnose.mjs                      一条命令查清全链路状态
   discover.mjs                      从公开配置抓新源（可选）
-  lib/health.mjs                    单源探测与判定
-  lib/probe.mjs                     中转探测（四关）
+  test-feeds.mjs                    验证候选 feed 是否可用
+  lib/config.mjs                    读 relay.json / 环境变量
+  lib/health.mjs                    单源探测与判定（列表/搜索/自搜/污染）
+  lib/probe.mjs                     经中转的探测 + 三态归一
   lib/registry.mjs                  状态机、剔除、补位
-  lib/render.mjs                    订阅生成
+  lib/render.mjs                    订阅生成（api 改写为中转地址）
 state/
   registry.json                     源登记表
   pool.json                         备源池
-  report.json                       体检历史
-  last-run.json                     最近一次详情
-subscription/                       lite/adult/full.json
-docs/pollution-analysis.md          污染源问题的完整数据
-seed/                               三份原始配置
+  report.json                       体检历史（90 天）
+  last-run.json                     最近一次运行详情
+subscription/                       lite / adult / full.json
+docs/pollution-analysis.md          污染源问题的完整数据与方案
+seed/                               三份原始配置（初始化用）
 ```
 
 ---
 
 ## 排查
+
+**先跑一条命令：**
+
+```powershell
+node scripts/diagnose.mjs
+```
+
+它会依次检查 Worker 版本、端点、令牌一致性、KV 内容、中转，有问题的地方标 ✗ 并给处理建议。
 
 **订阅拉不下来**
 先打 `https://你的域名/health`，应返回 `OK`。不通说明 Worker 挂了或域名没绑好。
