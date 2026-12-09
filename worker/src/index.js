@@ -222,15 +222,56 @@ async function sha256Hex(str) {
 
 async function handleSub(tier, env, ctx) {
   const kv = getKV(env)
+  const cacheKey = `sub-cache:${tier}`
 
-  // ---- 1. 首选 KV ----
+  // ---- 1. 边缘缓存（最快，命中等同瞬时）----
+  /**
+   * 为什么加这一层：KV 是最终一致存储，写入后全球传播需要时间，
+   * 而且跨数据中心读取偶尔会读不到。实测同一时刻反复请求，
+   * 有的 15231 字节完整、有的 6085 字节残缺——就是读到了不同节点。
+   *
+   * 边缘缓存（caches.default）存在本数据中心，命中就不会有任何网络往返。
+   */
+  const edge = typeof caches !== 'undefined' ? caches.default : null
+  if (edge) {
+    try {
+      const hit = await edge.match(new Request(`https://sub-cache.internal/${tier}`))
+      if (hit) {
+        const body = await hit.text()
+        // 命中也要校验，避免历史脏数据
+        try {
+          if (Array.isArray(JSON.parse(body).sites)) {
+            return jsonResponse(body, 200)
+          }
+        } catch {
+          /* 缓存脏了，继续往下走 */
+        }
+      }
+    } catch (e) {
+      console.error('[sub] edge cache read failed:', tier, e && e.message)
+    }
+  }
+
+  // ---- 2. KV ----
   if (kv) {
     try {
       const cached = await kv.get(`sub:${tier}`, 'text')
       if (cached) {
-        // 校验完整性：残缺内容绝不能返回给客户端
         const parsed = JSON.parse(cached)
-        if (Array.isArray(parsed.sites)) {
+        if (Array.isArray(parsed.sites) && parsed.sites.length > 0) {
+          // 回填边缘缓存，后续请求直接命中
+          if (edge && ctx && ctx.waitUntil) {
+            ctx.waitUntil(
+              edge
+                .put(
+                  new Request(`https://sub-cache.internal/${tier}`),
+                  new Response(cached, {
+                    headers: { 'Content-Type': 'application/json', 'Cache-Control': 'max-age=600' },
+                  })
+                )
+                .catch(() => {})
+            )
+          }
           return jsonResponse(cached, 200)
         }
       }
@@ -239,7 +280,7 @@ async function handleSub(tier, env, ctx) {
     }
   }
 
-  // ---- 2. 兜底：回源 ----
+  // ---- 3. 兜底：回源 ----
   const repo = env.SUB_REPO
   const branch = env.SUB_BRANCH || 'main'
   if (!repo) {
@@ -249,14 +290,25 @@ async function handleSub(tier, env, ctx) {
   const upstream = `https://raw.githubusercontent.com/${repo}/${branch}/subscription/${tier}.json`
 
   const controller = new AbortController()
-  // 回源超时压到 20s —— 必须小于 Cloudflare 的 30s 硬切断，
-  // 否则客户端会收到截断响应而不是明确的 504。
-  const timer = setTimeout(() => controller.abort(), 20000)
+  /**
+   * 回源超时 8 秒。
+   *
+   * raw.githubusercontent.com 对 Cloudflare 极不稳定，实测 15 次里 8 次
+   * 超过 30 秒。而 Cloudflare 边缘在 30s 会硬切断连接，客户端收到半截 JSON。
+   *
+   * 把超时压到 8s 的意义：宁可快速返回一个明确的 504（TVBox 会显示
+   * 网络错误，但不会把半截 JSON 存进缓存），也不要拖到 30s 被截断。
+   *
+   * 正常情况下根本走不到这里——KV 和边缘缓存都能命中。
+   */
+  const timer = setTimeout(() => controller.abort(), 8000)
 
   try {
     const r = await fetch(upstream, {
       headers: { 'User-Agent': UA },
       signal: controller.signal,
+      // 让 Cloudflare 自己的 CDN 也缓存这份回源结果
+      cf: { cacheTtl: 600, cacheEverything: true },
     })
     if (!r.ok) {
       return json({ error: `upstream ${r.status}`, tier, hint: 'run Actions to push KV' }, 502)
@@ -265,13 +317,25 @@ async function handleSub(tier, env, ctx) {
     // 必须完整读完再返回，不能流式透传
     const body = await r.text()
     const parsed = JSON.parse(body)
-    if (!Array.isArray(parsed.sites)) {
+    if (!Array.isArray(parsed.sites) || parsed.sites.length === 0) {
       return json({ error: 'upstream missing sites array', tier }, 502)
     }
 
-    // 顺手回填 KV，下次就不必回源
+    // 回填 KV 和边缘缓存
     if (kv && ctx && ctx.waitUntil) {
       ctx.waitUntil(kv.put(`sub:${tier}`, body).catch(() => {}))
+    }
+    if (edge && ctx && ctx.waitUntil) {
+      ctx.waitUntil(
+        edge
+          .put(
+            new Request(`https://sub-cache.internal/${tier}`),
+            new Response(body, {
+              headers: { 'Content-Type': 'application/json', 'Cache-Control': 'max-age=600' },
+            })
+          )
+          .catch(() => {})
+      )
     }
 
     return jsonResponse(body, 200)
