@@ -1,23 +1,33 @@
 /**
  * TVBox Mesh Relay + Subscriber
  *
- * 一个 Worker 干两件事：
+ * 一个 Worker 干三件事：
  *   1. 中转   /?url=<encoded>           把请求转发到源站（订阅里每个 api 都指向这里）
- *   2. 订阅   /sub/lite|adult|full     从 GitHub 仓库读取订阅并返回
+ *   2. 订阅   /sub/lite|adult|full      从 KV 读取订阅并返回
+ *   3. 写入   /admin/push               接收 Actions 推送的订阅，写进 KV
  *
- * ===== 为什么订阅不存 KV =====
- * 订阅由 Actions 每天生成并 commit 到仓库。Worker 直接读仓库文件，
- * 不需要额外的同步步骤，也就不会出现「KV 里是旧数据」的问题。
- * 实测 Worker 到 raw.githubusercontent 约 1.16s，到 jsDelivr 约 2.27s，
- * 所以直连 raw 更快，还能少一个第三方依赖。
+ * ===== 为什么订阅存 KV =====
+ * 早期版本让 Worker 每次请求都实时回源 raw.githubusercontent.com。
+ * 2026-12-09 实测该域名对 Cloudflare 极不稳定：
+ *   15 次请求里 8 次超过 30 秒 —— Cloudflare 边缘在 30s 硬切断连接，
+ *   客户端收到半截 JSON（实测 345 / 4451 / 5476 / 7447 字节），
+ *   TVBox 直接解析失败，表现为「配置地址无效」或片源列表空白。
+ *
+ * 现在改成：Actions 每天体检完后 POST /admin/push 写进 KV，
+ * 订阅端点读 KV（毫秒级，不依赖任何外部网络）。
+ *
+ * 回源只是兜底 —— 仅当 KV 还没被写入时（比如刚部署还没跑过 Actions）。
+ * 兜底路径的超时压到 20s，必须小于 Cloudflare 的 30s 硬切断，
+ * 否则客户端会收到截断响应而不是明确的 504。
  *
  * ===== 令牌 =====
- * 令牌走**路径**而不是 query：
+ * 中转令牌走**路径**而不是 query：
  *   https://域名/<TOKEN>/?url=<encoded>
  * 因为 TVBox 会在 api 后面追加 ?ac=videolist&wd=xxx，
  * 令牌放 query 会拼成畸形串。订阅端点则允许 ?token=。
  *
- * 不设 ACCESS_TOKEN 时完全公开，等同原版行为。
+ * 不设 ACCESS_TOKEN 时完全公开。
+ * ADMIN_TOKEN 用于保护 /admin/push，不设则拒绝一切推送（返回 503）。
  */
 
 const RESERVED_PARAMS = new Set(['url', 'token'])
