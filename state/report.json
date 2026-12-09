@@ -116,13 +116,13 @@
   },
   {
     "date": "2026-12-09",
-    "ok": 51,
+    "ok": 52,
     "fail": 24,
     "confirmedDead": 13,
     "unknown": 0,
     "relayUsable": 0,
     "purged": 0,
-    "promoted": 1,
+    "promoted": 0,
     "recovered": 0,
     "degraded": 13,
     "polluting": 11,
@@ -135,6 +135,6 @@
     },
     "relayEnabled": true,
     "judgedBy": "relay",
-    "at": "2026-12-09T07:15:49.422Z"
+    "at": "2026-12-09T07:21:30.577Z"
   }
 ]
