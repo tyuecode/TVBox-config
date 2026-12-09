@@ -20,7 +20,19 @@
 import { loadRelayConfig } from './lib/config.mjs'
 
 const TIERS = ['lite', 'adult', 'full']
-const TIMEOUT = 25000
+
+/**
+ * 单次请求超时。
+ *
+ * 实测国内直连 Cloudflare LAX 时，TLS 握手偶发要 3~19 秒，
+ * 甚至直接 reset。所以诊断脚本必须重试，否则会把网络抖动
+ * 误报成 Worker 故障——第一版没重试，就出现过
+ * 「/version 超时但 /sub 正常」这种自相矛盾的输出。
+ */
+const TIMEOUT = 20000
+
+/** 每个端点最多试几次 */
+const RETRIES = 3
 
 let relayBase = ''
 let problems = 0
@@ -37,16 +49,30 @@ function info(msg) {
   console.log(`    ${msg}`)
 }
 
+/**
+ * 带重试的请求。
+ *
+ * 只有"连不上"类的错误才重试（超时 / reset / DNS），
+ * HTTP 4xx/5xx 是服务端明确响应，不重试。
+ */
 async function fetchWithTimeout(url, opts = {}) {
-  const t0 = Date.now()
-  try {
-    const res = await fetch(url, { ...opts, signal: AbortSignal.timeout(TIMEOUT) })
-    const text = await res.text()
-    return { status: res.status, text, ms: Date.now() - t0, error: null }
-  } catch (e) {
-    const code = e.cause?.code || e.name
-    return { status: -1, text: '', ms: Date.now() - t0, error: code || e.message }
+  let last = null
+
+  for (let attempt = 1; attempt <= RETRIES; attempt++) {
+    const t0 = Date.now()
+    try {
+      const res = await fetch(url, { ...opts, signal: AbortSignal.timeout(TIMEOUT) })
+      const text = await res.text()
+      return { status: res.status, text, ms: Date.now() - t0, error: null, attempts: attempt }
+    } catch (e) {
+      const code = e.cause?.code || e.name
+      last = { status: -1, text: '', ms: Date.now() - t0, error: code || e.message, attempts: attempt }
+      // 还有机会就等一会儿再来
+      if (attempt < RETRIES) await new Promise((r) => setTimeout(r, 1500))
+    }
   }
+
+  return last
 }
 
 async function sha256_12(s) {
