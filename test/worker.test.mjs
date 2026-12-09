@@ -382,6 +382,79 @@ async function main() {
     })
     eq('未知档位 → 400', badTier.status, 400)
   }
+
+  console.log('\n=== 17. X-Admin-Token 请求头（回归测试）===')
+  {
+    /**
+     * 曾经的真实 bug：
+     *   const provided = queryToken || pathToken || request.headers.get('X-Admin-Token')
+     * 对 /admin/push 来说 pathToken 恒为 "admin"（真值），
+     * 于是 || 短路，永远读不到 header，无论客户端发什么令牌都 401。
+     * 结果：GitHub Secret 与 Worker 的 ADMIN_TOKEN sha256 完全一致，
+     * 推送却一直失败。
+     */
+    const store = new Map()
+    const kv = {
+      async get(k) {
+        return store.get(k) ?? null
+      },
+      async put(k, v) {
+        store.set(k, v)
+      },
+    }
+    const env = mkEnv({ SUB_KV: kv, ADMIN_TOKEN: 'headertoken' })
+    const payload = JSON.stringify({
+      tiers: { lite: { sites: [{ key: 'a' }], lives: [], parses: [], flags: [] } },
+    })
+
+    const viaHeader = await call('/admin/push', env, {
+      method: 'POST',
+      body: payload,
+      headers: { 'Content-Type': 'application/json', 'X-Admin-Token': 'headertoken' },
+    })
+    eq('header 令牌能通过（这条曾经失败）', viaHeader.status, 200)
+
+    const wrongHeader = await call('/admin/push', env, {
+      method: 'POST',
+      body: payload,
+      headers: { 'Content-Type': 'application/json', 'X-Admin-Token': 'nope' },
+    })
+    eq('错误 header → 401', wrongHeader.status, 401)
+
+    const noHeader = await call('/admin/push', env, {
+      method: 'POST',
+      body: payload,
+      headers: { 'Content-Type': 'application/json' },
+    })
+    eq('无 header 无 query → 401', noHeader.status, 401)
+
+    const viaQuery = await call('/admin/push?token=headertoken', env, {
+      method: 'POST',
+      body: payload,
+      headers: { 'Content-Type': 'application/json' },
+    })
+    eq('query 令牌也能通过', viaQuery.status, 200)
+  }
+
+  console.log('\n=== 18. /admin/whoami 令牌指纹 ===')
+  {
+    const env = mkEnv({ ADMIN_TOKEN: 'abcd1234', SUB_KV: { get: async () => null } })
+    const res = await call('/admin/whoami', env)
+    eq('200', res.status, 200)
+    const info = await res.json()
+    eq('长度', info.adminToken.length, 8)
+    eq('首2位', info.adminToken.head, 'ab')
+    eq('末2位', info.adminToken.tail, '34')
+    check('有 sha256 指纹', /^[0-9a-f]{12}$/.test(info.adminToken.sha256_12))
+    check('没泄露明文', !JSON.stringify(info).includes('abcd1234'))
+    check('有 kvBound 字段', typeof info.kvBound === 'boolean')
+
+    // 未配置时
+    const env2 = mkEnv({})
+    const res2 = await call('/admin/whoami', env2)
+    const info2 = await res2.json()
+    eq('未配置时 configured=false', info2.adminToken.configured, false)
+  }
   {
     const good = JSON.stringify({ sites: [{ key: 'a', api: 'x' }], lives: [], parses: [], flags: [] })
     globalThis.fetch = async () => new Response(good, { status: 200 })

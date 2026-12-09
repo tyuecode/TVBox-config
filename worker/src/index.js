@@ -129,10 +129,31 @@ export default {
           503
         )
       }
-      const provided =
-        queryToken || pathToken || request.headers.get('X-Admin-Token') || ''
+
+      /**
+       * 令牌来源优先级：query > header > 路径。
+       *
+       * 注意：这里**不能**把 pathToken 放进 || 链里随意短路。
+       * 对 /admin/push 来说，路径第一段恒为 "admin"，
+       * 它是真值，会短路掉后面的 X-Admin-Token ——
+       * 导致无论客户端发什么令牌都读不到，永远 401。
+       *
+       * 这就是之前的 bug：GitHub Secret 和 Worker 的 ADMIN_TOKEN
+       * sha256 完全一致（95db080a6e9e），但推送一直 401。
+       */
+      const headerToken = request.headers.get('X-Admin-Token') || ''
+      const provided = queryToken || headerToken
+
       if (provided !== adminToken) {
-        return json({ error: 'Unauthorized' }, 401)
+        return json(
+          {
+            error: 'Unauthorized',
+            // 调试信息：只给长度和是否存在，不泄露明文
+            got: provided ? { length: provided.length } : 'none',
+            hint: 'send X-Admin-Token header or ?token=',
+          },
+          401
+        )
       }
       return handlePush(request, env)
     }
