@@ -34,13 +34,13 @@ async function main() {
 
   if (!relayBase) {
     console.error('✗ 未配置 Worker 地址（config/relay.json 的 relayBase）')
-    process.exit(1)
+    return (process.exitCode = 1)
   }
   if (!adminToken) {
     console.error('✗ 未配置 ADMIN_TOKEN')
     console.error('  Actions 里加 secret ADMIN_TOKEN，值与 Worker 的 ADMIN_TOKEN 变量一致')
     console.error('  本地临时用：$env:ADMIN_TOKEN="xxx"; node scripts/push-kv.mjs')
-    process.exit(1)
+    return (process.exitCode = 1)
   }
 
   // 读三档订阅
@@ -52,11 +52,11 @@ async function main() {
       cfg = JSON.parse(await fs.readFile(p, 'utf8'))
     } catch (e) {
       console.error(`✗ 读取 ${p} 失败: ${e.message}`)
-      process.exit(1)
+      return (process.exitCode = 1)
     }
     if (!Array.isArray(cfg.sites) || cfg.sites.length === 0) {
       console.error(`✗ ${tier} 没有 sites，拒绝推送空订阅`)
-      process.exit(1)
+      return (process.exitCode = 1)
     }
     tiers[tier] = cfg
     console.log(`  ${tier.padEnd(6)} ${String(cfg.sites.length).padStart(3)} 源`)
@@ -83,9 +83,17 @@ async function main() {
     const text = await res.text()
 
     if (!res.ok) {
-      console.error(`✗ 推送失败 HTTP ${res.status}`)
-      console.error(`  ${text.slice(0, 300)}`)
-      process.exit(1)
+      // 按状态码给出可操作的排查指引，而不是只报个数字
+      const hint = explainStatus(res.status)
+      console.error(`✗ 推送失败 HTTP ${res.status}  ${hint.title}`)
+      if (hint.steps.length) {
+        console.error('')
+        hint.steps.forEach((s) => console.error('  ' + s))
+      }
+      console.error(`\n  服务端响应: ${text.slice(0, 200)}`)
+      console.error(`  使用的 Worker: ${relayBase}`)
+      console.error(`  令牌长度: ${adminToken.length}（首尾是否有多余空格？）`)
+      return (process.exitCode = 1)
     }
 
     let body
@@ -93,12 +101,12 @@ async function main() {
       body = JSON.parse(text)
     } catch {
       console.error(`✗ 响应不是 JSON: ${text.slice(0, 200)}`)
-      process.exit(1)
+      return (process.exitCode = 1)
     }
 
     if (!body.ok) {
       console.error(`✗ 推送被拒绝: ${text.slice(0, 300)}`)
-      process.exit(1)
+      return (process.exitCode = 1)
     }
 
     console.log('\n✓ 推送成功')
@@ -131,11 +139,125 @@ async function main() {
     }
   } catch (e) {
     const msg = String((e && e.message) || e)
-    console.error(`✗ ${/abort/i.test(msg) ? '推送超时' : '推送失败'}: ${msg}`)
-    process.exit(1)
+    const cause = e && e.cause
+    const code = cause && cause.code
+
+    if (/abort/i.test(msg)) {
+      console.error('✗ 推送超时（30 秒）')
+      console.error('  Worker 没有响应，检查 Cloudflare Dashboard 里 Worker 是否正常')
+    } else if (code === 'UND_ERR_CONNECT_TIMEOUT' || code === 'ECONNREFUSED') {
+      console.error('✗ 连不上 Worker')
+      console.error(`  地址: ${relayBase}`)
+      console.error('')
+      console.error('  可能原因：')
+      console.error('    1. 本机网络到 Cloudflare 不稳定（换个网络或用手机热点试试）')
+      console.error('    2. 域名没绑定到 Worker（Dashboard → Settings → Domains & Routes）')
+      console.error('    3. Worker 被删除或暂停')
+      console.error('')
+      console.error('  快速自检：浏览器打开 ' + relayBase + '/health')
+      console.error('  显示 OK 就说明 Worker 正常，是本机网络问题')
+    } else if (code === 'ENOTFOUND') {
+      console.error('✗ 域名解析失败')
+      console.error(`  ${relayBase} 找不到对应 IP`)
+      console.error('  检查 config/relay.json 的 relayBase 是否写错')
+    } else if (code === 'ECONNRESET' || code === 'EPIPE') {
+      console.error('✗ 连接被重置（ECONNRESET）')
+      console.error(`  地址: ${relayBase}`)
+      console.error('')
+      console.error('  本机网络到 Cloudflare 的连接被中断，常见于：')
+      console.error('    - 本机网络不稳定 / 有中间设备干扰 TLS')
+      console.error('    - 所在网络对 Cloudflare 限速')
+      console.error('')
+      console.error('  换个网络（手机热点）重试，或直接在 GitHub Actions 里跑。')
+      console.error('  Actions 跑的是 Azure 机房，不受本机网络影响。')
+    } else {
+      console.error(`✗ 推送失败: ${msg}`)
+      if (cause && cause.message) console.error(`  底层错误: ${cause.message}`)
+    }
+    return (process.exitCode = 1)
   } finally {
     clearTimeout(timer)
   }
 }
 
 main()
+
+/**
+ * 把 HTTP 状态码翻译成「该去改哪里」。
+ *
+ * 之前只看 "推送失败 HTTP 401" 完全不知道要动什么，
+ * 排查要来回好几轮。这里直接给操作步骤。
+ */
+function explainStatus(status) {
+  switch (status) {
+    case 401:
+      return {
+        title: '（令牌不一致）',
+        steps: [
+          'Worker 的 ADMIN_TOKEN 与 GitHub Secret 里的值对不上。',
+          '',
+          '去 Cloudflare Dashboard → 你的 Worker → Settings → Variables and Secrets',
+          '  删掉旧的 ADMIN_TOKEN，重新 Add：Type 选 Secret，值自己定一串好记的',
+          '  点 Deploy 保存',
+          '',
+          '再去 https://github.com/tyuecode/TVBox-config/settings/secrets/actions',
+          '  把 ADMIN_TOKEN 更新成完全一样的那串',
+          '',
+          '注意：复制粘贴时别带上首尾空格或换行。',
+        ],
+      }
+    case 503:
+      return {
+        title: '（Worker 没配 ADMIN_TOKEN）',
+        steps: [
+          'Worker 端根本没设置 ADMIN_TOKEN，所以拒绝一切推送。',
+          '',
+          'Cloudflare → 你的 Worker → Settings → Variables and Secrets',
+          '  Add → Type 选 Secret → Name 填 ADMIN_TOKEN → 值随便定一串',
+          '  点 Deploy',
+          '',
+          '然后把同一个值填到 GitHub 的 Secrets 里。',
+        ],
+      }
+    case 400:
+      return {
+        title: '（推送内容被拒）',
+        steps: [
+          '通常是订阅内容不合法：空 sites，或档位名不对。',
+          '',
+          '先本地验证：node scripts/daily-check.mjs --dry-run',
+          '确认 subscription/ 下三份 JSON 都有 sites 且非空。',
+        ],
+      }
+    case 404:
+      return {
+        title: '（Worker 上没有 /admin/push 路由）',
+        steps: [
+          '说明 Worker 跑的还是旧代码，没有推送端点。',
+          '',
+          'Cloudflare → 你的 Worker → Edit code',
+          '  全选删除，粘贴最新的 worker/src/index.js，点 Deploy',
+        ],
+      }
+    case 500:
+      return {
+        title: '（Worker 没绑定 KV）',
+        steps: [
+          '/admin/push 要求 KV 绑定，否则无法写入。',
+          '',
+          'Cloudflare → Workers & Pages → KV → Create a namespace（如 tvbox-mesh-kv）',
+          '然后 → 你的 Worker → Settings → Bindings → Add → KV Namespace',
+          '  Variable name 填 SUB_KV，选刚建的命名空间，点 Deploy',
+        ],
+      }
+    case 504:
+      return {
+        title: '（Worker 超时）',
+        steps: ['Worker 处理超时，可能是 Cloudflare 侧临时问题，稍后重试。'],
+      }
+    default:
+      return { title: '', steps: [] }
+  }
+}
+
+
