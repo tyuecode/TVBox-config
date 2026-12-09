@@ -1,29 +1,36 @@
 {
   "summary": {
     "date": "2026-12-09",
-    "ok": 56,
-    "fail": 26,
-    "confirmedDead": 16,
+    "ok": 57,
+    "fail": 25,
+    "confirmedDead": 15,
     "unknown": 0,
     "relayUsable": 0,
     "purged": 0,
-    "promoted": 0,
-    "recovered": 0,
-    "degraded": 16,
+    "promoted": 1,
+    "recovered": 2,
+    "degraded": 15,
     "polluting": 10,
     "depolluted": 0,
-    "poolSize": 2,
+    "poolSize": 3,
     "tierCounts": {
       "lite": 36,
-      "adult": 54,
-      "full": 72
+      "adult": 55,
+      "full": 73
     },
     "relayEnabled": true,
     "judgedBy": "relay",
-    "at": "2026-12-09T11:48:52.840Z"
+    "at": "2026-12-09T12:47:38.429Z"
   },
   "purged": [],
-  "promoted": [],
+  "promoted": [
+    {
+      "key": "subocj_com",
+      "name": "subocj_com",
+      "tier": "lite",
+      "source": "discovery:niubihu1/tvbox"
+    }
+  ],
   "polluting": [
     {
       "key": "tyyszy",
@@ -31,6 +38,13 @@
       "since": "2026-12-04",
       "reason": "listonly",
       "note": "list ok(20) but search notjson"
+    },
+    {
+      "key": "zy360",
+      "name": "360资源",
+      "since": "2026-12-09",
+      "reason": "unsearchable",
+      "note": "自搜失败：搜自己的「想你了」返回 0 条"
     },
     {
       "key": "maotaizy",
@@ -52,13 +66,6 @@
       "since": "2026-12-04",
       "reason": "listonly",
       "note": "list ok(20) but search http"
-    },
-    {
-      "key": "naixxzy_com",
-      "name": "🔞奶香资源",
-      "since": "2026-12-04",
-      "reason": "listonly",
-      "note": "list ok(50) but search notjson"
     },
     {
       "key": "zuidazy_co",

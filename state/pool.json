@@ -1,23 +1,5 @@
 [
   {
-    "key": "subocj_com",
-    "name": "subocj_com",
-    "api": "https://subocj.com/api.php/provide/vod",
-    "tiers": [
-      "lite",
-      "adult",
-      "full"
-    ],
-    "isAdult": false,
-    "status": "pending",
-    "healthOk": true,
-    "failStreak": 0,
-    "addedAt": "2026-12-04",
-    "source": "discovery:niubihu1/tvbox",
-    "lastOk": "2026-12-09",
-    "items": 20
-  },
-  {
     "key": "app_bfzyapi_com",
     "name": "app_bfzyapi_com",
     "api": "https://app.bfzyapi.com/api.php/provide/vod",

@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-09T11:48:52.846Z",
+  "updatedAt": "2026-12-09T12:47:38.429Z",
   "template": {
     "lives": [
       {
@@ -178,13 +178,13 @@
         "adult",
         "full"
       ],
-      "status": "active",
+      "status": "polluting",
       "failStreak": 0,
       "addedAt": "2026-12-04",
       "lastOk": "2026-12-09",
       "lastCheck": "2026-12-09",
-      "lastVerdict": "ok",
-      "lastNote": "",
+      "lastVerdict": "unsearchable",
+      "lastNote": "自搜失败：搜自己的「想你了」返回 0 条",
       "source": "seed",
       "site": {
         "key": "zy360",
@@ -197,7 +197,8 @@
         "changeable": 1
       },
       "unreachableStreak": 0,
-      "pollutingReason": "unsearchable"
+      "pollutingReason": "unsearchable",
+      "pollutingSince": "2026-12-09"
     },
     {
       "key": "maotaizy",
@@ -1289,13 +1290,13 @@
         "adult",
         "full"
       ],
-      "status": "degraded",
+      "status": "active",
       "failStreak": 0,
       "addedAt": "2026-12-04",
       "lastOk": "2026-12-09",
       "lastCheck": "2026-12-09",
-      "lastVerdict": "http",
-      "lastNote": "relay HTTP 504",
+      "lastVerdict": "ok",
+      "lastNote": "",
       "source": "seed",
       "site": {
         "key": "xiaojizy_live",
@@ -1319,13 +1320,13 @@
         "adult",
         "full"
       ],
-      "status": "degraded",
+      "status": "active",
       "failStreak": 0,
       "addedAt": "2026-12-04",
       "lastOk": "2026-12-09",
       "lastCheck": "2026-12-09",
-      "lastVerdict": "http",
-      "lastNote": "relay HTTP 523",
+      "lastVerdict": "ok",
+      "lastNote": "",
       "source": "seed",
       "site": {
         "key": "hsckzy_xyz",
@@ -1441,13 +1442,13 @@
         "adult",
         "full"
       ],
-      "status": "polluting",
+      "status": "degraded",
       "failStreak": 0,
       "addedAt": "2026-12-04",
       "lastOk": null,
       "lastCheck": "2026-12-09",
-      "lastVerdict": "listonly",
-      "lastNote": "list ok(50) but search notjson",
+      "lastVerdict": "http",
+      "lastNote": "relay HTTP 504",
       "source": "seed",
       "site": {
         "key": "naixxzy_com",
@@ -2526,6 +2527,34 @@
       },
       "lastNote": "",
       "unreachableStreak": 0
+    },
+    {
+      "key": "subocj_com",
+      "name": "subocj_com",
+      "api": "https://subocj.com/api.php/provide/vod",
+      "isAdult": false,
+      "tiers": [
+        "lite",
+        "adult",
+        "full"
+      ],
+      "status": "active",
+      "failStreak": 0,
+      "addedAt": "2026-12-09",
+      "lastOk": "2026-12-09",
+      "lastCheck": "2026-12-09",
+      "lastVerdict": "ok",
+      "source": "discovery:niubihu1/tvbox",
+      "site": {
+        "key": "subocj_com",
+        "name": "subocj_com",
+        "type": 1,
+        "api": "https://subocj.com/api.php/provide/vod",
+        "searchable": 1,
+        "quickSearch": 1,
+        "filterable": 1,
+        "changeable": 1
+      }
     }
   ]
 }
