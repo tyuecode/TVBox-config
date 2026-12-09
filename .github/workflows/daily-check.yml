@@ -72,6 +72,18 @@ jobs:
       # 把订阅推进 Worker 的 KV。
       # 不做这一步，Worker 每次请求都要回源 GitHub，
       # 实测 15 次里 8 次超 30 秒被切断，客户端收到半截 JSON。
+      - name: Check ADMIN_TOKEN is set
+        if: ${{ inputs.dry_run != true }}
+        env:
+          ADMIN_TOKEN: ${{ secrets.ADMIN_TOKEN }}
+        run: |
+          if [ -z "$ADMIN_TOKEN" ]; then
+            echo "::error::secret ADMIN_TOKEN 未配置或为空，推送必将失败"
+            echo "去 https://github.com/${{ github.repository }}/settings/secrets/actions 添加"
+            exit 1
+          fi
+          echo "ADMIN_TOKEN 已配置，长度 ${#ADMIN_TOKEN}"
+
       - name: Push subscriptions to Worker KV
         if: ${{ inputs.dry_run != true }}
         env:

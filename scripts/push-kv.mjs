@@ -30,7 +30,19 @@ const TIERS = ['lite', 'adult', 'full']
 
 async function main() {
   const { relayBase } = await loadRelayConfig()
-  const adminToken = process.env.ADMIN_TOKEN || process.env.PUSH_TOKEN || ''
+
+  /**
+   * 必须 trim。
+   *
+   * GitHub Secrets 在网页里粘贴时经常带上末尾换行（尤其是从终端
+   * `echo` 或 `Get-Content` 复制出来的）。Worker 端做的是
+   * `(env.ADMIN_TOKEN || '').trim()`，如果这里不 trim，
+   * 两边就差一个 \n，永远对不上 → 401。
+   *
+   * 这是踩过的坑：之前的版本没 trim，Actions 里一直 401。
+   */
+  const rawToken = process.env.ADMIN_TOKEN || process.env.PUSH_TOKEN || ''
+  const adminToken = rawToken.trim()
 
   if (!relayBase) {
     console.error('✗ 未配置 Worker 地址（config/relay.json 的 relayBase）')
@@ -41,6 +53,10 @@ async function main() {
     console.error('  Actions 里加 secret ADMIN_TOKEN，值与 Worker 的 ADMIN_TOKEN 变量一致')
     console.error('  本地临时用：$env:ADMIN_TOKEN="xxx"; node scripts/push-kv.mjs')
     return (process.exitCode = 1)
+  }
+  // 提示：如果原值带空白，说明 Secret 里粘脏了，trim 能救但最好清理
+  if (rawToken !== adminToken) {
+    console.warn('⚠ ADMIN_TOKEN 含首尾空白，已自动 trim（建议去 GitHub 重新粘贴干净的值）')
   }
 
   // 读三档订阅
