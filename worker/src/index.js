@@ -79,6 +79,23 @@ export default {
       return handleSub(subMatch[1], env, ctx)
     }
 
+    // ---- 管理：接收 Actions 推送的订阅 ----
+    if (pathname === '/admin/push') {
+      const adminToken = (env.ADMIN_TOKEN || '').trim()
+      if (!adminToken) {
+        return json(
+          { error: 'ADMIN_TOKEN not configured; refusing to accept pushes' },
+          503
+        )
+      }
+      const provided =
+        queryToken || pathToken || request.headers.get('X-Admin-Token') || ''
+      if (provided !== adminToken) {
+        return json({ error: 'Unauthorized' }, 401)
+      }
+      return handlePush(request, env)
+    }
+
     // ---- 中转 ----
     // 令牌校验：带令牌时，路径首段必须是令牌
     if (token && pathToken !== token && queryToken !== token) {
@@ -102,62 +119,158 @@ export default {
 // 订阅
 // ============================================================
 
+/**
+ * 订阅：优先读 KV，读不到再回源。
+ *
+ * ===== 为什么必须走 KV =====
+ * 早期版本每次请求都实时回源 raw.githubusercontent.com。
+ * 2026-12-09 实测该域名对 Cloudflare 极不稳定：
+ *   15 次请求里 8 次超过 30 秒 —— Cloudflare 边缘在 30s 就切断连接，
+ *   客户端收到半截 JSON（实测 345/4451/5476/7447 字节的残缺响应）。
+ *   TVBox 拿到半个 JSON 直接解析失败。
+ *
+ * 现在改成：Actions 每天体检完后把订阅 POST 到 /admin/push 写进 KV，
+ * 订阅端点读 KV。KV 读取是毫秒级，不依赖任何外部网络。
+ *
+ * 回源只是兜底（KV 还没被写入时，比如刚部署）。
+ */
 async function handleSub(tier, env, ctx) {
-  const repo = env.SUB_REPO // 形如 user/repo
-  const branch = env.SUB_BRANCH || 'main'
+  const kv = env.SUB_KV
 
+  // ---- 1. 首选 KV ----
+  if (kv) {
+    try {
+      const cached = await kv.get(`sub:${tier}`, 'text')
+      if (cached) {
+        // 校验完整性：残缺内容绝不能返回给客户端
+        const parsed = JSON.parse(cached)
+        if (Array.isArray(parsed.sites)) {
+          return jsonResponse(cached, 200)
+        }
+      }
+    } catch (e) {
+      console.error('[sub] kv read failed:', tier, e && e.message)
+    }
+  }
+
+  // ---- 2. 兜底：回源 ----
+  const repo = env.SUB_REPO
+  const branch = env.SUB_BRANCH || 'main'
   if (!repo) {
-    return json({ error: 'SUB_REPO not configured' }, 500)
+    return json({ error: 'SUB_REPO not configured and KV empty' }, 500)
   }
 
   const upstream = `https://raw.githubusercontent.com/${repo}/${branch}/subscription/${tier}.json`
 
-  // 边缘缓存是可选的：Node 环境（测试）和某些运行时没有 caches API，
-  // 缺失时直接回源，不能因此崩溃。
-  const cache = typeof caches !== 'undefined' ? caches.default : null
-  const cacheKey = new Request(upstream, { method: 'GET' })
+  const controller = new AbortController()
+  // 回源超时压到 20s —— 必须小于 Cloudflare 的 30s 硬切断，
+  // 否则客户端会收到截断响应而不是明确的 504。
+  const timer = setTimeout(() => controller.abort(), 20000)
 
-  if (cache) {
-    const hit = await cache.match(cacheKey)
-    if (hit) {
-      return new Response(hit.body, {
-        status: 200,
-        headers: { ...Object.fromEntries(hit.headers), ...CORS },
-      })
-    }
-  }
-
-  const r = await fetch(upstream, {
-    headers: { 'User-Agent': UA },
-    cf: { cacheTtl: 300, cacheEverything: true },
-  })
-
-  if (!r.ok) {
-    return json({ error: `upstream ${r.status}`, tier }, 502)
-  }
-
-  const body = await r.text()
-  // 校验是合法 JSON，避免把 GitHub 的 404 页面透传出去
   try {
-    JSON.parse(body)
-  } catch {
-    return json({ error: 'upstream returned non-JSON', tier }, 502)
-  }
+    const r = await fetch(upstream, {
+      headers: { 'User-Agent': UA },
+      signal: controller.signal,
+    })
+    if (!r.ok) {
+      return json({ error: `upstream ${r.status}`, tier, hint: 'run Actions to push KV' }, 502)
+    }
 
-  const res = new Response(body, {
+    // 必须完整读完再返回，不能流式透传
+    const body = await r.text()
+    const parsed = JSON.parse(body)
+    if (!Array.isArray(parsed.sites)) {
+      return json({ error: 'upstream missing sites array', tier }, 502)
+    }
+
+    // 顺手回填 KV，下次就不必回源
+    if (kv && ctx && ctx.waitUntil) {
+      ctx.waitUntil(kv.put(`sub:${tier}`, body).catch(() => {}))
+    }
+
+    return jsonResponse(body, 200)
+  } catch (e) {
+    const msg = String((e && e.message) || e)
+    return json(
+      {
+        error: /abort/i.test(msg) ? 'upstream timeout' : 'upstream failed',
+        tier,
+        detail: msg.slice(0, 120),
+        hint: 'run Actions to push KV, or check /admin/push',
+      },
+      504
+    )
+  } finally {
+    clearTimeout(timer)
+  }
+}
+
+function jsonResponse(body, status = 200) {
+  return new Response(body, {
+    status,
     headers: {
       'Content-Type': 'application/json;charset=UTF-8',
       'Cache-Control': 'public, max-age=300',
       ...CORS,
     },
   })
+}
 
-  if (cache && ctx && ctx.waitUntil) {
-    ctx.waitUntil(cache.put(cacheKey, res.clone()))
+/**
+ * 接收 Actions 推送的订阅，写进 KV。
+ *
+ * 请求：POST /admin/push?token=<ADMIN_TOKEN>
+ * Body：{ "tier": "lite", "config": {...} }   或   {"tiers": {...}}
+ */
+async function handlePush(request, env) {
+  const kv = env.SUB_KV
+  if (!kv) {
+    return json({ error: 'SUB_KV binding not configured' }, 500)
   }
 
-  return res
+  if (request.method !== 'POST') {
+    return json({ error: 'method not allowed, use POST' }, 405)
+  }
+
+  let payload
+  try {
+    payload = await request.json()
+  } catch {
+    return json({ error: 'invalid JSON body' }, 400)
+  }
+
+  const entries = []
+  if (payload.tier && payload.config) {
+    entries.push([payload.tier, payload.config])
+  }
+  if (payload.tiers && typeof payload.tiers === 'object') {
+    for (const [k, v] of Object.entries(payload.tiers)) entries.push([k, v])
+  }
+
+  if (entries.length === 0) {
+    return json({ error: 'body needs {tier, config} or {tiers: {...}}' }, 400)
+  }
+
+  const written = []
+  for (const [tier, config] of entries) {
+    if (!TIERS.includes(tier)) {
+      return json({ error: `unknown tier: ${tier}`, valid: TIERS }, 400)
+    }
+    if (!config || !Array.isArray(config.sites)) {
+      return json({ error: `tier ${tier} missing sites array` }, 400)
+    }
+    // 空 sites 一律拒绝：宁可保留旧订阅，也不能把用户订阅清空
+    if (config.sites.length === 0) {
+      return json({ error: `tier ${tier} has empty sites, refusing to overwrite` }, 400)
+    }
+    await kv.put(`sub:${tier}`, JSON.stringify(config))
+    written.push({ tier, sites: config.sites.length })
+  }
+
+  console.log('[push]', JSON.stringify(written))
+  return json({ ok: true, written, at: new Date().toISOString() })
 }
+
 
 // ============================================================
 // 中转

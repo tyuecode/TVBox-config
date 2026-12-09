@@ -2,12 +2,14 @@ name: TVBox Mesh Daily Check
 
 on:
   schedule:
-    # UTC 17:10 = 北京时间次日 01:10
+    # UTC 17:10 = 北京时间 01:10
+    # 注意：GitHub 的 cron 是排队执行，实测延迟 6~12 小时，
+    # 实际多在 07:00-13:39 CST 之间跑。每天一次，不影响功能。
     - cron: '10 17 * * *'
   workflow_dispatch:
     inputs:
       dry_run:
-        description: '只体检不写文件'
+        description: '只体检不写文件、不推 KV'
         type: boolean
         default: false
       discover:
@@ -44,7 +46,7 @@ jobs:
         if: ${{ inputs.discover == true }}
         run: node scripts/discover.mjs
 
-      # 中转地址来自 config/relay.json，无需任何 Secret
+      # 中转地址来自 config/relay.json，无需 Secret
       - name: Daily check
         id: check
         run: |
@@ -67,6 +69,15 @@ jobs:
           git commit -m "chore: 体检 $(TZ=Asia/Shanghai date +%F) | 可用 ${{ steps.check.outputs.ok }} 剔除 ${{ steps.check.outputs.purged }} 补位 ${{ steps.check.outputs.promoted }}"
           git push
 
+      # 把订阅推进 Worker 的 KV。
+      # 不做这一步，Worker 每次请求都要回源 GitHub，
+      # 实测 15 次里 8 次超 30 秒被切断，客户端收到半截 JSON。
+      - name: Push subscriptions to Worker KV
+        if: ${{ inputs.dry_run != true }}
+        env:
+          ADMIN_TOKEN: ${{ secrets.ADMIN_TOKEN }}
+        run: node scripts/push-kv.mjs
+
       - name: Summary
         if: always()
         run: |
@@ -75,7 +86,7 @@ jobs:
             echo ""
             echo "| 指标 | 数值 |"
             echo "|---|---:|"
-            echo "| 可用（列表+搜索） | ${{ steps.check.outputs.ok }} |"
+            echo "| 可用 | ${{ steps.check.outputs.ok }} |"
             echo "| 不可用 | ${{ steps.check.outputs.fail }} |"
             echo "| 无法确认 | ${{ steps.check.outputs.unknown }} |"
             echo "| 剔除 | ${{ steps.check.outputs.purged }} |"

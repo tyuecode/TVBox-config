@@ -237,6 +237,164 @@ async function main() {
     eq('未配 SUB_REPO → 500', res.status, 500)
   }
 
+  console.log('\n=== 13. 上游返回残缺/非法内容必须拒绝 ===')
+  {
+    // 实测出现过：Worker 把上游的 body 流直接透传，中途断开，
+    // 客户端收到 345 字节的半截 JSON（sites 数组在第 2 个源中间断掉），
+    // TVBox 解析失败。现在必须完整读完 + 校验后才能返回。
+    //
+    // 状态码是 5xx 即可（502/504 都表示上游不可用），关键是「不能返回 200 的半截内容」。
+    const cases = [
+      { name: '半截 JSON', body: '{\n  "sites": [\n    {\n      "key": "a"' },
+      { name: '不是 JSON', body: '<!DOCTYPE html><html>404</html>' },
+      { name: '是 JSON 但没有 sites', body: '{"foo":1}' },
+      { name: 'sites 不是数组', body: '{"sites":"oops"}' },
+    ]
+    for (const c of cases) {
+      globalThis.fetch = async () => new Response(c.body, { status: 200 })
+      const res = await call('/sub/lite.json')
+      check(`拒绝：${c.name}`, res.status >= 500, `实际 ${res.status}`)
+    }
+  }
+
+  console.log('\n=== 14. 合法订阅完整返回 ===')
+  {
+    const good = JSON.stringify({ sites: [{ key: 'a', api: 'x' }], lives: [], parses: [], flags: [] })
+    globalThis.fetch = async () => new Response(good, { status: 200 })
+    const res = await call('/sub/lite.json')
+    eq('200', res.status, 200)
+    const body = await res.text()
+    eq('内容完整', body, good)
+    const parsed = JSON.parse(body)
+    check('有 sites', Array.isArray(parsed.sites))
+    check('有 lives', Array.isArray(parsed.lives))
+    check('有 parses', Array.isArray(parsed.parses))
+  }
+
+  console.log('\n=== 15. KV 存储路径 ===')
+  {
+    // 模拟 KV
+    const store = new Map()
+    const kv = {
+      async get(k, type) {
+        const v = store.get(k)
+        if (v === undefined) return null
+        return type === 'json' ? JSON.parse(v) : v
+      },
+      async put(k, v) {
+        store.set(k, v)
+      },
+      async delete(k) {
+        store.delete(k)
+      },
+    }
+
+    const good = {
+      sites: [{ key: 'a', api: 'x' }],
+      lives: [],
+      parses: [],
+      flags: [],
+    }
+    store.set('sub:lite', JSON.stringify(good))
+
+    // 应优先读 KV，不回源
+    fetched = []
+    globalThis.fetch = async (u) => {
+      fetched.push(String(u))
+      throw new Error('should not fetch')
+    }
+    const env = mkEnv({ SUB_KV: kv })
+    const res = await call('/sub/lite.json', env)
+    eq('KV 命中 200', res.status, 200)
+    const body = await res.json()
+    eq('KV 内容正确', body.sites.length, 1)
+    eq('没有回源', fetched.length, 0)
+
+    // KV 里存了残缺内容 → 必须拒绝并回源
+    store.set('sub:adult', '{"sites":[{"key":')
+    globalThis.fetch = async () =>
+      new Response(JSON.stringify({ sites: [{ key: 'b', api: 'y' }], lives: [], parses: [], flags: [] }), {
+        status: 200,
+      })
+    const res2 = await call('/sub/adult.json', env)
+    eq('KV 脏数据时回源成功', res2.status, 200)
+    const body2 = await res2.json()
+    eq('拿到的是回源内容', body2.sites[0].key, 'b')
+  }
+
+  console.log('\n=== 16. /admin/push 端点 ===')
+  {
+    const store = new Map()
+    const kv = {
+      async get(k) {
+        return store.get(k) ?? null
+      },
+      async put(k, v) {
+        store.set(k, v)
+      },
+    }
+    const env = mkEnv({ SUB_KV: kv, ADMIN_TOKEN: 'secret123' })
+
+    // 未配 ADMIN_TOKEN → 503
+    const noTok = await call('/admin/push', mkEnv({ SUB_KV: kv }), { method: 'POST' })
+    eq('未配 ADMIN_TOKEN → 503', noTok.status, 503)
+
+    // 错误令牌 → 401
+    const bad = await call('/admin/push?token=wrong', env, { method: 'POST' })
+    eq('错误令牌 → 401', bad.status, 401)
+
+    // GET → 405
+    const get = await call('/admin/push?token=secret123', env, { method: 'GET' })
+    eq('GET → 405', get.status, 405)
+
+    // 正确推送
+    const payload = {
+      tiers: {
+        lite: { sites: [{ key: 'a' }], lives: [], parses: [], flags: [] },
+        full: { sites: [{ key: 'a' }, { key: 'b' }], lives: [], parses: [], flags: [] },
+      },
+    }
+    const ok = await call('/admin/push?token=secret123', env, {
+      method: 'POST',
+      body: JSON.stringify(payload),
+      headers: { 'Content-Type': 'application/json' },
+    })
+    eq('推送成功 200', ok.status, 200)
+    const okBody = await ok.json()
+    check('返回 ok', okBody.ok === true)
+    eq('写入 2 档', okBody.written.length, 2)
+    check('KV 有 sub:lite', store.has('sub:lite'))
+    check('KV 有 sub:full', store.has('sub:full'))
+
+    // 推空 sites 必须拒绝
+    const empty = await call('/admin/push?token=secret123', env, {
+      method: 'POST',
+      body: JSON.stringify({ tier: 'lite', config: { sites: [] } }),
+      headers: { 'Content-Type': 'application/json' },
+    })
+    eq('推送空 sites → 400', empty.status, 400)
+
+    // 未知档位必须拒绝
+    const badTier = await call('/admin/push?token=secret123', env, {
+      method: 'POST',
+      body: JSON.stringify({ tier: 'nope', config: { sites: [{ key: 'x' }] } }),
+      headers: { 'Content-Type': 'application/json' },
+    })
+    eq('未知档位 → 400', badTier.status, 400)
+  }
+  {
+    const good = JSON.stringify({ sites: [{ key: 'a', api: 'x' }], lives: [], parses: [], flags: [] })
+    globalThis.fetch = async () => new Response(good, { status: 200 })
+    const res = await call('/sub/lite.json')
+    eq('200', res.status, 200)
+    const body = await res.text()
+    eq('内容完整', body, good)
+    const parsed = JSON.parse(body)
+    check('有 sites', Array.isArray(parsed.sites))
+    check('有 lives', Array.isArray(parsed.lives))
+    check('有 parses', Array.isArray(parsed.parses))
+  }
+
   restoreFetch()
 
   console.log('\n' + '='.repeat(50))
