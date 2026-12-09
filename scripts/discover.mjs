@@ -34,7 +34,15 @@ const STATE_DIR = path.join(ROOT, 'state')
 const CONFIG_DIR = path.join(ROOT, 'config')
 
 const DRY_RUN = process.env.DRY_RUN === '1'
-const MAX_NEW = Number(process.env.MAX_NEW || '20')
+
+/**
+ * 单次最多入池几个。
+ *
+ * 2026-12-09 从 20 提到 30：feed 从 17 个扩到 22 个，
+ * 候选量上来了，但实测通过率仍极低（50 个里 0 个），
+ * 所以不再靠「少测」省时间，而是靠「多测」提高命中数。
+ */
+const MAX_NEW = Number(process.env.MAX_NEW || '30')
 
 /** 中转配置：发现阶段也要走与用户相同的路径，否则测出来的源用户用不了 */
 let RELAY = { relayBase: '', relayToken: '' }
@@ -56,13 +64,27 @@ async function writeJSON(p, data) {
 /**
  * 从配置文本里抽取可用的 CMS 采集接口。
  *
- * 苹果 CMS V10 的标准采集接口有这几种形态：
- *   https://host/api.php/provide/vod
- *   https://host/xxx/api.php/provide/vod
- *   https://host/inc/apijson.php          （1080zyk / yzzy 这类变体）
+ * ===== 2026-12-09 重做：从「正则扫 URL」改成「优先按 JSON 结构」=====
  *
- * 只保留匹配这些形态的地址。宁可少抓，
- * 也不要往池子里塞一堆死链占满体检名额。
+ * 旧实现只在文本里正则扫 `.php` 形态的地址。实测这漏掉了大量可用源：
+ *
+ *   for 19 个能解析的 feed 统计（2026-12-09）：
+ *     type:1（CMS 采集，能中转）  259 个
+ *     type:3（JS spider，走 JAR） 3335 个  ← 占 92%
+ *
+ *   而 type:1 里有一批根本不是 .php 结尾：
+ *     taopianapi.com/cjapi/mc/vod/json.html     淘片 CMS   → 实测可用 30 条
+ *     xkykmovie.com/api/maccms                  小鸭看看   → 实测可用 20 条
+ *   旧的正则 `/...\.php.../` 直接把它们过滤掉了。
+ *
+ * 所以顺序改成：
+ *   1. 先 JSON.parse，取 sites 里 type===1 且 api 是 http(s) 的条目
+ *      —— 这是最准的：配置作者已经标好了这是 CMS 采集站
+ *   2. JSON 解析失败（部分配置带 // 注释或未转义字符）才退回正则扫
+ *
+ * 注意 type:3 一律不收：它的 api 是 `csp_Douban` 这种**代码标识符**不是 URL，
+ * 且需要 JAR spider 才能跑；本项目订阅不挂 spider（原 JAR 域名已失效），
+ * 收进来用户也用不了。
  */
 const KNOWN_PATTERNS = [
   /\/api\.php\/provide\/vod\/?$/i, // 标准形态
@@ -70,29 +92,86 @@ const KNOWN_PATTERNS = [
   /\/api\.php\/provide\/vod\//i,
 ]
 
+/** 常见 CMS 采集路径形态（放宽后，用于 JSON 解析失败时的兜底正则） */
+const LOOSE_PATTERNS = [
+  ...KNOWN_PATTERNS,
+  /\/api\.php\//i,
+  /\/apijson[\w]*\.php/i,
+  /\/cjapi\//i, // 淘片系：/cjapi/mc/vod/json.html
+  /\/api\/maccms/i, // 小鸭看看系：/api/maccms
+  /\/api\.php\/provide\/vod\/from\//i, // 带 /from/ 的变体
+]
+
+/** 从 JSON 结构里取 type:1 站点的 api */
+function extractFromJson(text) {
+  let data
+  try {
+    data = JSON.parse(text)
+  } catch {
+    return null // 交给正则兜底
+  }
+
+  const sites = Array.isArray(data) ? data : data && Array.isArray(data.sites) ? data.sites : null
+  if (!sites) return null
+
+  const out = []
+  for (const s of sites) {
+    // type 1 = CMS 采集站，走 HTTP 取数，能被 Worker 中转
+    if (!s || Number(s.type) !== 1) continue
+    const api = String(s.api || '').trim()
+    // 必须是绝对 http(s) 地址；相对路径 / 代码标识符一律跳过
+    if (!/^https?:\/\//i.test(api)) continue
+    out.push(api)
+  }
+  return out
+}
+
 function extractApiEndpoints(text) {
   const found = new Set()
 
-  // 抓完整的 URL（到空白/引号/逗号为止），不在 api.php 处截断
-  const urlRe = /(?:https?:)?\/\/[a-zA-Z0-9.\-]+(?::\d+)?\/[^"'\s,\\<>]*?\.php[^"'\s,\\<>]*/g
+  /**
+   * 第一步：按 JSON 结构提取（最准）。
+   *
+   * 能解析出 sites 就用它，不再跑正则——
+   * 正则会从 sites 之外的注释/说明文本里抓到一堆噪音。
+   */
+  const fromJson = extractFromJson(text)
+  if (fromJson && fromJson.length > 0) {
+    for (const api of fromJson) {
+      try {
+        const u = new URL(api)
+        // 去掉 query（?ac=list 这类是请求参数，不是接口身份）
+        // 但保留路径本身 —— 淘片系的 .html、小鸭的 /api/maccms 都在路径里
+        const normalized = u.pathname.replace(/\/+$/, '') || '/'
+        found.add(`${u.origin}${normalized}`)
+      } catch {
+        /* 非法 URL 跳过 */
+      }
+    }
+    return [...found]
+  }
+
+  /**
+   * 第二步：正则兜底（配置不是合法 JSON 时）。
+   *
+   * 放宽了形态：原来只认 `.php`，现在额外认 /cjapi/、/api/maccms。
+   * 仍然要求是完整 URL，避免抓到相对路径。
+   */
+  const urlRe = /(?:https?:)?\/\/[a-zA-Z0-9.\-]+(?::\d+)?\/[^"'\s,\\<>]*/g
 
   for (const m of text.matchAll(urlRe)) {
     let raw = m[0]
     if (raw.startsWith('//')) raw = 'https:' + raw
+    // 去掉尾随的标点
+    raw = raw.replace(/[),.;]+$/, '')
 
     try {
       const u = new URL(raw)
-      // 去掉 query 和 hash，只留路径
-      let path = u.pathname
+      if (!/^https?:$/.test(u.protocol)) continue
+      const normalized = u.pathname.replace(/\/+$/, '') || '/'
 
-      // 去掉行尾多余的斜杠后判断
-      const normalized = path.replace(/\/+$/, '') || '/'
+      if (!LOOSE_PATTERNS.some((re) => re.test(normalized) || re.test(u.pathname))) continue
 
-      // 只保留符合 CMS 采集接口形态的
-      const ok = KNOWN_PATTERNS.some((re) => re.test(normalized) || re.test(path))
-      if (!ok) continue
-
-      // 统一成「不带末尾斜杠」的形式，便于去重比较
       found.add(`${u.origin}${normalized}`)
     } catch {
       /* 非法 URL 跳过 */
@@ -198,7 +277,8 @@ async function main() {
   }
 
   for (const feed of feeds) {
-    const { url, name, tiers, isAdult } = feed
+    // 注意：不读 feed 的 tiers —— 它描述 feed 属于哪档，不是单源的档位（见下方档位归属说明）
+    const { url, name, isAdult } = feed
     try {
       console.log(`抓取 ${name || url}`)
       const text = await fetchFeed(url)
@@ -222,16 +302,24 @@ async function main() {
         /**
          * 档位归属。
          *
-         * 三档是严格包含关系（lite ⊂ adult ⊂ full）。新源默认应覆盖
-         * 所有能放的档位，否则某档空缺时补不了它。
+         * 三档是严格包含关系（lite ⊂ adult ⊂ full）。新源必须覆盖
+         * 它能放的所有档位，否则某档空缺时补不了它。
          *
-         * 之前这里默认 ['full']，结果池子里 5 个合格候选全是 {full}，
-         * 一次移出 7 个源只能补 1 个，三档源数一起掉。
+         * ===== 2026-12-09 修复：别再被 feed 的 tiers 带偏 =====
          *
-         * 成人源永远不进 lite。
+         * 上一轮（973a1b4）改成了 `tiers || (isAdult ? [...])`，
+         * 但 config/discovery-feeds.json 里每个 feed 都写着 "tiers": ["full"]，
+         * 于是 `tiers` 恒为真值，默认值那半边永远不生效。
+         *
+         * 实测后果：新发现的 taopianapi_com / xkykmovie_com 进池时
+         * tiers 只有 ["full"]，lite/adult 有缺口时补不上它们。
+         *
+         * feed 的 tiers 描述的是「这个 feed 属于哪一档」，不是「里面每个源的档位」。
+         * 单个源的档位只能由两件事决定：它自己是不是成人源。
+         * 所以这里不再读 feed 的 tiers。
          */
         const isAdultSite = !!isAdult
-        const siteTiers = tiers || (isAdultSite ? ['adult', 'full'] : ['lite', 'adult', 'full'])
+        const siteTiers = isAdultSite ? ['adult', 'full'] : ['lite', 'adult', 'full']
 
         candidates.set(key, {
           key,
@@ -260,13 +348,14 @@ async function main() {
 
   // ---- 2. 体检 ----
   /**
-   * 候选的通过率很低（实测约 30%），而且候选顺序与质量无关。
-   * 只测前 MAX_NEW 个经常全军覆没——实测 MAX_NEW=30 时通过 0 个，
-   * 但把 73 个全测一遍能过 22 个。
+   * 候选的通过率极低，而且候选顺序与质量无关。
    *
-   * 所以先测最多 PROBE_LIMIT 个（默认 60），再取通过的里面前 MAX_NEW 个入池。
+   * 2026-12-09 实测：50 个候选全测一遍，通过 0 个。
+   * 提高命中率只能靠「多测 + 换 feed」，不能靠「少测」。
+   *
+   * 所以先测最多 PROBE_LIMIT 个（默认 100），再取通过的里面前 MAX_NEW 个入池。
    */
-  const PROBE_LIMIT = Number(process.env.PROBE_LIMIT || '60')
+  const PROBE_LIMIT = Number(process.env.PROBE_LIMIT || '100')
   const all = [...candidates.values()]
   const list = all.slice(0, Math.max(PROBE_LIMIT, MAX_NEW))
   console.log(`体检前 ${list.length} 个（目标入池 ${MAX_NEW} 个）...\n`)

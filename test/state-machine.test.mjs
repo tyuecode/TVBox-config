@@ -3,6 +3,7 @@
  * 运行：node test/state-machine.test.mjs
  */
 
+import fs from 'node:fs/promises'
 import {
   applyProbeResults,
   promoteFromPool,
@@ -296,6 +297,46 @@ console.log('\n=== 10d. 只覆盖 full 档的候选补不了 lite ===')
   const r = promoteFromPool(srcs, pool, '2026-12-04', { slots: 3 })
   eq('只能补 1 个（进 full）', r.promoted.length, 1)
   eq('补的档位是 full', r.promoted[0].tier, 'full')
+}
+
+/**
+ * discover.mjs 的档位归属 —— 这里直接测源码行为，不联网。
+ *
+ * 为什么必须测：973a1b4 修「新源补不进 lite」时，
+ * 改的是 `tiers || (isAdult ? [...] : [...])` 的默认值那半边，
+ * 但 config/discovery-feeds.json 里每个 feed 都写着 "tiers": ["full"]，
+ * `tiers` 恒为真值 → 默认值永远不生效 → bug 实际没修好。
+ *
+ * 2026-12-09 实测抓到：新发现的 taopianapi_com / xkykmovie_com
+ * 进池时 tiers 只有 ["full"]，lite/adult 有缺口也补不上。
+ */
+console.log('\n=== 10e. discover 不再被 feed 的 tiers 带偏（静态检查）===')
+{
+  const src = await fs.readFile(new URL('../scripts/discover.mjs', import.meta.url), 'utf8')
+  // 去掉注释再检查，否则会匹配到解释旧 bug 的注释文本
+  const code = src
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/^\s*\/\/.*$/gm, '')
+
+  check(
+    '代码里没有 tiers || (...) 短路',
+    !/tiers\s*\|\|/.test(code),
+    'feed 的 ["full"] 会覆盖 isAdult 推导出的默认档位'
+  )
+  check(
+    '非成人源默认三档全给',
+    /isAdultSite\s*\?\s*\['adult',\s*'full'\]\s*:\s*\['lite',\s*'adult',\s*'full'\]/.test(code)
+  )
+  check('不再从 feed 解构 tiers', !/\{\s*url,\s*name,\s*tiers,\s*isAdult\s*\}/.test(code))
+}
+
+console.log('\n=== 10f. 池子里每个合格候选都必须能覆盖 lite ===')
+{
+  // 直接检查真实的 state/pool.json：非成人候选若只标 full，
+  // 就是 10d 那个 bug 复发了
+  const pool = JSON.parse(await fs.readFile(new URL('../state/pool.json', import.meta.url), 'utf8'))
+  const bad = pool.filter((p) => p.healthOk && !p.isAdult && !(p.tiers || []).includes('lite'))
+  eq('没有「合格但补不进 lite」的候选', bad.map((p) => p.key), [])
 }
 
 console.log('\n=== 11. 池子空不硬凑 ===')

@@ -34,5 +34,41 @@
     "source": "discovery:liu673cn/box",
     "lastOk": "2026-12-09",
     "items": 20
+  },
+  {
+    "key": "taopianapi_com",
+    "name": "taopianapi_com",
+    "api": "https://taopianapi.com/cjapi/mc/vod/json.html",
+    "tiers": [
+      "lite",
+      "adult",
+      "full"
+    ],
+    "isAdult": false,
+    "status": "pending",
+    "healthOk": true,
+    "failStreak": 0,
+    "addedAt": "2026-12-09",
+    "source": "discovery:jifeng250/tvbox-sources",
+    "lastOk": "2026-12-09",
+    "items": 30
+  },
+  {
+    "key": "xkykmovie_com",
+    "name": "xkykmovie_com",
+    "api": "https://xkykmovie.com/api/maccms",
+    "tiers": [
+      "lite",
+      "adult",
+      "full"
+    ],
+    "isAdult": false,
+    "status": "pending",
+    "healthOk": true,
+    "failStreak": 0,
+    "addedAt": "2026-12-09",
+    "source": "discovery:qist/jsm",
+    "lastOk": "2026-12-09",
+    "items": 20
   }
 ]
