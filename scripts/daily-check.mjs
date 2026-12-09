@@ -146,7 +146,9 @@ async function main() {
         ? (p.relay && p.relay.verdict) || 'polluting'
         : p.final === 'dead'
         ? (p.relay ? p.relay.verdict : p.primary.verdict)
-        : 'network',
+        : // unknown：保留具体原因（timeout / network / ratelimited），
+          // 不要一律压成 'network' —— 限流和连不上要能区分开排查
+          (p.relay && p.relay.verdict) || (p.primary && p.primary.verdict) || 'network',
     note: p.relay ? p.relay.note : p.primary.note,
   }))
 
@@ -178,6 +180,10 @@ async function main() {
     applied.depolluted.forEach((p) => log(`  + ${p.name} (${p.key})`))
   }
   if (applied.recovered.length) log(`\n恢复 ${applied.recovered.length} 个源`)
+  if (applied.rateLimited && applied.rateLimited.length) {
+    log(`\n被源站限流 ${applied.rateLimited.length} 个（429，不计入剔除，状态保持不变）:`)
+    applied.rateLimited.slice(0, 10).forEach((r) => log(`  ~ ${r.name} (${r.key})`))
+  }
   if (applied.degraded.length) {
     log(`\n观察中 ${applied.degraded.length} 个:`)
     applied.degraded

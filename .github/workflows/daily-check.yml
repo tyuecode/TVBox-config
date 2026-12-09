@@ -41,6 +41,7 @@ jobs:
           node test/state-machine.test.mjs
           node test/simulation.test.mjs
           node test/worker.test.mjs
+          node test/probe-classify.test.mjs
 
       - name: Discover new sources
         if: ${{ inputs.discover == true }}

@@ -19,7 +19,7 @@
  * 这样每次变更都有 git diff 可查，也能随时 revert。
  */
 
-import { isHealthy, isConfirmedDead, isUnreachable, isSearchBroken, VERDICT } from './health.mjs'
+import { isHealthy, isConfirmedDead, isUnreachable, isSearchBroken, isRateLimited, VERDICT } from './health.mjs'
 
 /** 连续失败多少天触发剔除。可按需调整 */
 export const PURGE_THRESHOLD = 7
@@ -70,6 +70,7 @@ export function applyProbeResults(sources, results, date, opts = {}) {
   const unreachable = []
   const polluting = []
   const depolluted = []
+  const rateLimited = []
 
   const next = sources.map((src) => {
     const r = byKey.get(src.key)
@@ -130,7 +131,16 @@ export function applyProbeResults(sources, results, date, opts = {}) {
       return s
     }
 
-    // ---- 2. 连不上：记账但不计入剔除天数 ----
+    // ---- 2a. 被限流（429）：什么都不改，连 unreachableStreak 都不涨 ----
+    // 这是我们探得太频繁导致的，与源站健康状况无关。
+    // 记进 unreachableStreak 会让源被降级成 degraded，
+    // 而它其实好好的 —— 同一天的其它源体检才是真实信号。
+    if (isRateLimited(r.verdict)) {
+      rateLimited.push({ key: s.key, name: s.name })
+      return s
+    }
+
+    // ---- 2b. 连不上：记账但不计入剔除天数 ----
     if (isUnreachable(r.verdict)) {
       if (!alreadyCheckedToday) {
         s.unreachableStreak = (s.unreachableStreak || 0) + 1
@@ -181,7 +191,7 @@ export function applyProbeResults(sources, results, date, opts = {}) {
     return s
   })
 
-  return { sources: next, purged, recovered, degraded, unreachable, polluting, depolluted }
+  return { sources: next, purged, recovered, degraded, unreachable, polluting, depolluted, rateLimited }
 }
 
 /**

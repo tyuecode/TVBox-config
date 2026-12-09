@@ -10,7 +10,7 @@ import {
   PURGE_THRESHOLD,
   STATUS,
 } from '../scripts/lib/registry.mjs'
-import { isHealthy, isConfirmedDead, isUnreachable, VERDICT } from '../scripts/lib/health.mjs'
+import { isHealthy, isConfirmedDead, isUnreachable, isRateLimited, isSearchBroken, VERDICT } from '../scripts/lib/health.mjs'
 import { renderTier, validateSubscription, SHARED_TEMPLATE } from '../scripts/lib/render.mjs'
 
 let pass = 0
@@ -65,6 +65,19 @@ check('NETWORK 不是确认死亡', !isConfirmedDead(VERDICT.NETWORK))
 check('TIMEOUT 属于 unreachable', isUnreachable(VERDICT.TIMEOUT))
 check('NETWORK 属于 unreachable', isUnreachable(VERDICT.NETWORK))
 check('OK 既不是死也不是不可达', !isConfirmedDead(VERDICT.OK) && !isUnreachable(VERDICT.OK))
+
+// ---- 429 限流：我们造成的，不能当源死 ----
+check('RATE_LIMITED 不是确认死亡', !isConfirmedDead(VERDICT.RATE_LIMITED))
+check('RATE_LIMITED 属于不可达', isUnreachable(VERDICT.RATE_LIMITED))
+check('RATE_LIMITED 不健康', !isHealthy(VERDICT.RATE_LIMITED))
+check('isRateLimited 识别 429', isRateLimited(VERDICT.RATE_LIMITED))
+check('isRateLimited 不误判 HTTP_ERR', !isRateLimited(VERDICT.HTTP_ERR))
+
+// ---- 搜索关的「连不上」同样不能当搜索已坏 ----
+check('UNREACHABLE_SEARCH 不是确认死亡', !isConfirmedDead(VERDICT.UNREACHABLE_SEARCH))
+check('UNREACHABLE_SEARCH 属于不可达', isUnreachable(VERDICT.UNREACHABLE_SEARCH))
+check('UNREACHABLE_SEARCH 不算搜索已坏', !isSearchBroken(VERDICT.UNREACHABLE_SEARCH))
+check('LIST_ONLY 仍算搜索已坏', isSearchBroken(VERDICT.LIST_ONLY))
 
 console.log('\n=== 2. 确认死亡才计数 ===')
 {
@@ -128,6 +141,63 @@ console.log('\n=== 6. 本机全不通但云端可用 → 不会被删（真实�
     }
   }
   check('全部仍存活', cur.every((s) => s.status !== STATUS.PURGED))
+}
+
+console.log('\n=== 6b. 429 限流连测 10 天 → 一个都不剔（防自伤）===')
+{
+  // 2026-12-09 实测：apilyzy / adminqt 经中转稳定 429。
+  // 这是我们探得太频繁，不是源死了。连测 10 天不许剔除、不许降级。
+  let srcs = [mkSource('rl')]
+  let lastR = null
+  for (let d = 1; d <= 10; d++) {
+    lastR = applyProbeResults(srcs, [mkResult('rl', VERDICT.RATE_LIMITED)], `2026-12-${String(d).padStart(2, '0')}`)
+    srcs = lastR.sources
+  }
+  eq('10 天限流后 failStreak 仍为 0', srcs[0].failStreak, 0)
+  eq('10 天限流后仍在 active', srcs[0].status, STATUS.ACTIVE)
+  eq('10 天限流后无剔除', lastR.purged.length, 0)
+  eq('不计入 unreachableStreak', srcs[0].unreachableStreak || 0, 0)
+  eq('进入 rateLimited 清单', lastR.rateLimited.length, 1)
+}
+
+console.log('\n=== 6c. 限流不影响此前已累积的 failStreak ===')
+{
+  // 真死 3 天后开始被限流：不能因为限流把已有计数清零，也不能继续加
+  let srcs = [mkSource('a')]
+  for (let d = 1; d <= 3; d++) {
+    srcs = applyProbeResults(srcs, [mkResult('a', VERDICT.HTTP_ERR)], `2026-12-0${d}`).sources
+  }
+  eq('真死 3 天后 failStreak=3', srcs[0].failStreak, 3)
+  const r = applyProbeResults(srcs, [mkResult('a', VERDICT.RATE_LIMITED)], '2026-12-04')
+  eq('限流当天 failStreak 保持 3（不清零也不加）', r.sources[0].failStreak, 3)
+  eq('状态保持 degraded', r.sources[0].status, STATUS.DEGRADED)
+}
+
+console.log('\n=== 6d. 搜索这一次连不上 → 不移出订阅（dyttzy 回归）===')
+{
+  // 2026-12-09 实测：电影天堂列表稳定 20 条，搜索请求偶尔超时。
+  // 修复前被判 listonly → 立即移出订阅 → 用户白丢一个可用源。
+  let srcs = [mkSource('dyttzy')]
+  let lastR = null
+  for (let d = 1; d <= 5; d++) {
+    lastR = applyProbeResults(srcs, [mkResult('dyttzy', VERDICT.UNREACHABLE_SEARCH)], `2026-12-0${d}`)
+    srcs = lastR.sources
+  }
+  // degraded 仍在订阅里（只是被标注观察中），关键是不能被移出、不能进墓园
+  check('5 天后仍在订阅里（active 或 degraded）', srcs[0].status === STATUS.ACTIVE || srcs[0].status === STATUS.DEGRADED)
+  eq('没有被标成 polluting', lastR.polluting.length, 0)
+  eq('failStreak 仍为 0', srcs[0].failStreak, 0)
+  eq('没有进墓园', lastR.purged.length, 0)
+
+  // 订阅渲染层确认：degraded 源仍会出现在订阅里
+  const { renderTier } = await import('../scripts/lib/render.mjs')
+  const cfg = renderTier(srcs, 'full', { relayBase: '', relayToken: '' })
+  check('degraded 源仍在 full 订阅里', cfg.sites.some((s) => s.key === 'dyttzy'))
+
+  // 对比：真的搜索接口坏了（LIST_ONLY）要立刻移出
+  const r2 = applyProbeResults([mkSource('bad')], [mkResult('bad', VERDICT.LIST_ONLY)], '2026-12-11')
+  eq('LIST_ONLY 立刻标 polluting', r2.sources[0].status, STATUS.POLLUTING)
+  eq('进入 polluting 清单', r2.polluting.length, 1)
 }
 
 console.log('\n=== 7. 中途恢复清零 ===')

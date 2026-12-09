@@ -20,7 +20,14 @@
  * 这样订阅里留下的每一个源，都是「用户真能用」的源。
  */
 
-import { probeSource, isHealthy, isConfirmedDead, isSearchBroken, VERDICT } from './health.mjs'
+import {
+  probeSource,
+  isHealthy,
+  isConfirmedDead,
+  isSearchBroken,
+  isUnreachable,
+  VERDICT,
+} from './health.mjs'
 
 /**
  * 把「返回了网页」的响应压成稳定描述，避免源站随机 ID 污染 git diff。
@@ -71,7 +78,29 @@ async function probeViaRelay(api, opts) {
   const keyword = opts.searchKeyword ?? '你好'
   const searchRes = await fetchThrough(buildUrl(searchUrl(keyword)), timeoutMs)
 
+  /**
+   * 搜索关必须区分「搜索坏了」和「这次没连上」。
+   *
+   * 2026-12-09 实测：电影天堂（dyttzy，seed 源，列表稳定 20 条）
+   * 因为搜索请求一次超时，被判成 listonly → 立即移出订阅。
+   * 而它其实好好的，下次就恢复了 —— 用户白丢一个源。
+   *
+   * 这与项目核心原则「连不上 ≠ 源已死」是同一条道理，
+   * 只是之前只在列表关贯彻了，搜索关漏了。
+   *
+   * 所以：超时 / 网络错误 / 限流 → unknown（状态不变，下次再看）
+   *       返回非 JSON / 空 / HTTP 4xx → listonly（搜索确实坏了）
+   */
   if (!isHealthy(searchRes.verdict)) {
+    if (isUnreachable(searchRes.verdict)) {
+      return {
+        ...listRes,
+        verdict: VERDICT.UNREACHABLE_SEARCH,
+        items: listRes.items,
+        searchItems: 0,
+        note: `list ok(${listRes.items}) but search ${searchRes.verdict}（不计入剔除）`,
+      }
+    }
     return {
       ...listRes,
       verdict: VERDICT.LIST_ONLY,
@@ -94,6 +123,16 @@ async function probeViaRelay(api, opts) {
         buildUrl(searchUrl(sample)),
         timeoutMs
       )
+      // 自搜连不上 → 同「搜索关」的道理，判 unknown，不当作搜索不可用
+      if (isUnreachable(selfRes.verdict)) {
+        return {
+          ...listRes,
+          verdict: VERDICT.UNREACHABLE_SEARCH,
+          items: listRes.items,
+          searchItems: searchRes.items,
+          note: `自搜请求 ${selfRes.verdict}（不计入剔除）`,
+        }
+      }
       // 连自己库里的东西都搜不到 → 搜索功能实际不可用
       if (!isHealthy(selfRes.verdict) || selfRes.items === 0) {
         return {
@@ -172,6 +211,22 @@ async function fetchThrough(url, timeoutMs) {
     const text = await res.text()
 
     if (!res.ok) {
+      /**
+       * 429 是限流，不是死亡 —— 与 health.mjs 的判定保持一致。
+       *
+       * 这里会更频繁地命中：中转探测每个源要打 4~5 次请求
+       * （列表 + 搜索 + 自搜 + 污染 + 取样例标题），
+       * 且全部从同一个 Cloudflare 出口发出，更容易被源站限流。
+       * 2026-12-09 实测 apilyzy / adminqt 稳定 429。
+       */
+      if (res.status === 429) {
+        return {
+          verdict: VERDICT.RATE_LIMITED,
+          status: 429,
+          items: 0,
+          note: 'relay HTTP 429 限流（不计入剔除）',
+        }
+      }
       return { verdict: VERDICT.HTTP_ERR, status: res.status, items: 0, note: `relay HTTP ${res.status}` }
     }
 
@@ -223,6 +278,7 @@ async function probeViaRelayWithRetry(api, opts) {
     const retriable =
       last.verdict === VERDICT.TIMEOUT ||
       last.verdict === VERDICT.NETWORK ||
+      last.verdict === VERDICT.RATE_LIMITED ||
       last.verdict === VERDICT.EMPTY
     if (!retriable) return last
     if (i < retries) await new Promise((r) => setTimeout(r, delayMs))

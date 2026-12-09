@@ -117,7 +117,7 @@ KV 有就返回，没有就明确 503。**不要加回源兜底**——试过，
 ## 目录结构
 
 ```
-worker/src/index.js        443 行，Worker（中转+订阅+推送接收）
+worker/src/index.js        504 行，Worker（中转+订阅+推送接收）
 worker/README.md           网页部署步骤（不用命令行）
 scripts/
   daily-check.mjs          每日主流程（体检验→状态机→生成订阅）
@@ -147,7 +147,7 @@ seed/                      三份原始配置（registry 损坏时重建用）
 | 中转地址 | `config/relay.json` → `relayBase` | `https://tyue.cc.cd` |
 | ADMIN_TOKEN | Cloudflare Worker 变量（Secret）+ GitHub Secrets | 两处必须一致 |
 | KV 绑定名 | Cloudflare Worker → Settings → Bindings | 建议 `SUB_KV`，代码也认 `KV`/`TVBOX_KV` |
-| 本地令牌 | `worker/.admin-token`（已 gitignore） | 有的机器上可能没有 |
+| 本地令牌 | 仓库根 `.admin-token`（已 gitignore） | 注意：这个文件是早期留下的 36 字符旧令牌，**与 Worker 的 8 字符 ADMIN_TOKEN 不一致**，拿它推 KV 会 401。真正要用的令牌去 GitHub Secrets / Cloudflare 取 |
 
 **令牌指纹**（用于核对）：`sha256_12 = 95db080a6e9e`，长度 8。
 
@@ -177,9 +177,15 @@ node scripts/discover.mjs
 node test/state-machine.test.mjs   # 104 项
 node test/simulation.test.mjs      # 17 项
 node test/worker.test.mjs          # 83 项
+node test/probe-classify.test.mjs  # 18 项（探测分类，stub fetch 不联网）
 
-# 推送代码（国内需绕过已关闭的代理）
-git -c http.proxy= -c https.proxy= push origin main
+# 推送代码（直接用系统代理，2026-12-09 核实）
+# 本机 git 配了 http.proxy=https://127.0.0.1:10808，该代理存活时可正常 fetch/push。
+# 注意：不要加 -c http.proxy= 去「绕过」它 —— 绕过之后反而 Connection was reset。
+git push origin main
+
+# 万一代理挂了、又确认直连可用时，再临时绕过：
+# git -c http.proxy= -c https.proxy= push origin main
 ```
 
 ---
@@ -194,6 +200,9 @@ git -c http.proxy= -c https.proxy= push origin main
 | 只看 HTTP 状态码判定健康 | `wolongzyw.com` 返回 200 但内容是域名出售页；`iqiyizyapi.com` 标 `text/html` 但内容是真 JSON。**只认响应体** |
 | discover 给新源写死 `tiers:['full']` | 三档是包含关系，只标 full 的候选补不了 lite/adult 空缺 |
 | 只测列表不测搜索 | 11 个源列表正常但搜索返回 0，用户搜什么都出不来 |
+| 把 429 当「源已死」 | 限流是**我们探得太勤**造成的。`apilyzy`/`adminqt` 稳定 429，但它们没死。已改成 `RATE_LIMITED` 走「不可达」通道，不计数 |
+| 「连不上≠源已死」只在列表关贯彻了 | 搜索关漏了：搜索请求超时被判 `listonly` → **立即移出订阅**。实测 `dyttzy`（seed 源、列表稳定 20 条）就这样被误杀，下次恢复了才回来。已加 `UNREACHABLE_SEARCH` 判定 |
+| 只测状态机不测 probe | 单测 128 项全绿，但 `probe.mjs` 里引用了没导入的函数，真跑直接炸。所以补了 `test/probe-classify.test.mjs`（stub fetch，18 项） |
 
 ---
 

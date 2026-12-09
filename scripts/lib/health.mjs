@@ -28,11 +28,13 @@ export const VERDICT = {
   POLLUTING: 'polluting', // 忽略 wd 参数，搜什么返回什么 → 污染搜索结果
   UNSERCHABLE: 'unsearchable', // 有列表，但搜不到东西（含搜不到自己的内容）
   LIST_ONLY: 'listonly', // 列表能出但搜索接口不通
+  UNREACHABLE_SEARCH: 'unreachable_search', // 列表正常，但搜索这一次连不上（超时/限流/网络）→ 不计入剔除
   EMPTY: 'empty',
   NOT_JSON: 'notjson',   // 返回了网页（域名停放页、404 页等）→ 确认已死
   NO_LIST: 'nolist',     // JSON 合法但没数据
   BAD_JSON: 'badjson',
   HTTP_ERR: 'http',      // 源站明确返回错误码 → 确认已死
+  RATE_LIMITED: 'ratelimited', // 429 限流 → 是我们问得太频繁，不能断定源死
   TIMEOUT: 'timeout',    // 连不上 → 可能是出口问题，不能断定源死
   NETWORK: 'network',    // 同上
 }
@@ -125,9 +127,32 @@ export function isConfirmedDead(verdict) {
   )
 }
 
-/** 是否属于「换出口可能就好了」的失败 */
+/**
+ * 是否属于「换个姿势可能就好了」的失败 —— 不计入剔除天数。
+ *
+ * TIMEOUT / NETWORK：出口链路问题。
+ *
+ * RATE_LIMITED（429）：**我们自己造成的**。
+ * 2026-12-09 实测 api.apilyzy.com / video.adminqt.cn 经中转稳定返回 429，
+ * 重启、换 UA、隔 1.5 秒重试都还是 429 —— 是源站嫌我们请求太频繁。
+ * 体检一天探 82 个源、并发 8，每个源还要打列表+搜索+自搜+污染探测，
+ * 被限流是正常现象，不代表源站挂了。
+ *
+ * 不区分的话，一个被限流的好源会在第 7 天被剔除，
+ * 而它其实完全能用 —— 属于自伤。
+ */
 export function isUnreachable(verdict) {
-  return verdict === VERDICT.TIMEOUT || verdict === VERDICT.NETWORK
+  return (
+    verdict === VERDICT.TIMEOUT ||
+    verdict === VERDICT.NETWORK ||
+    verdict === VERDICT.RATE_LIMITED ||
+    verdict === VERDICT.UNREACHABLE_SEARCH
+  )
+}
+
+/** 429 限流 */
+export function isRateLimited(verdict) {
+  return verdict === VERDICT.RATE_LIMITED
 }
 
 const UA =
@@ -166,6 +191,20 @@ async function probeOnce(api, timeoutMs) {
     base.ms = Date.now() - started
 
     if (!res.ok) {
+      /**
+       * 429 是限流，不是死亡。
+       *
+       * 判据基于实测：同一批源里 429 的（apilyzy / adminqt）
+       * 隔几秒重试仍是 429，但源头本身在其它时候能正常返回数据；
+       * 而 403/404/5xx 的源重试多少次都不会变。
+       *
+       * 所以 429 单独成一类，走「不可达」通道，不计入剔除天数。
+       */
+      if (res.status === 429) {
+        base.verdict = VERDICT.RATE_LIMITED
+        base.note = 'HTTP 429 限流（不计入剔除）'
+        return base
+      }
       base.verdict = VERDICT.HTTP_ERR
       base.note = `HTTP ${res.status}`
       return base
@@ -253,6 +292,7 @@ export async function probeSource(api, opts = {}) {
     const retriable =
       last.verdict === VERDICT.TIMEOUT ||
       last.verdict === VERDICT.NETWORK ||
+      last.verdict === VERDICT.RATE_LIMITED ||
       last.verdict === VERDICT.EMPTY ||
       last.verdict === VERDICT.HTTP_ERR
     if (!retriable) break
@@ -265,6 +305,24 @@ export async function probeSource(api, opts = {}) {
 
   // 第二关：搜索
   const search = await probeSearch(api, searchKeyword, timeoutMs)
+
+  /**
+   * 搜索这一次超时 / 被限流 ≠ 搜索功能坏了。
+   *
+   * 与 probe.mjs 的中转侧保持同一口径：
+   * 连不上判「不可达」（状态不变），
+   * 只有明确的 4xx / 非 JSON / 空结果才算搜索不可用。
+   */
+  if (!search.ok && search.unreachable) {
+    return {
+      ...last,
+      verdict: VERDICT.UNREACHABLE_SEARCH,
+      searchItems: 0,
+      searchNote: search.note,
+      attempts: attempts.length,
+      tried: attempts,
+    }
+  }
 
   return {
     ...last,
@@ -299,7 +357,13 @@ async function probeSearch(api, keyword, timeoutMs) {
       },
     })
 
-    if (!res.ok) return { ok: false, items: 0, note: `search HTTP ${res.status}` }
+    if (!res.ok) {
+      // 429 限流：是我们探得频繁，不是搜索接口被封
+      if (res.status === 429) {
+        return { ok: false, items: 0, unreachable: true, note: 'search HTTP 429 限流' }
+      }
+      return { ok: false, items: 0, note: `search HTTP ${res.status}` }
+    }
 
     const text = await res.text()
     const t = text.trim()
@@ -319,7 +383,13 @@ async function probeSearch(api, keyword, timeoutMs) {
     return { ok: items > 0, items, note: items > 0 ? '' : 'search empty' }
   } catch (e) {
     const msg = String(e && e.message)
-    return { ok: false, items: 0, note: /abort/i.test(msg) ? 'search timeout' : msg.slice(0, 60) }
+    // 超时 / 网络错误 → 这次没连上，不能据此说搜索坏了
+    return {
+      ok: false,
+      items: 0,
+      unreachable: true,
+      note: /abort/i.test(msg) ? 'search timeout' : msg.slice(0, 60),
+    }
   } finally {
     clearTimeout(timer)
   }
