@@ -1,17 +1,17 @@
 {
   "summary": {
     "date": "2026-12-09",
-    "ok": 58,
-    "fail": 24,
-    "confirmedDead": 14,
+    "ok": 56,
+    "fail": 26,
+    "confirmedDead": 16,
     "unknown": 0,
     "relayUsable": 0,
     "purged": 0,
     "promoted": 0,
     "recovered": 0,
-    "degraded": 14,
+    "degraded": 16,
     "polluting": 10,
-    "depolluted": 6,
+    "depolluted": 0,
     "poolSize": 2,
     "tierCounts": {
       "lite": 36,
@@ -20,7 +20,7 @@
     },
     "relayEnabled": true,
     "judgedBy": "relay",
-    "at": "2026-12-09T10:03:16.503Z"
+    "at": "2026-12-09T11:48:52.840Z"
   },
   "purged": [],
   "promoted": [],
@@ -96,31 +96,6 @@
       "note": "list ok(20) but search notjson"
     }
   ],
-  "depolluted": [
-    {
-      "key": "ffzy",
-      "name": "非凡影视"
-    },
-    {
-      "key": "jisu",
-      "name": "极速资源"
-    },
-    {
-      "key": "wujin",
-      "name": "无尽资源"
-    },
-    {
-      "key": "ukuapi",
-      "name": "U酷资源"
-    },
-    {
-      "key": "aqyzy",
-      "name": "爱奇艺"
-    },
-    {
-      "key": "thzy8_me",
-      "name": "🔞桃花资源"
-    }
-  ],
+  "depolluted": [],
   "unknownKeys": []
 }

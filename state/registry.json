@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-09T10:03:16.508Z",
+  "updatedAt": "2026-12-09T11:48:52.846Z",
   "template": {
     "lives": [
       {
@@ -1289,13 +1289,13 @@
         "adult",
         "full"
       ],
-      "status": "active",
+      "status": "degraded",
       "failStreak": 0,
       "addedAt": "2026-12-04",
       "lastOk": "2026-12-09",
       "lastCheck": "2026-12-09",
-      "lastVerdict": "ok",
-      "lastNote": "",
+      "lastVerdict": "http",
+      "lastNote": "relay HTTP 504",
       "source": "seed",
       "site": {
         "key": "xiaojizy_live",
@@ -1319,13 +1319,13 @@
         "adult",
         "full"
       ],
-      "status": "active",
+      "status": "degraded",
       "failStreak": 0,
       "addedAt": "2026-12-04",
       "lastOk": "2026-12-09",
       "lastCheck": "2026-12-09",
-      "lastVerdict": "ok",
-      "lastNote": "",
+      "lastVerdict": "http",
+      "lastNote": "relay HTTP 523",
       "source": "seed",
       "site": {
         "key": "hsckzy_xyz",
