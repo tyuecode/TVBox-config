@@ -230,18 +230,31 @@ export function promoteFromPool(sources, pool, date, opts = {}) {
   const usedKeys = new Set()
   let remaining = slots
 
-  // 按「档位源数少的先补」排序，保证小档位不被饿死
+  /**
+   * 按「档位源数少的先补」排序，保证小档位不被饿死。
+   *
+   * 每档补一个后如果还有名额，会再轮询一遍——之前的实现每档只补 1 个，
+   * 一次移出 7 个源却只补 3 个（三个档位各 1），源数会持续下滑。
+   * 池子里的候选可能是 ['lite','adult','full'] 全档覆盖的，
+   * 同一条源补进 lite 后，adult/full 也自动获得了它（三档是包含关系），
+   * 所以这里按档位补位就够了，不必重复添加同一个 key。
+   */
   const tierOrder = ['lite', 'adult', 'full'].sort((a, b) => tierLoad[a] - tierLoad[b])
 
-  for (const tier of tierOrder) {
-    if (remaining <= 0) break
-    const cand = candidates.find(
-      (c) => !usedKeys.has(c.key) && (c.tiers || []).includes(tier)
-    )
-    if (!cand) continue
-    usedKeys.add(cand.key)
-    promoted.push({ key: cand.key, name: cand.name, tier, source: cand.source || 'pool' })
-    remaining--
+  let progress = true
+  while (remaining > 0 && progress) {
+    progress = false
+    for (const tier of tierOrder) {
+      if (remaining <= 0) break
+      const cand = candidates.find(
+        (c) => !usedKeys.has(c.key) && (c.tiers || []).includes(tier)
+      )
+      if (!cand) continue
+      usedKeys.add(cand.key)
+      promoted.push({ key: cand.key, name: cand.name, tier, source: cand.source || 'pool' })
+      remaining--
+      progress = true
+    }
   }
 
   if (promoted.length === 0) return { sources, pool, promoted: [] }

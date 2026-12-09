@@ -1,29 +1,60 @@
 {
   "summary": {
     "date": "2026-12-09",
-    "ok": 53,
-    "fail": 23,
-    "confirmedDead": 13,
+    "ok": 49,
+    "fail": 28,
+    "confirmedDead": 12,
     "unknown": 0,
-    "relayUsable": 0,
+    "relayUsable": 17,
     "purged": 0,
-    "promoted": 0,
-    "recovered": 0,
-    "degraded": 13,
-    "polluting": 10,
-    "depolluted": 0,
-    "poolSize": 8,
+    "promoted": 5,
+    "recovered": 1,
+    "degraded": 12,
+    "polluting": 16,
+    "depolluted": 5,
+    "poolSize": 2,
     "tierCounts": {
       "lite": 31,
-      "adult": 49,
+      "adult": 48,
       "full": 66
     },
     "relayEnabled": true,
     "judgedBy": "relay",
-    "at": "2026-12-09T08:06:52.558Z"
+    "at": "2026-12-09T09:55:58.646Z"
   },
   "purged": [],
-  "promoted": [],
+  "promoted": [
+    {
+      "key": "lovedan_net",
+      "name": "lovedan_net",
+      "tier": "lite",
+      "source": "discovery:jifeng250/curated"
+    },
+    {
+      "key": "ffzy1_tv",
+      "name": "ffzy1_tv",
+      "tier": "adult",
+      "source": "discovery:liu673cn/box"
+    },
+    {
+      "key": "qp_69mini_com",
+      "name": "qp_69mini_com",
+      "tier": "full",
+      "source": "discovery:maoystv/6"
+    },
+    {
+      "key": "ffzy5_tv",
+      "name": "ffzy5_tv",
+      "tier": "lite",
+      "source": "discovery:TVboxorg/official"
+    },
+    {
+      "key": "api_dyttcj_com",
+      "name": "api_dyttcj_com",
+      "tier": "adult",
+      "source": "discovery:TVboxorg/official"
+    }
+  ],
   "polluting": [
     {
       "key": "tyyszy",
@@ -33,6 +64,13 @@
       "note": "list ok(20) but search notjson"
     },
     {
+      "key": "ffzy",
+      "name": "非凡影视",
+      "since": "2026-12-09",
+      "reason": "listonly",
+      "note": "list ok(20) but search timeout"
+    },
+    {
       "key": "maotaizy",
       "name": "茅台资源",
       "since": "2026-12-04",
@@ -40,9 +78,16 @@
       "note": "list ok(20) but search nolist"
     },
     {
+      "key": "jisu",
+      "name": "极速资源",
+      "since": "2026-12-09",
+      "reason": "listonly",
+      "note": "list ok(20) but search http"
+    },
+    {
       "key": "zuid",
       "name": "最大资源",
-      "since": "2026-12-04",
+      "since": "2026-12-09",
       "reason": "polluting",
       "note": "忽略搜索词：搜不存在的词仍返回 20 条"
     },
@@ -54,11 +99,39 @@
       "note": "list ok(20) but search http"
     },
     {
+      "key": "wujin",
+      "name": "无尽资源",
+      "since": "2026-12-09",
+      "reason": "listonly",
+      "note": "list ok(20) but search http"
+    },
+    {
+      "key": "ukuapi",
+      "name": "U酷资源",
+      "since": "2026-12-09",
+      "reason": "listonly",
+      "note": "list ok(20) but search timeout"
+    },
+    {
+      "key": "aqyzy",
+      "name": "爱奇艺",
+      "since": "2026-12-09",
+      "reason": "listonly",
+      "note": "list ok(20) but search http"
+    },
+    {
       "key": "naixxzy_com",
       "name": "🔞奶香资源",
       "since": "2026-12-04",
       "reason": "listonly",
       "note": "list ok(50) but search notjson"
+    },
+    {
+      "key": "thzy8_me",
+      "name": "🔞桃花资源",
+      "since": "2026-12-09",
+      "reason": "listonly",
+      "note": "list ok(20) but search timeout"
     },
     {
       "key": "zuidazy_co",
@@ -79,7 +152,7 @@
       "name": "🎬索尼资源",
       "since": "2026-12-04",
       "reason": "listonly",
-      "note": "list ok(20) but search notjson"
+      "note": "list ok(20) but search http"
     },
     {
       "key": "kuaichezy_com",
@@ -96,6 +169,27 @@
       "note": "list ok(20) but search notjson"
     }
   ],
-  "depolluted": [],
+  "depolluted": [
+    {
+      "key": "lzi",
+      "name": "量子资源"
+    },
+    {
+      "key": "xinlangaa",
+      "name": "新浪资源"
+    },
+    {
+      "key": "hhzyapi",
+      "name": "豪华资源"
+    },
+    {
+      "key": "www_maoyanzy_com",
+      "name": "🎬猫眼资源"
+    },
+    {
+      "key": "hsckzy_xyz",
+      "name": "🔞黄色仓库"
+    }
+  ],
   "unknownKeys": []
 }

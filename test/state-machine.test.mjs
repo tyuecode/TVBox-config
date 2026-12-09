@@ -187,6 +187,47 @@ console.log('\n=== 10b. 补位数量受 slots 约束（不膨胀）===')
   eq('slots=0 不补', promoteFromPool(srcs, pool, '2026-12-04', { slots: 0 }).promoted.length, 0)
 }
 
+console.log('\n=== 10c. 空缺多时池子会被补满（回归测试）===')
+{
+  /**
+   * 曾经的 bug：每档只补 1 个。
+   * 一次移出 7 个源，池子里有 5 个合格候选，却只补 3 个
+   * （lite/adult/full 各 1），源数持续下滑。
+   *
+   * 另一个 bug：discover 给新源写死 tiers:['full']，
+   * 导致 lite/adult 档空缺时根本补不了。
+   */
+  const srcs = Array.from({ length: 7 }, (_, i) =>
+    mkSource(`dead${i}`, STATUS.PURGED, 7, ['lite', 'adult', 'full'])
+  )
+  const mk = (k) => ({
+    key: k,
+    name: k,
+    api: `https://${k}`,
+    tiers: ['lite', 'adult', 'full'],
+    healthOk: true,
+    lastOk: '2026-12-03',
+  })
+  const pool = ['a', 'b', 'c', 'd', 'e'].map(mk)
+
+  const r = promoteFromPool(srcs, pool, '2026-12-04', { slots: 7 })
+  eq('池子里 5 个全补上（不是每档 1 个）', r.promoted.length, 5)
+  eq('池子被清空', r.pool.length, 0)
+  check('补的源都进了登记表', r.promoted.every((p) => r.sources.find((s) => s.key === p.key)))
+}
+
+console.log('\n=== 10d. 只覆盖 full 档的候选补不了 lite ===')
+{
+  // discover 之前的 bug：新源写死 tiers:['full']
+  const srcs = [mkSource('dead', STATUS.PURGED, 7, ['lite', 'adult', 'full'])]
+  const pool = [
+    { key: 'onlyfull', name: 'onlyfull', api: 'https://x', tiers: ['full'], healthOk: true, lastOk: '2026-12-03' },
+  ]
+  const r = promoteFromPool(srcs, pool, '2026-12-04', { slots: 3 })
+  eq('只能补 1 个（进 full）', r.promoted.length, 1)
+  eq('补的档位是 full', r.promoted[0].tier, 'full')
+}
+
 console.log('\n=== 11. 池子空不硬凑 ===')
 {
   const srcs = [mkSource('dead', STATUS.PURGED, 7)]

@@ -219,12 +219,26 @@ async function main() {
         const key = makeKey(api)
         if (knownKeys.has(key) || candidates.has(key)) continue
 
+        /**
+         * 档位归属。
+         *
+         * 三档是严格包含关系（lite ⊂ adult ⊂ full）。新源默认应覆盖
+         * 所有能放的档位，否则某档空缺时补不了它。
+         *
+         * 之前这里默认 ['full']，结果池子里 5 个合格候选全是 {full}，
+         * 一次移出 7 个源只能补 1 个，三档源数一起掉。
+         *
+         * 成人源永远不进 lite。
+         */
+        const isAdultSite = !!isAdult
+        const siteTiers = tiers || (isAdultSite ? ['adult', 'full'] : ['lite', 'adult', 'full'])
+
         candidates.set(key, {
           key,
           name: key,
           api,
-          tiers: tiers || ['full'],
-          isAdult: !!isAdult,
+          tiers: siteTiers,
+          isAdult: isAdultSite,
           status: 'pending',
           healthOk: false,
           failStreak: 0,
