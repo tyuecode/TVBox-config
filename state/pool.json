@@ -1,21 +1,5 @@
 [
   {
-    "key": "lzizy1_com",
-    "name": "lzizy1_com",
-    "api": "https://lzizy1.com/api.php/provide/vod",
-    "tiers": [
-      "full"
-    ],
-    "isAdult": false,
-    "status": "pending",
-    "healthOk": true,
-    "failStreak": 0,
-    "addedAt": "2026-12-04",
-    "source": "discovery:jifeng250/tvbox-sources",
-    "lastOk": "2026-12-09",
-    "items": 20
-  },
-  {
     "key": "xiguazy_tv",
     "name": "xiguazy_tv",
     "api": "https://xiguazy.tv/api.php/provide/vod",
@@ -73,7 +57,7 @@
     "isAdult": false,
     "status": "pending",
     "healthOk": false,
-    "failStreak": 5,
+    "failStreak": 6,
     "addedAt": "2026-12-04",
     "source": "discovery:jifeng250/curated",
     "lastOk": "2026-12-04",

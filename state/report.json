@@ -116,25 +116,25 @@
   },
   {
     "date": "2026-12-09",
-    "ok": 50,
-    "fail": 24,
-    "confirmedDead": 14,
+    "ok": 51,
+    "fail": 23,
+    "confirmedDead": 13,
     "unknown": 0,
     "relayUsable": 0,
     "purged": 0,
-    "promoted": 0,
-    "recovered": 2,
-    "degraded": 14,
+    "promoted": 1,
+    "recovered": 0,
+    "degraded": 13,
     "polluting": 10,
-    "depolluted": 4,
-    "poolSize": 10,
+    "depolluted": 1,
+    "poolSize": 9,
     "tierCounts": {
       "lite": 31,
       "adult": 49,
-      "full": 64
+      "full": 65
     },
     "relayEnabled": true,
     "judgedBy": "relay",
-    "at": "2026-12-09T02:31:55.382Z"
+    "at": "2026-12-09T07:02:36.057Z"
   }
 ]

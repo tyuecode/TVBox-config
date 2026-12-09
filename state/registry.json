@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-09T02:31:55.391Z",
+  "updatedAt": "2026-12-09T07:02:36.057Z",
   "template": {
     "lives": [
       {
@@ -1311,13 +1311,13 @@
         "adult",
         "full"
       ],
-      "status": "polluting",
+      "status": "active",
       "failStreak": 0,
       "addedAt": "2026-12-04",
-      "lastOk": "2026-12-07",
+      "lastOk": "2026-12-09",
       "lastCheck": "2026-12-09",
-      "lastVerdict": "listonly",
-      "lastNote": "list ok(20) but search http",
+      "lastVerdict": "ok",
+      "lastNote": "",
       "source": "seed",
       "site": {
         "key": "hsckzy_xyz",
@@ -1331,7 +1331,6 @@
         "ext": "https://hsckzy.xyz"
       },
       "unreachableStreak": 0,
-      "pollutingSince": "2026-12-08",
       "pollutingReason": "listonly"
     },
     {
@@ -1434,13 +1433,13 @@
         "adult",
         "full"
       ],
-      "status": "degraded",
-      "failStreak": 2,
+      "status": "polluting",
+      "failStreak": 0,
       "addedAt": "2026-12-04",
       "lastOk": null,
       "lastCheck": "2026-12-09",
-      "lastVerdict": "http",
-      "lastNote": "relay HTTP 504",
+      "lastVerdict": "listonly",
+      "lastNote": "list ok(50) but search notjson",
       "source": "seed",
       "site": {
         "key": "naixxzy_com",
@@ -2284,6 +2283,32 @@
       },
       "lastNote": "",
       "unreachableStreak": 0
+    },
+    {
+      "key": "lzizy1_com",
+      "name": "lzizy1_com",
+      "api": "https://lzizy1.com/api.php/provide/vod",
+      "isAdult": false,
+      "tiers": [
+        "full"
+      ],
+      "status": "active",
+      "failStreak": 0,
+      "addedAt": "2026-12-09",
+      "lastOk": "2026-12-09",
+      "lastCheck": "2026-12-09",
+      "lastVerdict": "ok",
+      "source": "discovery:jifeng250/tvbox-sources",
+      "site": {
+        "key": "lzizy1_com",
+        "name": "lzizy1_com",
+        "type": 1,
+        "api": "https://lzizy1.com/api.php/provide/vod",
+        "searchable": 1,
+        "quickSearch": 1,
+        "filterable": 1,
+        "changeable": 1
+      }
     }
   ]
 }

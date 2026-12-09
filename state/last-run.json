@@ -1,29 +1,36 @@
 {
   "summary": {
     "date": "2026-12-09",
-    "ok": 50,
-    "fail": 24,
-    "confirmedDead": 14,
+    "ok": 51,
+    "fail": 23,
+    "confirmedDead": 13,
     "unknown": 0,
     "relayUsable": 0,
     "purged": 0,
-    "promoted": 0,
-    "recovered": 2,
-    "degraded": 14,
+    "promoted": 1,
+    "recovered": 0,
+    "degraded": 13,
     "polluting": 10,
-    "depolluted": 4,
-    "poolSize": 10,
+    "depolluted": 1,
+    "poolSize": 9,
     "tierCounts": {
       "lite": 31,
       "adult": 49,
-      "full": 64
+      "full": 65
     },
     "relayEnabled": true,
     "judgedBy": "relay",
-    "at": "2026-12-09T02:31:55.382Z"
+    "at": "2026-12-09T07:02:36.057Z"
   },
   "purged": [],
-  "promoted": [],
+  "promoted": [
+    {
+      "key": "lzizy1_com",
+      "name": "lzizy1_com",
+      "tier": "full",
+      "source": "discovery:jifeng250/tvbox-sources"
+    }
+  ],
   "polluting": [
     {
       "key": "tyyszy",
@@ -54,11 +61,11 @@
       "note": "list ok(20) but search http"
     },
     {
-      "key": "hsckzy_xyz",
-      "name": "🔞黄色仓库",
-      "since": "2026-12-08",
+      "key": "naixxzy_com",
+      "name": "🔞奶香资源",
+      "since": "2026-12-04",
       "reason": "listonly",
-      "note": "list ok(20) but search http"
+      "note": "list ok(50) but search notjson"
     },
     {
       "key": "zuidazy_co",
@@ -98,20 +105,8 @@
   ],
   "depolluted": [
     {
-      "key": "1080zyk",
-      "name": "1080资源"
-    },
-    {
-      "key": "yzzy",
-      "name": "优质资源"
-    },
-    {
-      "key": "jinyingzy",
-      "name": "金鹰点播"
-    },
-    {
-      "key": "guangsuapi",
-      "name": "光速资源"
+      "key": "hsckzy_xyz",
+      "name": "🔞黄色仓库"
     }
   ],
   "unknownKeys": []
