@@ -186,6 +186,17 @@
       "ext": "https://api.ukuapi.com"
     },
     {
+      "key": "1080zyk",
+      "name": "1080资源",
+      "type": 1,
+      "api": "https://tyue.cc.cd/?url=https%3A%2F%2Fapi.1080zyku.com%2Finc%2Fapijson.php%2F",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "changeable": 1,
+      "ext": "https://api.1080zyku.com"
+    },
+    {
       "key": "hhzyapi",
       "name": "豪华资源",
       "type": 1,
@@ -229,6 +240,16 @@
       "ext": "https://iqiyizyapi.com"
     },
     {
+      "key": "yzzy",
+      "name": "优质资源",
+      "type": 1,
+      "api": "https://tyue.cc.cd/?url=https%3A%2F%2Fapi.yzzy-api.com%2Finc%2Fapijson.php%2F",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "changeable": 1
+    },
+    {
       "key": "rycj",
       "name": "如意资源",
       "type": 1,
@@ -237,6 +258,28 @@
       "quickSearch": 1,
       "filterable": 1,
       "changeable": 1
+    },
+    {
+      "key": "jinyingzy",
+      "name": "金鹰点播",
+      "type": 1,
+      "api": "https://tyue.cc.cd/?url=https%3A%2F%2Fjinyingzy.com%2Fapi.php%2Fprovide%2Fvod%2F",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "changeable": 1,
+      "ext": "https://jinyingzy.com"
+    },
+    {
+      "key": "guangsuapi",
+      "name": "光速资源",
+      "type": 1,
+      "api": "https://tyue.cc.cd/?url=https%3A%2F%2Fapi.guangsuapi.com%2Fapi.php%2Fprovide%2Fvod%2F",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "changeable": 1,
+      "ext": "https://api.guangsuapi.com"
     },
     {
       "key": "www_maoyanzy_com",

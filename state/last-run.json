@@ -1,36 +1,29 @@
 {
   "summary": {
-    "date": "2026-12-08",
-    "ok": 43,
-    "fail": 30,
-    "confirmedDead": 16,
+    "date": "2026-12-09",
+    "ok": 50,
+    "fail": 24,
+    "confirmedDead": 14,
     "unknown": 0,
     "relayUsable": 0,
     "purged": 0,
-    "promoted": 1,
-    "recovered": 1,
-    "degraded": 16,
-    "polluting": 14,
-    "depolluted": 0,
+    "promoted": 0,
+    "recovered": 2,
+    "degraded": 14,
+    "polluting": 10,
+    "depolluted": 4,
     "poolSize": 10,
     "tierCounts": {
-      "lite": 27,
-      "adult": 45,
-      "full": 60
+      "lite": 31,
+      "adult": 49,
+      "full": 64
     },
     "relayEnabled": true,
     "judgedBy": "relay",
-    "at": "2026-12-08T05:39:16.870Z"
+    "at": "2026-12-09T02:31:55.382Z"
   },
   "purged": [],
-  "promoted": [
-    {
-      "key": "ffzy_tv",
-      "name": "ffzy_tv",
-      "tier": "full",
-      "source": "discovery:qist/99188"
-    }
-  ],
+  "promoted": [],
   "polluting": [
     {
       "key": "tyyszy",
@@ -61,39 +54,11 @@
       "note": "list ok(20) but search http"
     },
     {
-      "key": "1080zyk",
-      "name": "1080资源",
-      "since": "2026-12-08",
-      "reason": "unsearchable",
-      "note": "自搜失败：搜自己的「羽月乃苍 Noah」返回 0 条"
-    },
-    {
-      "key": "yzzy",
-      "name": "优质资源",
-      "since": "2026-12-08",
-      "reason": "unsearchable",
-      "note": "自搜失败：搜自己的「羽月乃苍 Noah」返回 0 条"
-    },
-    {
-      "key": "jinyingzy",
-      "name": "金鹰点播",
-      "since": "2026-12-08",
-      "reason": "listonly",
-      "note": "list ok(20) but search nolist"
-    },
-    {
-      "key": "guangsuapi",
-      "name": "光速资源",
-      "since": "2026-12-08",
-      "reason": "listonly",
-      "note": "list ok(20) but search nolist"
-    },
-    {
       "key": "hsckzy_xyz",
       "name": "🔞黄色仓库",
       "since": "2026-12-08",
-      "reason": "unsearchable",
-      "note": "自搜失败：搜自己的「重生之征服郭伯母-09」返回 0 条"
+      "reason": "listonly",
+      "note": "list ok(20) but search http"
     },
     {
       "key": "zuidazy_co",
@@ -131,6 +96,23 @@
       "note": "list ok(20) but search notjson"
     }
   ],
-  "depolluted": [],
+  "depolluted": [
+    {
+      "key": "1080zyk",
+      "name": "1080资源"
+    },
+    {
+      "key": "yzzy",
+      "name": "优质资源"
+    },
+    {
+      "key": "jinyingzy",
+      "name": "金鹰点播"
+    },
+    {
+      "key": "guangsuapi",
+      "name": "光速资源"
+    }
+  ],
   "unknownKeys": []
 }
