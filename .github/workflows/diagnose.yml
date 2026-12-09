@@ -1,0 +1,103 @@
+name: Diagnose
+
+# 临时诊断 workflow：只用来定位推送失败的原因。
+# 不写文件、不推 KV，只打印诊断信息到日志。
+# 排查完可以删掉这个文件。
+
+on:
+  workflow_dispatch:
+
+jobs:
+  diag:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: 检查 relay 配置
+        run: |
+          echo "=== config/relay.json ==="
+          cat config/relay.json
+          echo ""
+          echo "=== 从配置读出的 relayBase ==="
+          node -e "import('./scripts/lib/config.mjs').then(m=>m.loadRelayConfig()).then(c=>console.log(JSON.stringify(c)))"
+
+      - name: 检查 ADMIN_TOKEN 是否存在
+        env:
+          ADMIN_TOKEN: ${{ secrets.ADMIN_TOKEN }}
+        run: |
+          if [ -z "$ADMIN_TOKEN" ]; then
+            echo "::error::ADMIN_TOKEN 是空的！GitHub Secret 没配上"
+            exit 1
+          fi
+          echo "ADMIN_TOKEN 长度: ${#ADMIN_TOKEN}"
+          # 只打印首尾各 2 个字符，避免泄露完整令牌
+          echo "首2位: ${ADMIN_TOKEN:0:2}  末2位: ${ADMIN_TOKEN: -2}"
+          # 检查首尾有没有多余空白
+          if [ "$ADMIN_TOKEN" != "$(echo -n "$ADMIN_TOKEN" | xargs)" ]; then
+            echo "::warning::令牌含首尾空白，可能是复制时带上的"
+          fi
+
+      - name: 测试 Worker 各端点
+        env:
+          ADMIN_TOKEN: ${{ secrets.ADMIN_TOKEN }}
+        run: |
+          BASE=$(node -e "import('./scripts/lib/config.mjs').then(m=>m.loadRelayConfig()).then(c=>console.log(c.relayBase))")
+          echo "relayBase = [$BASE]"
+          echo ""
+
+          echo "=== /health ==="
+          curl -sS -m 20 -o /dev/null -w "  HTTP %{http_code}  耗时 %{time_total}s\n" "$BASE/health" || echo "  失败"
+
+          echo "=== /admin/push GET（应 401 或 405）==="
+          curl -sS -m 20 -w "\n  HTTP %{http_code}\n" "$BASE/admin/push" || echo "  失败"
+
+          echo "=== /admin/push 无令牌 POST（应 401）==="
+          curl -sS -m 20 -X POST -H "Content-Type: application/json" \
+            -d '{"tiers":{"lite":{"sites":[{"key":"t"}]}}}' \
+            -w "\n  HTTP %{http_code}\n" "$BASE/admin/push" || echo "  失败"
+
+          echo "=== /admin/push 带令牌 POST（真实推送测试）==="
+          curl -sS -m 30 -X POST \
+            -H "Content-Type: application/json" \
+            -H "X-Admin-Token: $ADMIN_TOKEN" \
+            -d '{"tiers":{"lite":{"sites":[{"key":"diagtest","name":"诊断测试","type":1,"api":"https://example.com/api.php/provide/vod"}],"lives":[],"parses":[],"flags":[]}}}' \
+            -w "\n  HTTP %{http_code}\n" "$BASE/admin/push" || echo "  失败"
+
+          echo ""
+          echo "=== 推送后立即读回 /sub/lite.json ==="
+          curl -sS -m 20 -w "\n  HTTP %{http_code}  大小 %{size_download}  耗时 %{time_total}s\n" \
+            "$BASE/sub/lite.json" | head -c 500
+          echo ""
+
+      - name: 用 node 复现 push-kv 的请求
+        env:
+          ADMIN_TOKEN: ${{ secrets.ADMIN_TOKEN }}
+        run: |
+          node -e '
+          (async () => {
+            const { loadRelayConfig } = await import("./scripts/lib/config.mjs");
+            const { relayBase } = await loadRelayConfig();
+            const token = process.env.ADMIN_TOKEN || "";
+            console.log("relayBase:", relayBase);
+            console.log("token 长度:", token.length);
+            try {
+              const res = await fetch(relayBase + "/admin/push", {
+                method: "POST",
+                headers: { "Content-Type": "application/json", "X-Admin-Token": token },
+                body: JSON.stringify({ tiers: { lite: { sites: [{ key: "nodetest", name: "n", type: 1, api: "https://example.com/x" }], lives: [], parses: [], flags: [] } } }),
+              });
+              const text = await res.text();
+              console.log("HTTP:", res.status);
+              console.log("响应:", text.slice(0, 400));
+            } catch (e) {
+              console.log("抛出异常:", e.message);
+              console.log("cause:", e.cause && e.cause.code, e.cause && e.cause.message);
+            }
+          })();
+          '
