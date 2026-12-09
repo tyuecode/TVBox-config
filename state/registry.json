@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-09T09:55:58.646Z",
+  "updatedAt": "2026-12-09T10:03:16.508Z",
   "template": {
     "lives": [
       {
@@ -146,13 +146,13 @@
         "adult",
         "full"
       ],
-      "status": "polluting",
+      "status": "active",
       "failStreak": 0,
       "addedAt": "2026-12-04",
       "lastOk": "2026-12-09",
       "lastCheck": "2026-12-09",
-      "lastVerdict": "listonly",
-      "lastNote": "list ok(20) but search timeout",
+      "lastVerdict": "ok",
+      "lastNote": "",
       "source": "seed",
       "site": {
         "key": "ffzy",
@@ -166,7 +166,6 @@
         "ext": "http://ffzy5.tv"
       },
       "unreachableStreak": 0,
-      "pollutingSince": "2026-12-09",
       "pollutingReason": "listonly"
     },
     {
@@ -272,13 +271,13 @@
         "adult",
         "full"
       ],
-      "status": "polluting",
+      "status": "active",
       "failStreak": 0,
       "addedAt": "2026-12-04",
       "lastOk": "2026-12-09",
       "lastCheck": "2026-12-09",
-      "lastVerdict": "listonly",
-      "lastNote": "list ok(20) but search http",
+      "lastVerdict": "ok",
+      "lastNote": "",
       "source": "seed",
       "site": {
         "key": "jisu",
@@ -292,8 +291,7 @@
         "ext": "https://jszyapi.com"
       },
       "pollutingReason": "listonly",
-      "unreachableStreak": 0,
-      "pollutingSince": "2026-12-09"
+      "unreachableStreak": 0
     },
     {
       "key": "dbzy",
@@ -459,13 +457,13 @@
         "adult",
         "full"
       ],
-      "status": "polluting",
+      "status": "active",
       "failStreak": 0,
       "addedAt": "2026-12-04",
       "lastOk": "2026-12-09",
       "lastCheck": "2026-12-09",
-      "lastVerdict": "listonly",
-      "lastNote": "list ok(20) but search http",
+      "lastVerdict": "ok",
+      "lastNote": "",
       "source": "seed",
       "site": {
         "key": "wujin",
@@ -478,8 +476,7 @@
         "changeable": 1
       },
       "pollutingReason": "listonly",
-      "unreachableStreak": 0,
-      "pollutingSince": "2026-12-09"
+      "unreachableStreak": 0
     },
     {
       "key": "wwzy",
@@ -582,13 +579,13 @@
         "adult",
         "full"
       ],
-      "status": "active",
+      "status": "degraded",
       "failStreak": 0,
       "addedAt": "2026-12-04",
       "lastOk": "2026-12-09",
       "lastCheck": "2026-12-09",
-      "lastVerdict": "ok",
-      "lastNote": "",
+      "lastVerdict": "http",
+      "lastNote": "relay HTTP 403",
       "source": "seed",
       "site": {
         "key": "bdzy",
@@ -704,13 +701,13 @@
         "adult",
         "full"
       ],
-      "status": "polluting",
+      "status": "active",
       "failStreak": 0,
       "addedAt": "2026-12-04",
       "lastOk": "2026-12-09",
       "lastCheck": "2026-12-09",
-      "lastVerdict": "listonly",
-      "lastNote": "list ok(20) but search timeout",
+      "lastVerdict": "ok",
+      "lastNote": "",
       "source": "seed",
       "site": {
         "key": "ukuapi",
@@ -724,7 +721,6 @@
         "ext": "https://api.ukuapi.com"
       },
       "unreachableStreak": 0,
-      "pollutingSince": "2026-12-09",
       "pollutingReason": "listonly"
     },
     {
@@ -836,8 +832,8 @@
       "addedAt": "2026-12-04",
       "lastOk": null,
       "lastCheck": "2026-12-09",
-      "lastVerdict": "notjson",
-      "lastNote": "closed",
+      "lastVerdict": "http",
+      "lastNote": "relay HTTP 403",
       "source": "seed",
       "site": {
         "key": "p2100",
@@ -862,13 +858,13 @@
         "adult",
         "full"
       ],
-      "status": "polluting",
+      "status": "active",
       "failStreak": 0,
       "addedAt": "2026-12-04",
       "lastOk": "2026-12-09",
       "lastCheck": "2026-12-09",
-      "lastVerdict": "listonly",
-      "lastNote": "list ok(20) but search http",
+      "lastVerdict": "ok",
+      "lastNote": "",
       "source": "seed",
       "site": {
         "key": "aqyzy",
@@ -882,7 +878,6 @@
         "ext": "https://iqiyizyapi.com"
       },
       "unreachableStreak": 0,
-      "pollutingSince": "2026-12-09",
       "pollutingReason": "listonly"
     },
     {
@@ -1629,13 +1624,13 @@
         "adult",
         "full"
       ],
-      "status": "polluting",
+      "status": "active",
       "failStreak": 0,
       "addedAt": "2026-12-04",
       "lastOk": "2026-12-09",
       "lastCheck": "2026-12-09",
-      "lastVerdict": "listonly",
-      "lastNote": "list ok(20) but search timeout",
+      "lastVerdict": "ok",
+      "lastNote": "",
       "source": "seed",
       "site": {
         "key": "thzy8_me",
@@ -1649,7 +1644,6 @@
         "ext": "https://thzy8.me"
       },
       "unreachableStreak": 0,
-      "pollutingSince": "2026-12-09",
       "pollutingReason": "listonly"
     },
     {
@@ -1846,7 +1840,7 @@
       "lastOk": null,
       "lastCheck": "2026-12-09",
       "lastVerdict": "listonly",
-      "lastNote": "list ok(20) but search http",
+      "lastNote": "list ok(20) but search notjson",
       "source": "seed",
       "site": {
         "key": "suonizy_net",
@@ -2393,12 +2387,12 @@
         "adult",
         "full"
       ],
-      "status": "active",
+      "status": "degraded",
       "failStreak": 0,
       "addedAt": "2026-12-09",
       "lastOk": "2026-12-09",
       "lastCheck": "2026-12-09",
-      "lastVerdict": "ok",
+      "lastVerdict": "http",
       "source": "discovery:jifeng250/curated",
       "site": {
         "key": "lovedan_net",
@@ -2409,7 +2403,9 @@
         "quickSearch": 1,
         "filterable": 1,
         "changeable": 1
-      }
+      },
+      "lastNote": "relay HTTP 403",
+      "unreachableStreak": 0
     },
     {
       "key": "ffzy1_tv",
@@ -2437,7 +2433,9 @@
         "quickSearch": 1,
         "filterable": 1,
         "changeable": 1
-      }
+      },
+      "lastNote": "",
+      "unreachableStreak": 0
     },
     {
       "key": "qp_69mini_com",
@@ -2465,7 +2463,9 @@
         "quickSearch": 1,
         "filterable": 1,
         "changeable": 1
-      }
+      },
+      "lastNote": "",
+      "unreachableStreak": 0
     },
     {
       "key": "ffzy5_tv",
@@ -2493,7 +2493,9 @@
         "quickSearch": 1,
         "filterable": 1,
         "changeable": 1
-      }
+      },
+      "lastNote": "",
+      "unreachableStreak": 0
     },
     {
       "key": "api_dyttcj_com",
@@ -2521,7 +2523,9 @@
         "quickSearch": 1,
         "filterable": 1,
         "changeable": 1
-      }
+      },
+      "lastNote": "",
+      "unreachableStreak": 0
     }
   ]
 }

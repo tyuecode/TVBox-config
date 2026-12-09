@@ -22,6 +22,17 @@
       "changeable": 1
     },
     {
+      "key": "ffzy",
+      "name": "非凡影视",
+      "type": 1,
+      "api": "https://tyue.cc.cd/?url=https%3A%2F%2Fapi.ffzyapi.com%2Fapi.php%2Fprovide%2Fvod%2F",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "changeable": 1,
+      "ext": "http://ffzy5.tv"
+    },
+    {
       "key": "zy360",
       "name": "360资源",
       "type": 1,
@@ -40,6 +51,17 @@
       "quickSearch": 1,
       "filterable": 1,
       "changeable": 1
+    },
+    {
+      "key": "jisu",
+      "name": "极速资源",
+      "type": 1,
+      "api": "https://tyue.cc.cd/?url=https%3A%2F%2Fjszyapi.com%2Fapi.php%2Fprovide%2Fvod%2F",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "changeable": 1,
+      "ext": "https://jszyapi.com"
     },
     {
       "key": "dbzy",
@@ -66,6 +88,16 @@
       "name": "魔都资源",
       "type": 1,
       "api": "https://tyue.cc.cd/?url=https%3A%2F%2Fwww.mdzyapi.com%2Fapi.php%2Fprovide%2Fvod%2F",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "changeable": 1
+    },
+    {
+      "key": "wujin",
+      "name": "无尽资源",
+      "type": 1,
+      "api": "https://tyue.cc.cd/?url=https%3A%2F%2Fapi.wujinapi.me%2Fapi.php%2Fprovide%2Fvod%2F",
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1,
@@ -143,6 +175,17 @@
       "ext": "https://ckzy.me"
     },
     {
+      "key": "ukuapi",
+      "name": "U酷资源",
+      "type": 1,
+      "api": "https://tyue.cc.cd/?url=https%3A%2F%2Fapi.ukuapi.com%2Fapi.php%2Fprovide%2Fvod%2F",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "changeable": 1,
+      "ext": "https://api.ukuapi.com"
+    },
+    {
       "key": "1080zyk",
       "name": "1080资源",
       "type": 1,
@@ -184,6 +227,17 @@
       "filterable": 1,
       "changeable": 1,
       "ext": "https://p2100.net"
+    },
+    {
+      "key": "aqyzy",
+      "name": "爱奇艺",
+      "type": 1,
+      "api": "https://tyue.cc.cd/?url=https%3A%2F%2Fiqiyizyapi.com%2Fapi.php%2Fprovide%2Fvod%2F",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "changeable": 1,
+      "ext": "https://iqiyizyapi.com"
     },
     {
       "key": "yzzy",
