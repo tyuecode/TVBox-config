@@ -38,7 +38,61 @@ jobs:
             printf '%s' "$ADMIN_TOKEN" | tail -c 4 | od -An -tx1 | sed 's/^/末4字节: /'
           fi
 
-      - name: 逐端点测试（node，打印真实状态码）
+      - name: 对比两边令牌指纹
+        env:
+          ADMIN_TOKEN: ${{ secrets.ADMIN_TOKEN }}
+        run: |
+          node -e '
+          (async () => {
+            const { loadRelayConfig } = await import("./scripts/lib/config.mjs");
+            const { relayBase } = await loadRelayConfig();
+            const token = (process.env.ADMIN_TOKEN || "").trim();
+
+            const enc = new TextEncoder();
+            const buf = await crypto.subtle.digest("SHA-256", enc.encode(token));
+            const localHash = [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("").slice(0, 12);
+
+            console.log("=== GitHub Secret 这边 ===");
+            console.log("  长度:", token.length);
+            console.log("  首2位:", token.slice(0, 2));
+            console.log("  末2位:", token.slice(-2));
+            console.log("  sha256_12:", localHash);
+
+            const res = await fetch(relayBase + "/admin/whoami", { signal: AbortSignal.timeout(20000) });
+            if (res.status === 404) {
+              console.log("\n>>> Worker 还没有 /admin/whoami 端点（需要重新部署最新代码）");
+              return;
+            }
+            const info = await res.json();
+
+            console.log("\n=== Worker 那边 ===");
+            if (!info.adminToken || info.adminToken.configured === false) {
+              console.log("  ADMIN_TOKEN: 未配置！");
+              console.log("\n>>> Worker 端根本没设 ADMIN_TOKEN");
+              process.exitCode = 1;
+              return;
+            }
+            console.log("  长度:", info.adminToken.length);
+            console.log("  首2位:", info.adminToken.head);
+            console.log("  末2位:", info.adminToken.tail);
+            console.log("  sha256_12:", info.adminToken.sha256_12);
+            console.log("  KV 绑定:", info.kvBound ? "已绑定 ✓" : "未绑定 ✗");
+
+            console.log("\n=== 比对 ===");
+            if (localHash === info.adminToken.sha256_12) {
+              console.log("  ✓ 两边令牌一致");
+              console.log("  → 那 401 的原因就不在令牌，需要另查");
+            } else {
+              console.log("  ✗ 两边令牌不一致");
+              console.log(`     GitHub: 长度 ${token.length}, 首 ${token.slice(0,2)}, 末 ${token.slice(-2)}, ${localHash}`);
+              console.log(`     Worker: 长度 ${info.adminToken.length}, 首 ${info.adminToken.head}, 末 ${info.adminToken.tail}, ${info.adminToken.sha256_12}`);
+              console.log("");
+              console.log("  → 把 GitHub 的 ADMIN_TOKEN 改成与 Worker 完全相同的值");
+              process.exitCode = 1;
+            }
+          })();
+          '
+
         env:
           ADMIN_TOKEN: ${{ secrets.ADMIN_TOKEN }}
         run: |

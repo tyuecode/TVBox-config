@@ -109,6 +109,11 @@ async function main() {
       console.error(`\n  服务端响应: ${text.slice(0, 200)}`)
       console.error(`  使用的 Worker: ${relayBase}`)
       console.error(`  令牌长度: ${adminToken.length}（首尾是否有多余空格？）`)
+
+      // 401 时自动拉服务端令牌指纹做对比，省得来回猜
+      if (res.status === 401) {
+        await printTokenComparison(relayBase, adminToken)
+      }
       return (process.exitCode = 1)
     }
 
@@ -197,6 +202,51 @@ async function main() {
 }
 
 main()
+
+/**
+ * 401 时对比两边令牌指纹。
+ *
+ * 只比长度、首尾 2 位和 SHA-256 前 12 位，不打印明文——
+ * 这样既能在日志里安全显示，又足够判断是不是同一个值。
+ */
+async function printTokenComparison(relayBase, localToken) {
+  console.error('\n  === 令牌对比 ===')
+  try {
+    const localHash = (await sha256Hex(localToken)).slice(0, 12)
+    console.error(
+      `  本地  : 长度 ${localToken.length}  首 ${localToken.slice(0, 2)}  末 ${localToken.slice(-2)}  ${localHash}`
+    )
+
+    const res = await fetch(`${relayBase.replace(/\/+$/, '')}/admin/whoami`, {
+      signal: AbortSignal.timeout(15000),
+    })
+    if (res.status === 404) {
+      console.error('  Worker: 没有 /admin/whoami 端点（先部署最新代码）')
+      return
+    }
+    const info = await res.json()
+    const s = info.adminToken
+    if (!s || s.configured === false) {
+      console.error('  Worker: 根本没配 ADMIN_TOKEN')
+      return
+    }
+    console.error(`  Worker: 长度 ${s.length}  首 ${s.head}  末 ${s.tail}  ${s.sha256_12}`)
+    console.error(`  KV 绑定: ${info.kvBound ? '已绑定' : '未绑定（会导致 500）'}`)
+
+    if (localHash === s.sha256_12) {
+      console.error('  → 两边一致。401 不是令牌问题，需另查')
+    } else {
+      console.error('  → 两边不一致。把 GitHub 的 ADMIN_TOKEN 改成与 Worker 相同的值')
+    }
+  } catch (e) {
+    console.error(`  （无法获取 Worker 指纹: ${e.message}）`)
+  }
+}
+
+async function sha256Hex(str) {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str))
+  return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('')
+}
 
 /**
  * 把 HTTP 状态码翻译成「该去改哪里」。

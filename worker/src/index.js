@@ -71,6 +71,37 @@ export default {
       return new Response('OK', { status: 200, headers: CORS })
     }
 
+    /**
+     * /admin/whoami —— 回显服务端看到的令牌指纹，用于排查"令牌不一致"。
+     *
+     * 只返回长度 + 首尾各 2 位 + SHA-256 前 12 位，不返回明文，
+     * 所以公开也无所谓。客户端拿自己的令牌算同样的指纹一比对，
+     * 就知道是不是同一个值，不用来回改。
+     *
+     * 这是给「Actions 一直 401 但不知道两边差在哪」准备的。
+     */
+    if (pathname === '/admin/whoami') {
+      const raw = env.ADMIN_TOKEN || ''
+      const t = raw.trim()
+      const access = (env.ACCESS_TOKEN || '').trim()
+      return json({
+        adminToken: t
+          ? {
+              length: t.length,
+              lengthRaw: raw.length,
+              hasWhitespace: raw !== t,
+              head: t.slice(0, 2),
+              tail: t.slice(-2),
+              sha256_12: await sha256Hex(t).then((h) => h.slice(0, 12)),
+            }
+          : { configured: false },
+        accessToken: access
+          ? { length: access.length, sha256_12: (await sha256Hex(access)).slice(0, 12) }
+          : { configured: false },
+        kvBound: !!getKV(env),
+      })
+    }
+
     const token = (env.ACCESS_TOKEN || '').trim()
     const segs = pathname.split('/').filter(Boolean)
     const pathToken = segs[0] || ''
@@ -160,6 +191,12 @@ function getKV(env) {
     env.SUBS_KV ||
     null
   )
+}
+
+/** SHA-256 十六进制，用于令牌指纹比对（不泄露明文） */
+async function sha256Hex(str) {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str))
+  return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('')
 }
 
 async function handleSub(tier, env, ctx) {
