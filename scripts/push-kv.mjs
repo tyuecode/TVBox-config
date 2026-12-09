@@ -32,14 +32,8 @@ async function main() {
   const { relayBase } = await loadRelayConfig()
 
   /**
-   * 必须 trim。
-   *
-   * GitHub Secrets 在网页里粘贴时经常带上末尾换行（尤其是从终端
-   * `echo` 或 `Get-Content` 复制出来的）。Worker 端做的是
-   * `(env.ADMIN_TOKEN || '').trim()`，如果这里不 trim，
-   * 两边就差一个 \n，永远对不上 → 401。
-   *
-   * 这是踩过的坑：之前的版本没 trim，Actions 里一直 401。
+   * 必须 trim。GitHub Secrets 在网页粘贴时常带末尾换行，
+   * 而 Worker 端用的是 trim 后的值，不 trim 就差一个 \n，永远 401。
    */
   const rawToken = process.env.ADMIN_TOKEN || process.env.PUSH_TOKEN || ''
   const adminToken = rawToken.trim()
@@ -99,18 +93,11 @@ async function main() {
     const text = await res.text()
 
     if (!res.ok) {
-      // 按状态码给出可操作的排查指引，而不是只报个数字
-      const hint = explainStatus(res.status)
-      console.error(`✗ 推送失败 HTTP ${res.status}  ${hint.title}`)
-      if (hint.steps.length) {
-        console.error('')
-        hint.steps.forEach((s) => console.error('  ' + s))
-      }
-      console.error(`\n  服务端响应: ${text.slice(0, 200)}`)
-      console.error(`  使用的 Worker: ${relayBase}`)
-      console.error(`  令牌长度: ${adminToken.length}（首尾是否有多余空格？）`)
+      const why = explainStatus(res.status)
+      console.error(`✗ 推送失败 HTTP ${res.status}${why ? '  ' + why : ''}`)
+      console.error(`  响应: ${text.slice(0, 200)}`)
 
-      // 401 时自动拉服务端令牌指纹做对比，省得来回猜
+      // 401 时自动对比令牌指纹，省得来回猜
       if (res.status === 401) {
         await printTokenComparison(relayBase, adminToken)
       }
@@ -254,76 +241,21 @@ async function sha256Hex(str) {
  * 之前只看 "推送失败 HTTP 401" 完全不知道要动什么，
  * 排查要来回好几轮。这里直接给操作步骤。
  */
+/**
+ * HTTP 状态码 → 一句话原因。
+ * 详细操作步骤见 worker/README.md 的排查表，不在这里重复。
+ */
 function explainStatus(status) {
-  switch (status) {
-    case 401:
-      return {
-        title: '（令牌不一致）',
-        steps: [
-          'Worker 的 ADMIN_TOKEN 与 GitHub Secret 里的值对不上。',
-          '',
-          '去 Cloudflare Dashboard → 你的 Worker → Settings → Variables and Secrets',
-          '  删掉旧的 ADMIN_TOKEN，重新 Add：Type 选 Secret，值自己定一串好记的',
-          '  点 Deploy 保存',
-          '',
-          '再去 https://github.com/tyuecode/TVBox-config/settings/secrets/actions',
-          '  把 ADMIN_TOKEN 更新成完全一样的那串',
-          '',
-          '注意：复制粘贴时别带上首尾空格或换行。',
-        ],
-      }
-    case 503:
-      return {
-        title: '（Worker 没配 ADMIN_TOKEN）',
-        steps: [
-          'Worker 端根本没设置 ADMIN_TOKEN，所以拒绝一切推送。',
-          '',
-          'Cloudflare → 你的 Worker → Settings → Variables and Secrets',
-          '  Add → Type 选 Secret → Name 填 ADMIN_TOKEN → 值随便定一串',
-          '  点 Deploy',
-          '',
-          '然后把同一个值填到 GitHub 的 Secrets 里。',
-        ],
-      }
-    case 400:
-      return {
-        title: '（推送内容被拒）',
-        steps: [
-          '通常是订阅内容不合法：空 sites，或档位名不对。',
-          '',
-          '先本地验证：node scripts/daily-check.mjs --dry-run',
-          '确认 subscription/ 下三份 JSON 都有 sites 且非空。',
-        ],
-      }
-    case 404:
-      return {
-        title: '（Worker 上没有 /admin/push 路由）',
-        steps: [
-          '说明 Worker 跑的还是旧代码，没有推送端点。',
-          '',
-          'Cloudflare → 你的 Worker → Edit code',
-          '  全选删除，粘贴最新的 worker/src/index.js，点 Deploy',
-        ],
-      }
-    case 500:
-      return {
-        title: '（Worker 没绑定 KV）',
-        steps: [
-          '/admin/push 要求 KV 绑定，否则无法写入。',
-          '',
-          'Cloudflare → Workers & Pages → KV → Create a namespace（如 tvbox-mesh-kv）',
-          '然后 → 你的 Worker → Settings → Bindings → Add → KV Namespace',
-          '  Variable name 填 SUB_KV，选刚建的命名空间，点 Deploy',
-        ],
-      }
-    case 504:
-      return {
-        title: '（Worker 超时）',
-        steps: ['Worker 处理超时，可能是 Cloudflare 侧临时问题，稍后重试。'],
-      }
-    default:
-      return { title: '', steps: [] }
-  }
+  return (
+    {
+      401: '令牌不一致（Worker 与 GitHub Secret 的 ADMIN_TOKEN 不同）',
+      503: 'Worker 没配 ADMIN_TOKEN',
+      400: '推送内容不合法（空 sites 或档位名错误）',
+      404: 'Worker 没有 /admin/push 路由（还是旧代码）',
+      500: 'Worker 没绑定 KV',
+      504: 'Worker 处理超时',
+    }[status] || ''
+  )
 }
 
 

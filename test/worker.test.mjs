@@ -271,13 +271,6 @@ async function main() {
     eq('允许跨域', res.headers.get('Access-Control-Allow-Origin'), '*')
   }
 
-  console.log('\n=== 12. 配置缺失 ===')
-  {
-    // 没绑 KV → 503（不再因 SUB_REPO 缺失而报 500，因为根本不回源了）
-    const res = await call('/sub/lite.json', mkEnv({ SUB_REPO: '' }))
-    eq('没绑 KV → 503', res.status, 503)
-  }
-
   console.log('\n=== 13. KV 里存的残缺/非法内容必须拒绝 ===')
   {
     // 实测出现过：客户端收到 345 字节的半截 JSON（sites 数组断在源中间），

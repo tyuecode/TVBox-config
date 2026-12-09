@@ -54,25 +54,15 @@ async function writeJSON(p, data) {
 }
 
 /**
- * 从配置文本里抽取【可用的 CMS 采集接口】。
+ * 从配置文本里抽取可用的 CMS 采集接口。
  *
- * ===== 曾经踩的坑 =====
- * 原实现正则匹配到 api.php 就截断，把路径后半段丢了：
- *
- *   配置里写的:  https://iqiyizyapi.com/api.php/provide/vod
- *   抽出来的:    https://iqiyizyapi.com/api.php        ← 缺 provide/vod，必然 404
- *
- * 还混进了根本不是 CMS 采集接口的地址：
- *   http 冒号斜杠斜杠 bttcj.com 斜杠 inc 斜杠 sapi.php      （sapi，不同协议）
- *   caiji.huakuiapi.com 斜杠 inc 斜杠 api.php              （inc 路径，非标准）
- *
- * 苹果 CMS V10 的标准采集接口只有两种形态：
+ * 苹果 CMS V10 的标准采集接口有这几种形态：
  *   https://host/api.php/provide/vod
  *   https://host/xxx/api.php/provide/vod
- * 部分是 inc 斜杠 apijson.php 这种变体（如 1080zyk、yzzy）。
+ *   https://host/inc/apijson.php          （1080zyk / yzzy 这类变体）
  *
- * 所以这里提高精度：只保留路径里同时含 api.php 和 provide/vod 的，
- * 或者已知的 apijson.php 变体。宁可少抓，不要抓一堆死链占满体检名额。
+ * 只保留匹配这些形态的地址。宁可少抓，
+ * 也不要往池子里塞一堆死链占满体检名额。
  */
 const KNOWN_PATTERNS = [
   /\/api\.php\/provide\/vod\/?$/i, // 标准形态
@@ -268,13 +258,10 @@ async function main() {
   console.log(`体检前 ${list.length} 个（目标入池 ${MAX_NEW} 个）...\n`)
 
   /**
-   * 必须走与 daily-check 相同的判定口径（中转）。
+   * 必须与 daily-check 同口径（走中转）。
    *
-   * 曾经的 bug：这里用 probeBatch 直连主通道，而用户实际路径是
-   * TVBox → Worker → 源站。结果在 Actions 里测出 0 通过，
-   * 备源池永远是空的，7 天剔除后无源可补。
-   *
-   * 现在统一用 probeAll，配置了 relay 就以中转结果为准。
+   * 用户实际路径是 TVBox → Worker → 源站，如果这里用直连测，
+   * 在 Actions 里会测出 0 通过，备源池永远是空的。
    */
   const results = await probeAll(
     list.map((c) => ({ key: c.key, api: c.api })),

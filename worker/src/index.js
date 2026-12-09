@@ -1,46 +1,29 @@
 /**
- * TVBox Mesh Relay + Subscriber
+ * TVBox Mesh Worker
  *
- * 一个 Worker 干三件事：
- *   1. 中转   /?url=<encoded>           把请求转发到源站（订阅里每个 api 都指向这里）
- *   2. 订阅   /sub/lite|adult|full      从 KV 读取订阅并返回
- *   3. 写入   /admin/push               接收 Actions 推送的订阅，写进 KV
+ * 三件事：
+ *   1. 中转   /?url=<encoded>         把请求转发到源站（订阅里每个 api 都指向这里）
+ *   2. 订阅   /sub/{tier}.json        从 KV 读取订阅
+ *   3. 写入   /admin/push             接收 Actions 推送的订阅，写进 KV
  *
- * ===== 为什么订阅存 KV =====
- * 早期版本让 Worker 每次请求都实时回源 raw.githubusercontent.com。
- * 2026-12-09 实测该域名对 Cloudflare 极不稳定：
- *   15 次请求里 8 次超过 30 秒 —— Cloudflare 边缘在 30s 硬切断连接，
- *   客户端收到半截 JSON（实测 345 / 4451 / 5476 / 7447 字节），
- *   TVBox 直接解析失败，表现为「配置地址无效」或片源列表空白。
+ * 另有 /health、/version、/admin/whoami 三个诊断端点。
  *
- * 现在改成：Actions 每天体检完后 POST /admin/push 写进 KV，
- * 订阅端点读 KV（毫秒级，不依赖任何外部网络）。
- *
- * 回源只是兜底 —— 仅当 KV 还没被写入时（比如刚部署还没跑过 Actions）。
- * 兜底路径的超时压到 20s，必须小于 Cloudflare 的 30s 硬切断，
- * 否则客户端会收到截断响应而不是明确的 504。
+ * ===== 订阅只从 KV 读，不回源 =====
+ * 订阅由 GitHub Actions 每天生成后 POST 到 /admin/push，
+ * Worker 读 KV（毫秒级）。KV 没有数据时返回 503，
+ * 不去回源 raw.githubusercontent.com —— 那条路 8/15 次超 30 秒，
+ * 被 Cloudflare 硬切断后客户端会拿到半截 JSON，比明确报错更糟。
  *
  * ===== 令牌 =====
- * 中转令牌走**路径**而不是 query：
- *   https://域名/<TOKEN>/?url=<encoded>
- * 因为 TVBox 会在 api 后面追加 ?ac=videolist&wd=xxx，
- * 令牌放 query 会拼成畸形串。订阅端点则允许 ?token=。
+ * 中转令牌走路径：/&lt;TOKEN&gt;/?url=...
+ * 因为 TVBox 会在 api 后追加 ?ac=videolist&amp;wd=xxx，
+ * 令牌放 query 会拼成畸形串。
  *
- * 不设 ACCESS_TOKEN 时完全公开。
- * ADMIN_TOKEN 用于保护 /admin/push，不设则拒绝一切推送（返回 503）。
+ * ACCESS_TOKEN 为空时完全公开；ADMIN_TOKEN 不设则拒绝一切推送。
  */
 
 /**
- * 代码版本标识。
- *
- * 每次改动 Worker 逻辑都更新这里，配合 /version 端点可以确认
- * 「Dashboard 里粘贴的到底是不是最新代码」。
- *
- * 排查历史：
- *   2026-12-09-a  引入 KV 存储
- *   2026-12-09-b  修复 X-Admin-Token 被 pathToken 短路
- *   2026-12-09-c  加边缘缓存（无效，已弃）
- *   2026-12-09-d  **去掉回源兜底，只从 KV 读**（当前）
+ * 代码版本。改动 Worker 逻辑时更新，配合 /version 确认部署是否生效。
  */
 const CODE_VERSION = '2026-12-09-d'
 
@@ -220,26 +203,10 @@ export default {
 // ============================================================
 
 /**
- * 订阅：优先读 KV，读不到再回源。
- *
- * ===== 为什么必须走 KV =====
- * 早期版本每次请求都实时回源 raw.githubusercontent.com。
- * 2026-12-09 实测该域名对 Cloudflare 极不稳定：
- *   15 次请求里 8 次超过 30 秒 —— Cloudflare 边缘在 30s 就切断连接，
- *   客户端收到半截 JSON（实测 345/4451/5476/7447 字节的残缺响应）。
- *   TVBox 拿到半个 JSON 直接解析失败。
- *
- * 现在改成：Actions 每天体检完后把订阅 POST 到 /admin/push 写进 KV，
- * 订阅端点读 KV。KV 读取是毫秒级，不依赖任何外部网络。
- *
- * 回源只是兜底（KV 还没被写入时，比如刚部署）。
- */
-/**
  * 取 KV 绑定。
  *
- * 在 Dashboard 里手动绑定时，绑定名很容易填成别的（KV / SUB_KV / TVBOX_KV…），
- * 代码只认一个名字的话会静默退回回源，看起来像"KV 没生效"。
- * 这里按常见写法依次尝试，填哪个都能用。
+ * 在 Dashboard 里手动绑定时，绑定名很容易填成别的（KV / SUB_KV / TVBOX_KV…）。
+ * 按常见写法依次尝试，填哪个都能用。
  */
 function getKV(env) {
   return (
@@ -259,35 +226,10 @@ async function sha256Hex(str) {
 }
 
 /**
- * 订阅：只从 KV 读，不来回源。
+ * 订阅：只从 KV 读。
  *
- * ===== 为什么彻底去掉回源兜底 =====
- * 2026-12-09 实测数据（每档连续 10 次请求）：
- *   lite  完整 3/10   平均 27.0s
- *   adult 完整 6/10   平均 16.9s
- *   full  完整 6/10   平均 16.0s
- *
- * 返回大小在 599 ~ 15231 之间乱跳，残缺的全部卡在 35 秒。
- * 追查下来是两个问题叠加：
- *
- *   1. KV 是最终一致存储。写入后全球传播需要时间，
- *      读请求落到未同步的节点会读不到 → 落到回源兜底。
- *
- *   2. 回源 raw.githubusercontent.com 对 Cloudflare 极不稳定，
- *      15 次里 8 次超过 30 秒 —— Cloudflare 边缘在 30s 硬切断，
- *      客户端拿到半截 JSON，TVBox 解析失败。
- *
- * 边缘缓存（caches.default）也试过，对合成的 cache key 不稳定，
- * 实测没有改善。
- *
- * 结论：**回源这条路本身不可靠，任何兜底都会把残缺数据传给用户。**
- * 所以彻底去掉——KV 有就返回，没有就明确报错。
- *
- * 上层保障：
- *   - Actions 每天体检后 POST /admin/push 写 KV
- *   - 推送脚本会立刻读回验证，写失败时 Actions 会标红
- *   - 所以"KV 为空"是异常状态，应该让用户看到明确错误，
- *     而不是让他拿到半截 JSON 以为能用
+ * KV 有就返回，没有就明确 503，不回源兜底——
+ * 原因见文件头。这样每种失败都有确定的原因，不会给用户半截 JSON。
  */
 async function handleSub(tier, env, ctx) {
   const kv = getKV(env)
