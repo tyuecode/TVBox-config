@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-09T07:37:17.999Z",
+  "updatedAt": "2026-12-09T08:06:52.564Z",
   "template": {
     "lives": [
       {
@@ -177,13 +177,13 @@
         "adult",
         "full"
       ],
-      "status": "polluting",
+      "status": "active",
       "failStreak": 0,
       "addedAt": "2026-12-04",
       "lastOk": "2026-12-09",
       "lastCheck": "2026-12-09",
-      "lastVerdict": "unsearchable",
-      "lastNote": "自搜失败：搜自己的「月隐传说」返回 0 条",
+      "lastVerdict": "ok",
+      "lastNote": "",
       "source": "seed",
       "site": {
         "key": "zy360",
@@ -196,7 +196,6 @@
         "changeable": 1
       },
       "unreachableStreak": 0,
-      "pollutingSince": "2026-12-09",
       "pollutingReason": "unsearchable"
     },
     {

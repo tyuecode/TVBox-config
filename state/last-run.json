@@ -1,8 +1,8 @@
 {
   "summary": {
     "date": "2026-12-09",
-    "ok": 52,
-    "fail": 24,
+    "ok": 53,
+    "fail": 23,
     "confirmedDead": 13,
     "unknown": 0,
     "relayUsable": 0,
@@ -10,17 +10,17 @@
     "promoted": 0,
     "recovered": 0,
     "degraded": 13,
-    "polluting": 11,
-    "depolluted": 0,
+    "polluting": 10,
+    "depolluted": 1,
     "poolSize": 8,
     "tierCounts": {
-      "lite": 30,
-      "adult": 48,
-      "full": 65
+      "lite": 31,
+      "adult": 49,
+      "full": 66
     },
     "relayEnabled": true,
     "judgedBy": "relay",
-    "at": "2026-12-09T07:21:30.577Z"
+    "at": "2026-12-09T08:06:52.558Z"
   },
   "purged": [],
   "promoted": [],
@@ -31,13 +31,6 @@
       "since": "2026-12-04",
       "reason": "listonly",
       "note": "list ok(20) but search notjson"
-    },
-    {
-      "key": "zy360",
-      "name": "360资源",
-      "since": "2026-12-09",
-      "reason": "unsearchable",
-      "note": "自搜失败：搜自己的「月隐传说」返回 0 条"
     },
     {
       "key": "maotaizy",
@@ -103,6 +96,11 @@
       "note": "list ok(20) but search notjson"
     }
   ],
-  "depolluted": [],
+  "depolluted": [
+    {
+      "key": "zy360",
+      "name": "360资源"
+    }
+  ],
   "unknownKeys": []
 }
