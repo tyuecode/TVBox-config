@@ -156,14 +156,19 @@ node scripts/diagnose.mjs
 node scripts/daily-check.mjs --dry-run   # 本地跑体检，不写文件
 $env:ADMIN_TOKEN="xxx"; node scripts/push-kv.mjs   # 手动推 KV
 node scripts/discover.mjs                # 补充备源池
+DRY_RUN=1 node scripts/discover.mjs      # 只看能发现什么，不写 pool.json
 ```
+
+> 源发现只收 `type:1`（CMS 采集接口）。公开配置里 92% 的站点已经改成
+> `type:3`（JS spider），那些需要 JAR，本项目不挂 spider，收了也用不了。
+> 详见 [HANDOVER.md](HANDOVER.md) 的「采集源生态」一节。
 
 ---
 
 ## 测试
 
 ```powershell
-node test/state-machine.test.mjs   # 128 项：状态机、剔除、补位、污染、限流
+node test/state-machine.test.mjs   # 132 项：状态机、剔除、补位、污染、限流
 node test/simulation.test.mjs      # 17 项：8 天闭环模拟
 node test/worker.test.mjs          # 83 项：路由、中转、KV、push
 node test/probe-classify.test.mjs  # 18 项：探测分类（stub fetch，不联网）
@@ -177,6 +182,7 @@ node test/probe-classify.test.mjs  # 18 项：探测分类（stub fetch，不联
 - KV 里存了残缺数据必须拒绝，且不尝试回源
 - TVBox 把 `ac`/`wd` 拼在外层时，地址还原成 `?ac=` 不是 `&ac=`
 - 被 429 限流的源连测 10 天，一个不剔（限流是探得勤，不是源死）
+- 发现的新源档位不被 feed 的 `tiers` 带偏（否则补不进 lite）
 - 搜索这一次超时不算搜索已坏，源留在订阅里
 
 ---
@@ -194,12 +200,13 @@ scripts/
   diagnose.mjs         全链路诊断
   push-kv.mjs          推送订阅到 KV
   seed.mjs             一次性初始化
-  discover.mjs         源发现
+  discover.mjs         源发现（优先按 JSON 结构取 type:1，正则兜底）
   test-feeds.mjs       验证候选 feed
   lib/                 health / probe / registry / render / config
 state/                 registry / pool / report / last-run
 subscription/          三档订阅
 config/relay.json      中转地址
+config/discovery-feeds.json  源发现用的 22 个公开配置
 docs/                  污染源分析
 seed/                  三份原始配置（registry 损坏时重建用）
 ```

@@ -13,14 +13,14 @@
 
 ---
 
-## 当前状态（2026-12-09）
+## 当前状态（2026-12-09 晚，源发现改造后）
 
 ```
-订阅：lite 36 源 / adult 54 源 / full 72 源
-registry：active 58 / degraded 14 / polluting 10（共 82）
-备源池：2 个候选
+订阅：lite 36 源 / adult 55 源 / full 73 源
+registry：active 57 / degraded 15 / polluting 10（共 82）
+备源池：3 个候选（均已验证可用，待命）
 Worker：2026-12-09-d  kvOnly=true
-KV 与仓库：完全对齐
+KV 与仓库：完全对齐（三档逐字节核对一致）
 确诊：diagnose 五组检查全部 ✓
 ```
 
@@ -41,8 +41,11 @@ souavzyw_com  www_xxibaozyw_com  xiangjiaozyw_com
 dadizy11_com  semaozy1_com  aosikazy_com
 ```
 
-这些都是确认真死的（域名出售、403、530 等）。剔除后备源池只有 2 个候选，
-**会净减 10 个源**。如果在意源数，需要先跑一次源发现补充池子。
+这 12 个我经中转逐个复核过，**0/12 可用**，死法对得上（域名出售页 / 530 / 返回网页 / RSS）。
+剔除它们是正确的。备源池现在有 3 个候选，剔除 12 个最多补 3 个，
+**净减 9 个**，预期落到 lite 33 / adult 49 / full 64 左右。
+
+用户已确认**接受这个净减**（2026-12-09）。
 
 ---
 
@@ -111,6 +114,43 @@ KV 有就返回，没有就明确 503。**不要加回源兜底**——试过，
 - **忽略搜索词**：搜什么都返回自己的内容（用不存在的词探测，正常源应返回 0）
 - **搜索接口不通**：带 `wd=` 就 403/超时
 - **搜不到内容**：连自己库里的标题都搜不到
+
+---
+
+## ⚠️ 采集源生态已经迁移到 JS spider（2026-12-09 实测）
+
+**这是接手后最容易误判的一件事。**源发现两次跑出 `0/50 通过`，
+第一反应是「探测逻辑坏了」或「源全死了」，都不对。
+
+对 19 个能解析的 feed 做了站点类型统计：
+
+| 类型 | 含义 | 数量 | 占比 |
+|---|---|---:|---:|
+| `type:1` | CMS 采集接口（api.php 等），走 HTTP | 259 | 7% |
+| `type:3` | JS spider，`api` 是 `csp_Douban` 这类**代码标识符** | 3335 | **92%** |
+| 其他 | — | 30 | 1% |
+
+几个极端例子：`gao/js.json` 的 298 个站点**全部是 type:3**；
+`Lightconer/feimao.json` 的 40 个站点也全是 type:3。这两个 feed 提取出 0 个端点属正常。
+
+**为什么本项目不收 type:3：**
+
+1. 它的 `api` 不是 URL，是 spider 类名（`csp_Douban`），无法拼成可探测的 HTTP 地址
+2. 要跑起来必须挂 JAR spider，而订阅里挂 spider 有代价：
+   TVBox 启动时无条件下载 JAR，失败就弹「网络错误 jar load err」
+   （原配置的 `cdn.gitcode.net/.../XC.jar` 已 NXDOMAIN，项目因此整段移除了 spider）
+3. 实测 `gao/jar/pg.jar` 能下到（2.6MB，magic `504b0304` 是合法 JAR），
+   但里面只有 `classes.dex` + parser/js，**没有 spider 类**；而且 dex 是 Android 格式，
+   本项目也没有运行它的路径
+
+**所以口径是：只收 type:1，用「先 JSON 结构、后正则兜底」提取。**
+见 `scripts/discover.mjs` 的 `extractFromJson()`。
+
+**这也是为什么源会越来越少**：能供给 type:1 的公开配置在萎缩。
+2026-12-09 把 feed 从 17 个扩到 22 个、`MAX_NEW` 20→30、`PROBE_LIMIT` 60→100，
+从 97 个候选里只捞到 2 个可用（`taopianapi_com` 30 条、`xkykmovie_com` 20 条）。
+两个都不是 `.php` 结尾（`/cjapi/mc/vod/json.html`、`/api/maccms`），
+旧的正则提取器根本提不到它们 —— 这就是改造的收益所在。
 
 ---
 
@@ -203,6 +243,9 @@ git push origin main
 | 把 429 当「源已死」 | 限流是**我们探得太勤**造成的。`apilyzy`/`adminqt` 稳定 429，但它们没死。已改成 `RATE_LIMITED` 走「不可达」通道，不计数 |
 | 「连不上≠源已死」只在列表关贯彻了 | 搜索关漏了：搜索请求超时被判 `listonly` → **立即移出订阅**。实测 `dyttzy`（seed 源、列表稳定 20 条）就这样被误杀，下次恢复了才回来。已加 `UNREACHABLE_SEARCH` 判定 |
 | 只测状态机不测 probe | 单测 128 项全绿，但 `probe.mjs` 里引用了没导入的函数，真跑直接炸。所以补了 `test/probe-classify.test.mjs`（stub fetch，18 项） |
+| 「发现为 0」就以为探测器坏了 | 先反测已知活跃源（`dyttzy`/`bfzy` 判 ok 说明探测器好的），再去查提取器。真因是 92% 的站点已转 `type:3` JS spider |
+| 以为扩 feed 就能补池子 | 从 17 扩到 22 个 feed，97 个候选里只捞出 2 个可用。**供给在萎缩，不是 feed 不够多** |
+| 973a1b4 以为修好了档位 bug | 只改了默认值那半边，`tiers \|\| ...` 仍然短路。每个 feed 都写着 `tiers:["full"]`，所以 bug 一直在。验证方式：看真实 `pool.json` 里合格候选有没有 `lite` |
 
 ---
 
