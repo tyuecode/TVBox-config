@@ -1,8 +1,10 @@
 name: Diagnose
 
-# 临时诊断 workflow。排查完可以删。
-# 关键改进：用 node 直接请求并打印 HTTP 状态码，
-# 不用 curl 的 || echo（那样失败也不会有非零退出码，看起来像成功）。
+# 临时诊断 workflow，排查完可以删掉整个文件。
+#
+# 两个步骤合一：先对比两边令牌指纹，再做端点探测。
+# 用 node 而不是 curl，因为 curl 拿到 401 时退出码仍是 0，
+# 会让 workflow 显示 success 但实际是失败的。
 
 on:
   workflow_dispatch:
@@ -25,7 +27,6 @@ jobs:
         run: |
           echo "=== relay 配置 ==="
           node -e "import('./scripts/lib/config.mjs').then(m=>m.loadRelayConfig()).then(c=>console.log('relayBase=['+c.relayBase+'] source='+c.source))"
-
           echo ""
           echo "=== ADMIN_TOKEN ==="
           if [ -z "$ADMIN_TOKEN" ]; then
@@ -34,11 +35,10 @@ jobs:
             echo "长度: ${#ADMIN_TOKEN}"
             echo "首2位: ${ADMIN_TOKEN:0:2}"
             echo "末2位: ${ADMIN_TOKEN: -2}"
-            # 用 od 看末尾字节，能发现隐藏的 \n
             printf '%s' "$ADMIN_TOKEN" | tail -c 4 | od -An -tx1 | sed 's/^/末4字节: /'
           fi
 
-      - name: 对比两边令牌指纹
+      - name: 令牌指纹对比 + 端点探测
         env:
           ADMIN_TOKEN: ${{ secrets.ADMIN_TOKEN }}
         run: |
@@ -48,59 +48,17 @@ jobs:
             const { relayBase } = await loadRelayConfig();
             const token = (process.env.ADMIN_TOKEN || "").trim();
 
-            const enc = new TextEncoder();
-            const buf = await crypto.subtle.digest("SHA-256", enc.encode(token));
-            const localHash = [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("").slice(0, 12);
+            async function sha256_12(s) {
+              const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
+              return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("").slice(0, 12);
+            }
 
+            const localHash = await sha256_12(token);
             console.log("=== GitHub Secret 这边 ===");
             console.log("  长度:", token.length);
             console.log("  首2位:", token.slice(0, 2));
             console.log("  末2位:", token.slice(-2));
             console.log("  sha256_12:", localHash);
-
-            const res = await fetch(relayBase + "/admin/whoami", { signal: AbortSignal.timeout(20000) });
-            if (res.status === 404) {
-              console.log("\n>>> Worker 还没有 /admin/whoami 端点（需要重新部署最新代码）");
-              return;
-            }
-            const info = await res.json();
-
-            console.log("\n=== Worker 那边 ===");
-            if (!info.adminToken || info.adminToken.configured === false) {
-              console.log("  ADMIN_TOKEN: 未配置！");
-              console.log("\n>>> Worker 端根本没设 ADMIN_TOKEN");
-              process.exitCode = 1;
-              return;
-            }
-            console.log("  长度:", info.adminToken.length);
-            console.log("  首2位:", info.adminToken.head);
-            console.log("  末2位:", info.adminToken.tail);
-            console.log("  sha256_12:", info.adminToken.sha256_12);
-            console.log("  KV 绑定:", info.kvBound ? "已绑定 ✓" : "未绑定 ✗");
-
-            console.log("\n=== 比对 ===");
-            if (localHash === info.adminToken.sha256_12) {
-              console.log("  ✓ 两边令牌一致");
-              console.log("  → 那 401 的原因就不在令牌，需要另查");
-            } else {
-              console.log("  ✗ 两边令牌不一致");
-              console.log(`     GitHub: 长度 ${token.length}, 首 ${token.slice(0,2)}, 末 ${token.slice(-2)}, ${localHash}`);
-              console.log(`     Worker: 长度 ${info.adminToken.length}, 首 ${info.adminToken.head}, 末 ${info.adminToken.tail}, ${info.adminToken.sha256_12}`);
-              console.log("");
-              console.log("  → 把 GitHub 的 ADMIN_TOKEN 改成与 Worker 完全相同的值");
-              process.exitCode = 1;
-            }
-          })();
-          '
-
-        env:
-          ADMIN_TOKEN: ${{ secrets.ADMIN_TOKEN }}
-        run: |
-          node -e '
-          (async () => {
-            const { loadRelayConfig } = await import("./scripts/lib/config.mjs");
-            const { relayBase } = await loadRelayConfig();
-            const token = (process.env.ADMIN_TOKEN || "").trim();
 
             async function probe(name, path, opts = {}) {
               const t0 = Date.now();
@@ -108,22 +66,56 @@ jobs:
                 const res = await fetch(relayBase + path, { ...opts, signal: AbortSignal.timeout(25000) });
                 const text = await res.text();
                 console.log(`[${name}] HTTP ${res.status}  ${Date.now() - t0}ms`);
-                console.log(`  响应前 200 字: ${text.slice(0, 200).replace(/\n/g, " ")}`);
-                return res.status;
+                console.log(`  响应: ${text.slice(0, 160).replace(/\n/g, " ")}`);
+                return { status: res.status, text };
               } catch (e) {
                 console.log(`[${name}] 异常 ${Date.now() - t0}ms: ${e.message}`);
-                console.log(`  cause: ${e.cause?.code} ${e.cause?.message || ""}`);
-                return -1;
+                console.log(`  cause: ${e.cause?.code || ""} ${e.cause?.message || ""}`);
+                return { status: -1, text: "" };
               }
             }
 
             await probe("health", "/health");
             await probe("push-GET", "/admin/push");
-            await probe("push-无令牌", "/admin/push", {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ tiers: { lite: { sites: [{ key: "x" }] } } }),
-            });
+
+            const who = await probe("whoami", "/admin/whoami");
+            if (who.status === 200) {
+              try {
+                const info = JSON.parse(who.text);
+                const s = info.adminToken || {};
+                console.log("");
+                console.log("=== Worker 那边 ===");
+                if (s.configured === false) {
+                  console.log("  ADMIN_TOKEN: 未配置");
+                } else {
+                  console.log("  长度:", s.length);
+                  console.log("  首2位:", s.head);
+                  console.log("  末2位:", s.tail);
+                  console.log("  sha256_12:", s.sha256_12);
+                  console.log("  KV 绑定:", info.kvBound ? "已绑定" : "未绑定");
+                  console.log("");
+                  console.log("=== 比对 ===");
+                  if (localHash === s.sha256_12) {
+                    console.log("  两边令牌一致 → 401 不是令牌问题，需另查");
+                  } else {
+                    console.log("  两边令牌不一致");
+                    console.log(`    GitHub: 长度 ${token.length} 首 ${token.slice(0,2)} 末 ${token.slice(-2)} ${localHash}`);
+                    console.log(`    Worker: 长度 ${s.length} 首 ${s.head} 末 ${s.tail} ${s.sha256_12}`);
+                    console.log("");
+                    console.log("  → 把 GitHub 的 ADMIN_TOKEN 改成与 Worker 相同的值");
+                    process.exitCode = 1;
+                  }
+                }
+              } catch (e) {
+                console.log("  whoami 响应不是 JSON:", who.text.slice(0, 120));
+              }
+            } else {
+              console.log("");
+              console.log(">>> /admin/whoami 不可用（HTTP " + who.status + "）");
+              console.log(">>> Worker 还是旧代码，需要重新部署 worker/src/index.js");
+            }
+
+            console.log("");
             const okStatus = await probe("push-带令牌", "/admin/push", {
               method: "POST",
               headers: { "Content-Type": "application/json", "X-Admin-Token": token },
@@ -135,28 +127,25 @@ jobs:
                   },
                 },
               }),
-            });
+            }).then(r => r.status);
 
             if (okStatus === 200) {
-              console.log("\n>>> 推送成功，等待 2 秒后读回验证");
+              console.log(">>> 推送成功，2 秒后读回验证");
               await new Promise(r => setTimeout(r, 2000));
               const res = await fetch(relayBase + "/sub/lite.json?t=" + Date.now());
               const text = await res.text();
               console.log(`[读回] HTTP ${res.status}  大小 ${text.length}`);
-              console.log(`  包含 diag-test: ${text.includes("diag-test") ? "YES ✓" : "NO ✗"}`);
+              console.log(`  包含 diag-test: ${text.includes("diag-test") ? "YES" : "NO"}`);
             } else {
-              console.log(`\n>>> 推送失败，HTTP ${okStatus}`);
-              if (okStatus === 401) {
-                console.log(">>> 令牌不匹配。Worker 端 ADMIN_TOKEN 与此 Secret 不同。");
-              } else if (okStatus === 503) {
-                console.log(">>> Worker 未配置 ADMIN_TOKEN");
-              } else if (okStatus === 500) {
-                console.log(">>> Worker 未绑定 KV");
-              } else if (okStatus === 404) {
-                console.log(">>> Worker 是旧代码，没有 /admin/push");
-              } else if (okStatus === -1) {
-                console.log(">>> 网络层面失败（连不上），不是令牌问题");
-              }
+              console.log(`>>> 推送失败 HTTP ${okStatus}`);
+              const hint = {
+                401: "令牌不匹配（对比上面的指纹）",
+                503: "Worker 未配置 ADMIN_TOKEN",
+                500: "Worker 未绑定 KV",
+                404: "Worker 没有 /admin/push（旧代码）",
+                "-1": "网络层面失败",
+              }[String(okStatus)] || "未知";
+              console.log(">>> " + hint);
               process.exitCode = 1;
             }
           })();
