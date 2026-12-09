@@ -41,7 +41,7 @@
     "isAdult": false,
     "status": "pending",
     "healthOk": false,
-    "failStreak": 10,
+    "failStreak": 11,
     "addedAt": "2026-12-04",
     "source": "discovery:jifeng250/curated",
     "lastOk": "2026-12-04",

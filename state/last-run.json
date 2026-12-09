@@ -11,7 +11,7 @@
     "recovered": 0,
     "degraded": 13,
     "polluting": 10,
-    "depolluted": 1,
+    "depolluted": 0,
     "poolSize": 8,
     "tierCounts": {
       "lite": 31,
@@ -96,11 +96,6 @@
       "note": "list ok(20) but search notjson"
     }
   ],
-  "depolluted": [
-    {
-      "key": "zy360",
-      "name": "360资源"
-    }
-  ],
+  "depolluted": [],
   "unknownKeys": []
 }
