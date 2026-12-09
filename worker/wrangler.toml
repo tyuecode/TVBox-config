@@ -3,50 +3,21 @@ main = "src/index.js"
 compatibility_date = "2025-01-01"
 
 # ============================================================
-# KV：存三档订阅
+# 用网页部署时，这个文件不需要改动。
+# 所有配置（KV 绑定、ADMIN_TOKEN、SUB_REPO）都在
+# Cloudflare Dashboard 的 Settings 里点选，见 worker/README.md
 #
-# 为什么必须用 KV：
-#   早期版本每次请求都实时回源 raw.githubusercontent.com。
-#   2026-12-09 实测该域名对 Cloudflare 极不稳定：
-#   15 次请求里 8 次超过 30 秒 —— Cloudflare 边缘在 30s 切断连接，
-#   客户端收到半截 JSON，TVBox 解析失败。
-#
-#   现在由 Actions 每天体检完后 POST /admin/push 写进 KV，
-#   订阅端点读 KV（毫秒级），不依赖任何外部网络。
-#
-# 创建：
-#   npx wrangler kv namespace create SUB_KV
-#   把输出的 id 填到下面
+# 只有想用 wrangler CLI 部署时，才需要取消下面注释并填 id
 # ============================================================
-[[kv_namespaces]]
-binding = "SUB_KV"
-id = "填入 npx wrangler kv namespace create 输出的 id"
 
-[vars]
-# 订阅仓库（KV 为空时的回源兜底）
-SUB_REPO = "tyuecode/TVBox-config"
-SUB_BRANCH = "main"
-
-# 中转访问令牌。留空 = 完全公开
-# 设置后中转地址：/<TOKEN>/?url=...
-# 订阅地址：/sub/lite.json?token=<TOKEN>
-# ACCESS_TOKEN = ""
-
-# 管理令牌，用于 /admin/push（Actions 推送订阅时校验）
-# 必须设置，否则推送端点返回 503
-# 用 secret 写入，不要写在这里：
-#   npx wrangler secret put ADMIN_TOKEN
-# ADMIN_TOKEN = ""
+# [[kv_namespaces]]
+# binding = "SUB_KV"
+# id = "npx wrangler kv namespace create SUB_KV 输出的 id"
 
 [observability]
 enabled = true
 
-[limits]
-subrequests = 45
-
 # ============================================================
-# 自定义域名（必做，*.workers.dev 国内不可达）
+# 自定义域名（*.workers.dev 国内不可达）
+# 网页操作：Worker → Settings → Domains & Routes → Add → Custom domain
 # ============================================================
-# routes = [
-#   { pattern = "tv.你的域名.com", custom_domain = true }
-# ]

@@ -137,63 +137,24 @@ zuid:  wd=庆余年      → 20 条，0 命中
 
 ## 部署
 
-### 1. 仓库
+**Worker 部分全程在 Cloudflare Dashboard 网页操作，不用命令行** —— 详见 [worker/README.md](worker/README.md)。
 
-公开仓库（Worker 要读 `raw.githubusercontent.com`）。
+概述：
 
-### 2. Worker
+| 步骤 | 操作 |
+|---|---|
+| 1 | Workers & Pages → KV → 建命名空间 `tvbox-mesh-kv` |
+| 2 | 打开现有 Worker → Edit code → 粘贴 `worker/src/index.js` → Deploy |
+| 3 | Settings → Bindings → 加 KV，变量名填 **`SUB_KV`** |
+| 4 | Settings → Variables → 加 `SUB_REPO`=`tyuecode/TVBox-config`、`SUB_BRANCH`=`main`、`ADMIN_TOKEN`=<随机串，选 Secret> |
+| 5 | Settings → Domains & Routes → 确认绑定了 `tyue.cc.cd` |
+| 6 | GitHub 仓库 Settings → Secrets → 加 `ADMIN_TOKEN`（值与上面一致） |
+| 7 | Actions → Run workflow 跑一次，它会自动推 KV |
 
-```powershell
-cd worker
-npm i -D wrangler
-npx wrangler login
-```
+之后每天由 Actions 自动体检 + 自动推送，你不需要再管。
 
-**创建 KV**（订阅内容存这里）：
-
-```powershell
-npx wrangler kv namespace create SUB_KV
-# 输出里有一行 id = "xxxx"，填进 wrangler.toml
-```
-
-改 `wrangler.toml`：
-
-```toml
-[[kv_namespaces]]
-binding = "SUB_KV"
-id = "刚才拿到的 id"
-
-[vars]
-SUB_REPO = "你的用户名/你的仓库名"
-SUB_BRANCH = "main"
-```
-
-**设两个 secret**：
-
-```powershell
-npx wrangler secret put ADMIN_TOKEN   # 随便一串随机字符，用于 /admin/push
-# 可选：npx wrangler secret put ACCESS_TOKEN   # 限制中转访问
-```
-
-```powershell
-npx wrangler deploy
-```
-
-**必须绑自定义域名**（Dashboard → Workers → Triggers → Custom Domains）。`*.workers.dev` 在国内不可达。
-
-然后改 `config/relay.json` 的 `relayBase` 为新域名，并在仓库 Settings → Secrets 里加 `ADMIN_TOKEN`（值与 Worker 的一致）。
-
-### 3. 初始化
-
-```powershell
-node scripts/seed.mjs                        # 三份配置 → 登记表
-node scripts/daily-check.mjs --dry-run       # 试跑
-
-# 首次需要手动推一次 KV（之后由 Actions 自动推）
-$env:ADMIN_TOKEN="你的令牌"; node scripts/push-kv.mjs
-```
-
-commit 并 push，Actions 会自动接管。
+> 定时任务 `cron: '10 17 * * *'` = 北京时间 01:10，但 GitHub 的 cron 是排队执行，
+> **实测延迟 6~12 小时**，实际多在 07:00-13:39 之间跑。
 
 ---
 

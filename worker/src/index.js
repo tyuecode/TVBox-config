@@ -134,8 +134,26 @@ export default {
  *
  * 回源只是兜底（KV 还没被写入时，比如刚部署）。
  */
+/**
+ * 取 KV 绑定。
+ *
+ * 在 Dashboard 里手动绑定时，绑定名很容易填成别的（KV / SUB_KV / TVBOX_KV…），
+ * 代码只认一个名字的话会静默退回回源，看起来像"KV 没生效"。
+ * 这里按常见写法依次尝试，填哪个都能用。
+ */
+function getKV(env) {
+  return (
+    env.SUB_KV ||
+    env.KV ||
+    env.TVBOX_KV ||
+    env.TVBOX_MESH_KV ||
+    env.SUBS_KV ||
+    null
+  )
+}
+
 async function handleSub(tier, env, ctx) {
-  const kv = env.SUB_KV
+  const kv = getKV(env)
 
   // ---- 1. 首选 KV ----
   if (kv) {
@@ -223,7 +241,7 @@ function jsonResponse(body, status = 200) {
  * Body：{ "tier": "lite", "config": {...} }   或   {"tiers": {...}}
  */
 async function handlePush(request, env) {
-  const kv = env.SUB_KV
+  const kv = getKV(env)
   if (!kv) {
     return json({ error: 'SUB_KV binding not configured' }, 500)
   }
@@ -427,3 +445,4 @@ function json(obj, status = 200) {
     headers: { 'Content-Type': 'application/json;charset=UTF-8', ...CORS },
   })
 }
+
