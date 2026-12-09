@@ -1,21 +1,5 @@
 [
   {
-    "key": "xiguazy_tv",
-    "name": "xiguazy_tv",
-    "api": "https://xiguazy.tv/api.php/provide/vod",
-    "tiers": [
-      "full"
-    ],
-    "isAdult": false,
-    "status": "pending",
-    "healthOk": true,
-    "failStreak": 0,
-    "addedAt": "2026-12-04",
-    "source": "discovery:niubihu1/tvbox",
-    "lastOk": "2026-12-09",
-    "items": 20
-  },
-  {
     "key": "cdn_dzzyapi_com",
     "name": "cdn_dzzyapi_com",
     "api": "https://cdn.dzzyapi.com/api.php/provide/vod",
@@ -57,7 +41,7 @@
     "isAdult": false,
     "status": "pending",
     "healthOk": false,
-    "failStreak": 6,
+    "failStreak": 7,
     "addedAt": "2026-12-04",
     "source": "discovery:jifeng250/curated",
     "lastOk": "2026-12-04",
@@ -72,8 +56,8 @@
     ],
     "isAdult": false,
     "status": "pending",
-    "healthOk": true,
-    "failStreak": 0,
+    "healthOk": false,
+    "failStreak": 1,
     "addedAt": "2026-12-04",
     "source": "discovery:liu673cn/box",
     "lastOk": "2026-12-09",

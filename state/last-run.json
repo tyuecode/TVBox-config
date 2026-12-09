@@ -2,7 +2,7 @@
   "summary": {
     "date": "2026-12-09",
     "ok": 51,
-    "fail": 23,
+    "fail": 24,
     "confirmedDead": 13,
     "unknown": 0,
     "relayUsable": 0,
@@ -10,25 +10,25 @@
     "promoted": 1,
     "recovered": 0,
     "degraded": 13,
-    "polluting": 10,
-    "depolluted": 1,
-    "poolSize": 9,
+    "polluting": 11,
+    "depolluted": 0,
+    "poolSize": 8,
     "tierCounts": {
-      "lite": 31,
-      "adult": 49,
+      "lite": 30,
+      "adult": 48,
       "full": 65
     },
     "relayEnabled": true,
     "judgedBy": "relay",
-    "at": "2026-12-09T07:02:36.057Z"
+    "at": "2026-12-09T07:15:49.422Z"
   },
   "purged": [],
   "promoted": [
     {
-      "key": "lzizy1_com",
-      "name": "lzizy1_com",
+      "key": "xiguazy_tv",
+      "name": "xiguazy_tv",
       "tier": "full",
-      "source": "discovery:jifeng250/tvbox-sources"
+      "source": "discovery:niubihu1/tvbox"
     }
   ],
   "polluting": [
@@ -38,6 +38,13 @@
       "since": "2026-12-04",
       "reason": "listonly",
       "note": "list ok(20) but search notjson"
+    },
+    {
+      "key": "zy360",
+      "name": "360资源",
+      "since": "2026-12-09",
+      "reason": "unsearchable",
+      "note": "自搜失败：搜自己的「月隐传说」返回 0 条"
     },
     {
       "key": "maotaizy",
@@ -65,7 +72,7 @@
       "name": "🔞奶香资源",
       "since": "2026-12-04",
       "reason": "listonly",
-      "note": "list ok(50) but search notjson"
+      "note": "list ok(50) but search http"
     },
     {
       "key": "zuidazy_co",
@@ -103,11 +110,6 @@
       "note": "list ok(20) but search notjson"
     }
   ],
-  "depolluted": [
-    {
-      "key": "hsckzy_xyz",
-      "name": "🔞黄色仓库"
-    }
-  ],
+  "depolluted": [],
   "unknownKeys": []
 }

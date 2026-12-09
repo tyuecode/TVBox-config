@@ -117,7 +117,7 @@
   {
     "date": "2026-12-09",
     "ok": 51,
-    "fail": 23,
+    "fail": 24,
     "confirmedDead": 13,
     "unknown": 0,
     "relayUsable": 0,
@@ -125,16 +125,16 @@
     "promoted": 1,
     "recovered": 0,
     "degraded": 13,
-    "polluting": 10,
-    "depolluted": 1,
-    "poolSize": 9,
+    "polluting": 11,
+    "depolluted": 0,
+    "poolSize": 8,
     "tierCounts": {
-      "lite": 31,
-      "adult": 49,
+      "lite": 30,
+      "adult": 48,
       "full": 65
     },
     "relayEnabled": true,
     "judgedBy": "relay",
-    "at": "2026-12-09T07:02:36.057Z"
+    "at": "2026-12-09T07:15:49.422Z"
   }
 ]

@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-09T07:02:36.057Z",
+  "updatedAt": "2026-12-09T07:15:49.422Z",
   "template": {
     "lives": [
       {
@@ -177,13 +177,13 @@
         "adult",
         "full"
       ],
-      "status": "active",
+      "status": "polluting",
       "failStreak": 0,
       "addedAt": "2026-12-04",
       "lastOk": "2026-12-09",
       "lastCheck": "2026-12-09",
-      "lastVerdict": "ok",
-      "lastNote": "",
+      "lastVerdict": "unsearchable",
+      "lastNote": "自搜失败：搜自己的「月隐传说」返回 0 条",
       "source": "seed",
       "site": {
         "key": "zy360",
@@ -195,7 +195,9 @@
         "filterable": 1,
         "changeable": 1
       },
-      "unreachableStreak": 0
+      "unreachableStreak": 0,
+      "pollutingSince": "2026-12-09",
+      "pollutingReason": "unsearchable"
     },
     {
       "key": "maotaizy",
@@ -1439,7 +1441,7 @@
       "lastOk": null,
       "lastCheck": "2026-12-09",
       "lastVerdict": "listonly",
-      "lastNote": "list ok(50) but search notjson",
+      "lastNote": "list ok(50) but search http",
       "source": "seed",
       "site": {
         "key": "naixxzy_com",
@@ -2304,6 +2306,34 @@
         "name": "lzizy1_com",
         "type": 1,
         "api": "https://lzizy1.com/api.php/provide/vod",
+        "searchable": 1,
+        "quickSearch": 1,
+        "filterable": 1,
+        "changeable": 1
+      },
+      "lastNote": "",
+      "unreachableStreak": 0
+    },
+    {
+      "key": "xiguazy_tv",
+      "name": "xiguazy_tv",
+      "api": "https://xiguazy.tv/api.php/provide/vod",
+      "isAdult": false,
+      "tiers": [
+        "full"
+      ],
+      "status": "active",
+      "failStreak": 0,
+      "addedAt": "2026-12-09",
+      "lastOk": "2026-12-09",
+      "lastCheck": "2026-12-09",
+      "lastVerdict": "ok",
+      "source": "discovery:niubihu1/tvbox",
+      "site": {
+        "key": "xiguazy_tv",
+        "name": "xiguazy_tv",
+        "type": 1,
+        "api": "https://xiguazy.tv/api.php/provide/vod",
         "searchable": 1,
         "quickSearch": 1,
         "filterable": 1,
