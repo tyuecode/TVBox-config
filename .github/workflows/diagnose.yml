@@ -1,8 +1,8 @@
 name: Diagnose
 
-# 临时诊断 workflow：只用来定位推送失败的原因。
-# 不写文件、不推 KV，只打印诊断信息到日志。
-# 排查完可以删掉这个文件。
+# 临时诊断 workflow。排查完可以删。
+# 关键改进：用 node 直接请求并打印 HTTP 状态码，
+# 不用 curl 的 || echo（那样失败也不会有非零退出码，看起来像成功）。
 
 on:
   workflow_dispatch:
@@ -19,63 +19,26 @@ jobs:
         with:
           node-version: '20'
 
-      - name: 检查 relay 配置
-        run: |
-          echo "=== config/relay.json ==="
-          cat config/relay.json
-          echo ""
-          echo "=== 从配置读出的 relayBase ==="
-          node -e "import('./scripts/lib/config.mjs').then(m=>m.loadRelayConfig()).then(c=>console.log(JSON.stringify(c)))"
-
-      - name: 检查 ADMIN_TOKEN 是否存在
+      - name: 环境信息
         env:
           ADMIN_TOKEN: ${{ secrets.ADMIN_TOKEN }}
         run: |
+          echo "=== relay 配置 ==="
+          node -e "import('./scripts/lib/config.mjs').then(m=>m.loadRelayConfig()).then(c=>console.log('relayBase=['+c.relayBase+'] source='+c.source))"
+
+          echo ""
+          echo "=== ADMIN_TOKEN ==="
           if [ -z "$ADMIN_TOKEN" ]; then
-            echo "::error::ADMIN_TOKEN 是空的！GitHub Secret 没配上"
-            exit 1
-          fi
-          echo "ADMIN_TOKEN 长度: ${#ADMIN_TOKEN}"
-          # 只打印首尾各 2 个字符，避免泄露完整令牌
-          echo "首2位: ${ADMIN_TOKEN:0:2}  末2位: ${ADMIN_TOKEN: -2}"
-          # 检查首尾有没有多余空白
-          if [ "$ADMIN_TOKEN" != "$(echo -n "$ADMIN_TOKEN" | xargs)" ]; then
-            echo "::warning::令牌含首尾空白，可能是复制时带上的"
+            echo "::error::ADMIN_TOKEN 为空"
+          else
+            echo "长度: ${#ADMIN_TOKEN}"
+            echo "首2位: ${ADMIN_TOKEN:0:2}"
+            echo "末2位: ${ADMIN_TOKEN: -2}"
+            # 用 od 看末尾字节，能发现隐藏的 \n
+            printf '%s' "$ADMIN_TOKEN" | tail -c 4 | od -An -tx1 | sed 's/^/末4字节: /'
           fi
 
-      - name: 测试 Worker 各端点
-        env:
-          ADMIN_TOKEN: ${{ secrets.ADMIN_TOKEN }}
-        run: |
-          BASE=$(node -e "import('./scripts/lib/config.mjs').then(m=>m.loadRelayConfig()).then(c=>console.log(c.relayBase))")
-          echo "relayBase = [$BASE]"
-          echo ""
-
-          echo "=== /health ==="
-          curl -sS -m 20 -o /dev/null -w "  HTTP %{http_code}  耗时 %{time_total}s\n" "$BASE/health" || echo "  失败"
-
-          echo "=== /admin/push GET（应 401 或 405）==="
-          curl -sS -m 20 -w "\n  HTTP %{http_code}\n" "$BASE/admin/push" || echo "  失败"
-
-          echo "=== /admin/push 无令牌 POST（应 401）==="
-          curl -sS -m 20 -X POST -H "Content-Type: application/json" \
-            -d '{"tiers":{"lite":{"sites":[{"key":"t"}]}}}' \
-            -w "\n  HTTP %{http_code}\n" "$BASE/admin/push" || echo "  失败"
-
-          echo "=== /admin/push 带令牌 POST（真实推送测试）==="
-          curl -sS -m 30 -X POST \
-            -H "Content-Type: application/json" \
-            -H "X-Admin-Token: $ADMIN_TOKEN" \
-            -d '{"tiers":{"lite":{"sites":[{"key":"diagtest","name":"诊断测试","type":1,"api":"https://example.com/api.php/provide/vod"}],"lives":[],"parses":[],"flags":[]}}}' \
-            -w "\n  HTTP %{http_code}\n" "$BASE/admin/push" || echo "  失败"
-
-          echo ""
-          echo "=== 推送后立即读回 /sub/lite.json ==="
-          curl -sS -m 20 -w "\n  HTTP %{http_code}  大小 %{size_download}  耗时 %{time_total}s\n" \
-            "$BASE/sub/lite.json" | head -c 500
-          echo ""
-
-      - name: 用 node 复现 push-kv 的请求
+      - name: 逐端点测试（node，打印真实状态码）
         env:
           ADMIN_TOKEN: ${{ secrets.ADMIN_TOKEN }}
         run: |
@@ -83,21 +46,64 @@ jobs:
           (async () => {
             const { loadRelayConfig } = await import("./scripts/lib/config.mjs");
             const { relayBase } = await loadRelayConfig();
-            const token = process.env.ADMIN_TOKEN || "";
-            console.log("relayBase:", relayBase);
-            console.log("token 长度:", token.length);
-            try {
-              const res = await fetch(relayBase + "/admin/push", {
-                method: "POST",
-                headers: { "Content-Type": "application/json", "X-Admin-Token": token },
-                body: JSON.stringify({ tiers: { lite: { sites: [{ key: "nodetest", name: "n", type: 1, api: "https://example.com/x" }], lives: [], parses: [], flags: [] } } }),
-              });
+            const token = (process.env.ADMIN_TOKEN || "").trim();
+
+            async function probe(name, path, opts = {}) {
+              const t0 = Date.now();
+              try {
+                const res = await fetch(relayBase + path, { ...opts, signal: AbortSignal.timeout(25000) });
+                const text = await res.text();
+                console.log(`[${name}] HTTP ${res.status}  ${Date.now() - t0}ms`);
+                console.log(`  响应前 200 字: ${text.slice(0, 200).replace(/\n/g, " ")}`);
+                return res.status;
+              } catch (e) {
+                console.log(`[${name}] 异常 ${Date.now() - t0}ms: ${e.message}`);
+                console.log(`  cause: ${e.cause?.code} ${e.cause?.message || ""}`);
+                return -1;
+              }
+            }
+
+            await probe("health", "/health");
+            await probe("push-GET", "/admin/push");
+            await probe("push-无令牌", "/admin/push", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ tiers: { lite: { sites: [{ key: "x" }] } } }),
+            });
+            const okStatus = await probe("push-带令牌", "/admin/push", {
+              method: "POST",
+              headers: { "Content-Type": "application/json", "X-Admin-Token": token },
+              body: JSON.stringify({
+                tiers: {
+                  lite: {
+                    sites: [{ key: "diag-test", name: "诊断源", type: 1, api: "https://example.com/api.php/provide/vod" }],
+                    lives: [], parses: [], flags: [],
+                  },
+                },
+              }),
+            });
+
+            if (okStatus === 200) {
+              console.log("\n>>> 推送成功，等待 2 秒后读回验证");
+              await new Promise(r => setTimeout(r, 2000));
+              const res = await fetch(relayBase + "/sub/lite.json?t=" + Date.now());
               const text = await res.text();
-              console.log("HTTP:", res.status);
-              console.log("响应:", text.slice(0, 400));
-            } catch (e) {
-              console.log("抛出异常:", e.message);
-              console.log("cause:", e.cause && e.cause.code, e.cause && e.cause.message);
+              console.log(`[读回] HTTP ${res.status}  大小 ${text.length}`);
+              console.log(`  包含 diag-test: ${text.includes("diag-test") ? "YES ✓" : "NO ✗"}`);
+            } else {
+              console.log(`\n>>> 推送失败，HTTP ${okStatus}`);
+              if (okStatus === 401) {
+                console.log(">>> 令牌不匹配。Worker 端 ADMIN_TOKEN 与此 Secret 不同。");
+              } else if (okStatus === 503) {
+                console.log(">>> Worker 未配置 ADMIN_TOKEN");
+              } else if (okStatus === 500) {
+                console.log(">>> Worker 未绑定 KV");
+              } else if (okStatus === 404) {
+                console.log(">>> Worker 是旧代码，没有 /admin/push");
+              } else if (okStatus === -1) {
+                console.log(">>> 网络层面失败（连不上），不是令牌问题");
+              }
+              process.exitCode = 1;
             }
           })();
           '
