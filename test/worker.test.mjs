@@ -38,6 +38,28 @@ function mkEnv(over = {}) {
   return { SUB_REPO: 'user/repo', SUB_BRANCH: 'main', ACCESS_TOKEN: '', ...over }
 }
 
+/** 内存版 KV，带 set/get 方便测试直接塞数据 */
+function mkMemKV(initial = {}) {
+  const store = new Map(Object.entries(initial))
+  return {
+    store,
+    set(k, v) {
+      store.set(k, v)
+    },
+    async get(k, type) {
+      const v = store.get(k)
+      if (v === undefined || v === null) return null
+      return type === 'json' ? JSON.parse(v) : v
+    },
+    async put(k, v) {
+      store.set(k, v)
+    },
+    async delete(k) {
+      store.delete(k)
+    },
+  }
+}
+
 /** 记录被 fetch 的目标 URL */
 let fetched = []
 const realFetch = globalThis.fetch
@@ -103,19 +125,24 @@ async function main() {
     check('含有中转说明', html.includes('?url='))
   }
 
-  console.log('\n=== 3. 订阅路由 ===')
+  console.log('\n=== 3. 订阅路由（只读 KV，不回源）===')
   installMockFetch()
   {
-    const res = await call('/sub/lite.json')
+    const kv = mkMemKV()
+    kv.set(
+      'sub:lite',
+      JSON.stringify({ sites: [{ key: 'a', api: 'x' }], lives: [], parses: [], flags: [] })
+    )
+    fetched = []
+
+    const res = await call('/sub/lite.json', mkEnv({ SUB_KV: kv }))
     eq('200', res.status, 200)
     const body = await res.json()
     check('返回 JSON', body && Array.isArray(body.sites))
-    check('去 fetch 了 GitHub', fetched.some((u) => u.includes('raw.githubusercontent.com')))
+    eq('完全没回源', fetched.length, 0)
 
-    const res404 = await call('/sub/adult.json')
-    eq('上游 404 → 502', res404.status, 502)
-
-    const resBad = await call('/sub/unknown.json')
+    // 未知档位
+    const resBad = await call('/sub/unknown.json', mkEnv({ SUB_KV: kv }))
     eq('未知档位 → 404', resBad.status, 404)
 
     // 任意 .json 不应被当成订阅
@@ -210,7 +237,10 @@ async function main() {
 
   console.log('\n=== 10. 令牌：订阅端点 ===')
   {
-    const env = mkEnv({ ACCESS_TOKEN: 'secrettoken' })
+    const kv = mkMemKV({
+      'sub:lite': JSON.stringify({ sites: [{ key: 'a', api: 'x' }], lives: [], parses: [], flags: [] }),
+    })
+    const env = mkEnv({ ACCESS_TOKEN: 'secrettoken', SUB_KV: kv })
     installMockFetch()
 
     const r1 = await call('/sub/lite.json', env)
@@ -232,27 +262,28 @@ async function main() {
 
   console.log('\n=== 12. 配置缺失 ===')
   {
-    const env = mkEnv({ SUB_REPO: '' })
-    const res = await call('/sub/lite.json', env)
-    eq('未配 SUB_REPO → 500', res.status, 500)
+    // 没绑 KV → 503（不再因 SUB_REPO 缺失而报 500，因为根本不回源了）
+    const res = await call('/sub/lite.json', mkEnv({ SUB_REPO: '' }))
+    eq('没绑 KV → 503', res.status, 503)
   }
 
-  console.log('\n=== 13. 上游返回残缺/非法内容必须拒绝 ===')
+  console.log('\n=== 13. KV 里存的残缺/非法内容必须拒绝 ===')
   {
-    // 实测出现过：Worker 把上游的 body 流直接透传，中途断开，
-    // 客户端收到 345 字节的半截 JSON（sites 数组在第 2 个源中间断掉），
-    // TVBox 解析失败。现在必须完整读完 + 校验后才能返回。
+    // 实测出现过：客户端收到 345 字节的半截 JSON（sites 数组断在源中间），
+    // TVBox 解析失败。现在 KV 内容必须校验后才能返回。
     //
-    // 状态码是 5xx 即可（502/504 都表示上游不可用），关键是「不能返回 200 的半截内容」。
+    // 自从去掉回源兜底后，这里的输入是「KV 里存了什么」，
+    // 不再是「上游返回了什么」。
     const cases = [
       { name: '半截 JSON', body: '{\n  "sites": [\n    {\n      "key": "a"' },
       { name: '不是 JSON', body: '<!DOCTYPE html><html>404</html>' },
       { name: '是 JSON 但没有 sites', body: '{"foo":1}' },
       { name: 'sites 不是数组', body: '{"sites":"oops"}' },
+      { name: 'sites 是空数组', body: '{"sites":[]}' },
     ]
     for (const c of cases) {
-      globalThis.fetch = async () => new Response(c.body, { status: 200 })
-      const res = await call('/sub/lite.json')
+      const kv = mkMemKV({ 'sub:lite': c.body })
+      const res = await call('/sub/lite.json', mkEnv({ SUB_KV: kv }))
       check(`拒绝：${c.name}`, res.status >= 500, `实际 ${res.status}`)
     }
   }
@@ -260,8 +291,7 @@ async function main() {
   console.log('\n=== 14. 合法订阅完整返回 ===')
   {
     const good = JSON.stringify({ sites: [{ key: 'a', api: 'x' }], lives: [], parses: [], flags: [] })
-    globalThis.fetch = async () => new Response(good, { status: 200 })
-    const res = await call('/sub/lite.json')
+    const res = await call('/sub/lite.json', mkEnv({ SUB_KV: mkMemKV({ 'sub:lite': good }) }))
     eq('200', res.status, 200)
     const body = await res.text()
     eq('内容完整', body, good)
@@ -310,16 +340,33 @@ async function main() {
     eq('KV 内容正确', body.sites.length, 1)
     eq('没有回源', fetched.length, 0)
 
-    // KV 里存了残缺内容 → 必须拒绝并回源
+    // KV 里存了残缺内容 → 必须拒绝，且不能回源（回源不可靠）
     store.set('sub:adult', '{"sites":[{"key":')
-    globalThis.fetch = async () =>
-      new Response(JSON.stringify({ sites: [{ key: 'b', api: 'y' }], lives: [], parses: [], flags: [] }), {
-        status: 200,
-      })
+    fetched = []
+    globalThis.fetch = async (u) => {
+      fetched.push(String(u))
+      throw new Error('should not fetch')
+    }
     const res2 = await call('/sub/adult.json', env)
-    eq('KV 脏数据时回源成功', res2.status, 200)
-    const body2 = await res2.json()
-    eq('拿到的是回源内容', body2.sites[0].key, 'b')
+    eq('KV 脏数据 → 503', res2.status, 503)
+    eq('不尝试回源', fetched.length, 0)
+
+    // KV 里没有这一档 → 503，不回源
+    fetched = []
+    const res3 = await call('/sub/full.json', env)
+    eq('KV 缺该档 → 503', res3.status, 503)
+    eq('缺数据也不回源', fetched.length, 0)
+    const body3 = await res3.json()
+    check('给出 hint', typeof body3.hint === 'string')
+
+    // 没绑 KV → 503
+    const res4 = await call('/sub/lite.json', mkEnv({}))
+    eq('没绑 KV → 503', res4.status, 503)
+
+    // KV 里存了空 sites → 503
+    store.set('sub:lite', JSON.stringify({ sites: [], lives: [], parses: [], flags: [] }))
+    const res5 = await call('/sub/lite.json', env)
+    eq('空 sites → 503', res5.status, 503)
   }
 
   console.log('\n=== 16. /admin/push 端点 ===')
@@ -454,18 +501,6 @@ async function main() {
     const res2 = await call('/admin/whoami', env2)
     const info2 = await res2.json()
     eq('未配置时 configured=false', info2.adminToken.configured, false)
-  }
-  {
-    const good = JSON.stringify({ sites: [{ key: 'a', api: 'x' }], lives: [], parses: [], flags: [] })
-    globalThis.fetch = async () => new Response(good, { status: 200 })
-    const res = await call('/sub/lite.json')
-    eq('200', res.status, 200)
-    const body = await res.text()
-    eq('内容完整', body, good)
-    const parsed = JSON.parse(body)
-    check('有 sites', Array.isArray(parsed.sites))
-    check('有 lives', Array.isArray(parsed.lives))
-    check('有 parses', Array.isArray(parsed.parses))
   }
 
   restoreFetch()

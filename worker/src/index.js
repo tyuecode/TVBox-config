@@ -220,140 +220,84 @@ async function sha256Hex(str) {
   return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('')
 }
 
+/**
+ * 订阅：只从 KV 读，不来回源。
+ *
+ * ===== 为什么彻底去掉回源兜底 =====
+ * 2026-12-09 实测数据（每档连续 10 次请求）：
+ *   lite  完整 3/10   平均 27.0s
+ *   adult 完整 6/10   平均 16.9s
+ *   full  完整 6/10   平均 16.0s
+ *
+ * 返回大小在 599 ~ 15231 之间乱跳，残缺的全部卡在 35 秒。
+ * 追查下来是两个问题叠加：
+ *
+ *   1. KV 是最终一致存储。写入后全球传播需要时间，
+ *      读请求落到未同步的节点会读不到 → 落到回源兜底。
+ *
+ *   2. 回源 raw.githubusercontent.com 对 Cloudflare 极不稳定，
+ *      15 次里 8 次超过 30 秒 —— Cloudflare 边缘在 30s 硬切断，
+ *      客户端拿到半截 JSON，TVBox 解析失败。
+ *
+ * 边缘缓存（caches.default）也试过，对合成的 cache key 不稳定，
+ * 实测没有改善。
+ *
+ * 结论：**回源这条路本身不可靠，任何兜底都会把残缺数据传给用户。**
+ * 所以彻底去掉——KV 有就返回，没有就明确报错。
+ *
+ * 上层保障：
+ *   - Actions 每天体检后 POST /admin/push 写 KV
+ *   - 推送脚本会立刻读回验证，写失败时 Actions 会标红
+ *   - 所以"KV 为空"是异常状态，应该让用户看到明确错误，
+ *     而不是让他拿到半截 JSON 以为能用
+ */
 async function handleSub(tier, env, ctx) {
   const kv = getKV(env)
-  const cacheKey = `sub-cache:${tier}`
 
-  // ---- 1. 边缘缓存（最快，命中等同瞬时）----
-  /**
-   * 为什么加这一层：KV 是最终一致存储，写入后全球传播需要时间，
-   * 而且跨数据中心读取偶尔会读不到。实测同一时刻反复请求，
-   * 有的 15231 字节完整、有的 6085 字节残缺——就是读到了不同节点。
-   *
-   * 边缘缓存（caches.default）存在本数据中心，命中就不会有任何网络往返。
-   */
-  const edge = typeof caches !== 'undefined' ? caches.default : null
-  if (edge) {
-    try {
-      const hit = await edge.match(new Request(`https://sub-cache.internal/${tier}`))
-      if (hit) {
-        const body = await hit.text()
-        // 命中也要校验，避免历史脏数据
-        try {
-          if (Array.isArray(JSON.parse(body).sites)) {
-            return jsonResponse(body, 200)
-          }
-        } catch {
-          /* 缓存脏了，继续往下走 */
-        }
-      }
-    } catch (e) {
-      console.error('[sub] edge cache read failed:', tier, e && e.message)
-    }
-  }
-
-  // ---- 2. KV ----
-  if (kv) {
-    try {
-      const cached = await kv.get(`sub:${tier}`, 'text')
-      if (cached) {
-        const parsed = JSON.parse(cached)
-        if (Array.isArray(parsed.sites) && parsed.sites.length > 0) {
-          // 回填边缘缓存，后续请求直接命中
-          if (edge && ctx && ctx.waitUntil) {
-            ctx.waitUntil(
-              edge
-                .put(
-                  new Request(`https://sub-cache.internal/${tier}`),
-                  new Response(cached, {
-                    headers: { 'Content-Type': 'application/json', 'Cache-Control': 'max-age=600' },
-                  })
-                )
-                .catch(() => {})
-            )
-          }
-          return jsonResponse(cached, 200)
-        }
-      }
-    } catch (e) {
-      console.error('[sub] kv read failed:', tier, e && e.message)
-    }
-  }
-
-  // ---- 3. 兜底：回源 ----
-  const repo = env.SUB_REPO
-  const branch = env.SUB_BRANCH || 'main'
-  if (!repo) {
-    return json({ error: 'SUB_REPO not configured and KV empty' }, 500)
-  }
-
-  const upstream = `https://raw.githubusercontent.com/${repo}/${branch}/subscription/${tier}.json`
-
-  const controller = new AbortController()
-  /**
-   * 回源超时 8 秒。
-   *
-   * raw.githubusercontent.com 对 Cloudflare 极不稳定，实测 15 次里 8 次
-   * 超过 30 秒。而 Cloudflare 边缘在 30s 会硬切断连接，客户端收到半截 JSON。
-   *
-   * 把超时压到 8s 的意义：宁可快速返回一个明确的 504（TVBox 会显示
-   * 网络错误，但不会把半截 JSON 存进缓存），也不要拖到 30s 被截断。
-   *
-   * 正常情况下根本走不到这里——KV 和边缘缓存都能命中。
-   */
-  const timer = setTimeout(() => controller.abort(), 8000)
-
-  try {
-    const r = await fetch(upstream, {
-      headers: { 'User-Agent': UA },
-      signal: controller.signal,
-      // 让 Cloudflare 自己的 CDN 也缓存这份回源结果
-      cf: { cacheTtl: 600, cacheEverything: true },
-    })
-    if (!r.ok) {
-      return json({ error: `upstream ${r.status}`, tier, hint: 'run Actions to push KV' }, 502)
-    }
-
-    // 必须完整读完再返回，不能流式透传
-    const body = await r.text()
-    const parsed = JSON.parse(body)
-    if (!Array.isArray(parsed.sites) || parsed.sites.length === 0) {
-      return json({ error: 'upstream missing sites array', tier }, 502)
-    }
-
-    // 回填 KV 和边缘缓存
-    if (kv && ctx && ctx.waitUntil) {
-      ctx.waitUntil(kv.put(`sub:${tier}`, body).catch(() => {}))
-    }
-    if (edge && ctx && ctx.waitUntil) {
-      ctx.waitUntil(
-        edge
-          .put(
-            new Request(`https://sub-cache.internal/${tier}`),
-            new Response(body, {
-              headers: { 'Content-Type': 'application/json', 'Cache-Control': 'max-age=600' },
-            })
-          )
-          .catch(() => {})
-      )
-    }
-
-    return jsonResponse(body, 200)
-  } catch (e) {
-    const msg = String((e && e.message) || e)
+  if (!kv) {
     return json(
       {
-        error: /abort/i.test(msg) ? 'upstream timeout' : 'upstream failed',
+        error: 'KV not bound',
         tier,
-        detail: msg.slice(0, 120),
-        hint: 'run Actions to push KV, or check /admin/push',
+        hint: '在 Cloudflare Dashboard 给 Worker 加 KV 绑定，变量名 SUB_KV',
       },
-      504
+      503
     )
-  } finally {
-    clearTimeout(timer)
   }
+
+  let raw
+  try {
+    raw = await kv.get(`sub:${tier}`, 'text')
+  } catch (e) {
+    console.error('[sub] kv read failed:', tier, e && e.message)
+    return json({ error: 'KV read failed', tier, detail: String(e && e.message).slice(0, 100) }, 503)
+  }
+
+  if (!raw) {
+    return json(
+      {
+        error: 'KV empty for this tier',
+        tier,
+        hint: '运行 Actions 的 daily-check 推送订阅，或手动 node scripts/push-kv.mjs',
+      },
+      503
+    )
+  }
+
+  // 校验完整性：残缺内容绝不能返回给客户端
+  let parsed
+  try {
+    parsed = JSON.parse(raw)
+  } catch {
+    return json({ error: 'KV content is not valid JSON', tier, bytes: raw.length }, 503)
+  }
+  if (!Array.isArray(parsed.sites) || parsed.sites.length === 0) {
+    return json({ error: 'KV content missing sites', tier }, 503)
+  }
+
+  return jsonResponse(raw, 200)
 }
+
 
 function jsonResponse(body, status = 200) {
   return new Response(body, {
