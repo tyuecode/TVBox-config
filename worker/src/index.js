@@ -30,6 +30,20 @@
  * ADMIN_TOKEN 用于保护 /admin/push，不设则拒绝一切推送（返回 503）。
  */
 
+/**
+ * 代码版本标识。
+ *
+ * 每次改动 Worker 逻辑都更新这里，配合 /version 端点可以确认
+ * 「Dashboard 里粘贴的到底是不是最新代码」。
+ *
+ * 排查历史：
+ *   2026-12-09-a  引入 KV 存储
+ *   2026-12-09-b  修复 X-Admin-Token 被 pathToken 短路
+ *   2026-12-09-c  加边缘缓存（无效，已弃）
+ *   2026-12-09-d  **去掉回源兜底，只从 KV 读**（当前）
+ */
+const CODE_VERSION = '2026-12-09-d'
+
 const RESERVED_PARAMS = new Set(['url', 'token'])
 
 const UA =
@@ -69,6 +83,30 @@ export default {
     // ---- 健康检查 ----
     if (pathname === '/health') {
       return new Response('OK', { status: 200, headers: CORS })
+    }
+
+    /**
+     * /version —— 部署自检。
+     *
+     * 手工在 Dashboard 里粘贴代码时，很容易出现"以为部署了其实没有"
+     * （粘贴到了别的 Worker、点了 Save 没点 Deploy、浏览器缓存了旧页面）。
+     * 这个端点直接告诉你跑的是哪一版代码。
+     *
+     * 排查时先打这个，比反复猜要快。
+     */
+    if (pathname === '/version') {
+      return json({
+        version: CODE_VERSION,
+        // 关键特征：这个版本才有 KV-only 行为
+        features: {
+          kvOnly: true,
+          noUpstreamFallback: true,
+          searchQuality: true,
+          spiderRemoved: true,
+        },
+        deployedHint:
+          '如果 features.kvOnly 不是 true，说明 Worker 还在跑旧代码，需要重新粘贴部署',
+      })
     }
 
     /**

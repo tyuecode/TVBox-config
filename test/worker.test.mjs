@@ -116,6 +116,17 @@ async function main() {
     eq('body OK', await res.text(), 'OK')
   }
 
+  console.log('\n=== 1b. /version 部署自检 ===')
+  {
+    const res = await call('/version')
+    eq('200', res.status, 200)
+    const v = await res.json()
+    check('有 version 字段', typeof v.version === 'string' && v.version.length > 0)
+    eq('kvOnly 为 true', v.features.kvOnly, true)
+    eq('noUpstreamFallback 为 true', v.features.noUpstreamFallback, true)
+    eq('spiderRemoved 为 true', v.features.spiderRemoved, true)
+  }
+
   console.log('\n=== 2. 首页 ===')
   {
     const res = await call('/')
