@@ -1,34 +1,119 @@
 {
   "summary": {
-    "date": "2026-12-09",
+    "date": "2026-12-10",
     "ok": 57,
-    "fail": 25,
-    "confirmedDead": 15,
+    "fail": 26,
+    "confirmedDead": 14,
     "unknown": 0,
     "relayUsable": 0,
-    "purged": 0,
-    "promoted": 1,
-    "recovered": 2,
-    "degraded": 15,
-    "polluting": 10,
-    "depolluted": 0,
-    "poolSize": 3,
+    "purged": 12,
+    "promoted": 3,
+    "recovered": 0,
+    "degraded": 2,
+    "polluting": 12,
+    "depolluted": 1,
+    "poolSize": 0,
     "tierCounts": {
-      "lite": 36,
-      "adult": 55,
-      "full": 73
+      "lite": 32,
+      "adult": 49,
+      "full": 62
     },
     "relayEnabled": true,
     "judgedBy": "relay",
-    "at": "2026-12-09T12:47:38.429Z"
+    "at": "2026-12-10T06:47:55.558Z"
   },
-  "purged": [],
+  "purged": [
+    {
+      "key": "wolong",
+      "name": "卧龙资源",
+      "failStreak": 7,
+      "lastVerdict": "notjson"
+    },
+    {
+      "key": "dbzy",
+      "name": "豆瓣资源",
+      "failStreak": 7,
+      "lastVerdict": "http"
+    },
+    {
+      "key": "mozhua",
+      "name": "魔爪资源",
+      "failStreak": 7,
+      "lastVerdict": "notjson"
+    },
+    {
+      "key": "wwzy",
+      "name": "旺旺短剧",
+      "failStreak": 7,
+      "lastVerdict": "notjson"
+    },
+    {
+      "key": "p2100",
+      "name": "飘零资源",
+      "failStreak": 7,
+      "lastVerdict": "http"
+    },
+    {
+      "key": "api_wwzy_tv",
+      "name": "🎬旺旺资源",
+      "failStreak": 7,
+      "lastVerdict": "notjson"
+    },
+    {
+      "key": "souavzyw_com",
+      "name": "🔞souavZY",
+      "failStreak": 7,
+      "lastVerdict": "http"
+    },
+    {
+      "key": "www_xxibaozyw_com",
+      "name": "🔞细胞资源",
+      "failStreak": 7,
+      "lastVerdict": "notjson"
+    },
+    {
+      "key": "xiangjiaozyw_com",
+      "name": "🔞香蕉资源",
+      "failStreak": 7,
+      "lastVerdict": "http"
+    },
+    {
+      "key": "dadizy11_com",
+      "name": "🔞大地资源",
+      "failStreak": 7,
+      "lastVerdict": "notjson"
+    },
+    {
+      "key": "semaozy1_com",
+      "name": "🔞色猫资源",
+      "failStreak": 7,
+      "lastVerdict": "nolist"
+    },
+    {
+      "key": "aosikazy_com",
+      "name": "🔞-奥斯卡-",
+      "failStreak": 7,
+      "lastVerdict": "http"
+    }
+  ],
   "promoted": [
     {
-      "key": "subocj_com",
-      "name": "subocj_com",
+      "key": "app_bfzyapi_com",
+      "name": "app_bfzyapi_com",
       "tier": "lite",
-      "source": "discovery:niubihu1/tvbox"
+      "source": "discovery:liu673cn/box"
+    },
+    {
+      "key": "taopianapi_com",
+      "name": "taopianapi_com",
+      "tier": "adult",
+      "source": "discovery:jifeng250/tvbox-sources"
+    },
+    {
+      "key": "xkykmovie_com",
+      "name": "xkykmovie_com",
+      "tier": "full",
+      "source": "discovery:qist/jsm"
     }
   ],
   "polluting": [
@@ -38,13 +123,6 @@
       "since": "2026-12-04",
       "reason": "listonly",
       "note": "list ok(20) but search notjson"
-    },
-    {
-      "key": "zy360",
-      "name": "360资源",
-      "since": "2026-12-09",
-      "reason": "unsearchable",
-      "note": "自搜失败：搜自己的「想你了」返回 0 条"
     },
     {
       "key": "maotaizy",
@@ -66,6 +144,27 @@
       "since": "2026-12-04",
       "reason": "listonly",
       "note": "list ok(20) but search http"
+    },
+    {
+      "key": "1080zyk",
+      "name": "1080资源",
+      "since": "2026-12-10",
+      "reason": "unsearchable",
+      "note": "自搜失败：搜自己的「小松空 Sora 空色的第一音符」返回 0 条"
+    },
+    {
+      "key": "yzzy",
+      "name": "优质资源",
+      "since": "2026-12-10",
+      "reason": "unsearchable",
+      "note": "自搜失败：搜自己的「小松空 Sora 空色的第一音符」返回 0 条"
+    },
+    {
+      "key": "naixxzy_com",
+      "name": "🔞奶香资源",
+      "since": "2026-12-04",
+      "reason": "listonly",
+      "note": "list ok(50) but search notjson"
     },
     {
       "key": "zuidazy_co",
@@ -103,6 +202,11 @@
       "note": "list ok(20) but search notjson"
     }
   ],
-  "depolluted": [],
+  "depolluted": [
+    {
+      "key": "zy360",
+      "name": "360资源"
+    }
+  ],
   "unknownKeys": []
 }
