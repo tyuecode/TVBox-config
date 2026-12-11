@@ -168,7 +168,7 @@ DRY_RUN=1 node scripts/discover.mjs      # 只看能发现什么，不写 pool.j
 ## 测试
 
 ```powershell
-node test/state-machine.test.mjs   # 132 项：状态机、剔除、补位、污染、限流
+node test/state-machine.test.mjs   # 161 项：状态机、剔除、补位、污染、限流、档位口径
 node test/simulation.test.mjs      # 17 项：8 天闭环模拟
 node test/worker.test.mjs          # 83 项：路由、中转、KV、push
 node test/probe-classify.test.mjs  # 18 项：探测分类（stub fetch，不联网）
@@ -183,6 +183,7 @@ node test/probe-classify.test.mjs  # 18 项：探测分类（stub fetch，不联
 - TVBox 把 `ac`/`wd` 拼在外层时，地址还原成 `?ac=` 不是 `&ac=`
 - 被 429 限流的源连测 10 天，一个不剔（限流是探得勤，不是源死）
 - 发现的新源档位不被 feed 的 `tiers` 带偏（否则补不进 lite）
+- `countTier()` 的结果必须等于 `renderTier()` 实际输出的条数
 - 搜索这一次超时不算搜索已坏，源留在订阅里
 
 ---

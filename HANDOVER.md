@@ -154,6 +154,46 @@ KV 有就返回，没有就明确 503。**不要加回源兜底**——试过，
 
 ---
 
+## 2026-12-11 审计结论
+
+项目**不臃肿**：核心逻辑约 2000 行（worker 443 + lib 1276 + 入口 1434），
+零运行时依赖，无框架。真正的问题不在代码量，在下面三处。
+
+### 已修
+
+| 问题 | 现象 | 处理 |
+|---|---|---|
+| **tierLoad 口径不一致**（真 bug） | 补位算档位负载时只排除 `purged`，漏了 `polluting`，而订阅渲染排除 `polluting`。实测 lite +4 / adult +4 / full +9，导致按错误数字判断缺口、补错档位 | `isSubscribable` 收拢到 `registry.mjs` 唯一定义，新增 `countTier()`，render 反向导入。回归用例 10g 直接断言 `countTier === renderTier 条数` |
+| **relayUsable 名不符实** | 存的是 `directOnly`（直连不通但中转救回来数），字面却是「中转可用数」。历史值 `0,0,0,0,0,2` 易误读成「中转不可用」 | 改名 `relayRescued` |
+| **registry 冗余** | `site.key/name/api` 与顶层 86/86 逐字重复，`type/searchable/...` 全是固定 1。69KB 里约 1/4 是重复 | 只留推不出来的 `ext`（51 条里 19 条 host 与 api 不同），其余由 `buildSite()` 现拼。**69KB → 42KB（-40%）**，迁移脚本 `migrate-registry.mjs` 幂等 |
+| **墓园占 14%** | 12 条 purged 还带完整 tiers/site/lastCheck | 只留 `key/name/api/purgedAt/failStreak/死因/source` |
+| **死代码** | `health.mjs` 的 `probeBatch`（43 行）无人调用，与 `probe.mjs` 的 `probeAll` 重复 | 删除 |
+| **脚本重复** | `push-kv.mjs` / `diagnose.mjs` 各写一份 fetch 重试 + sha256 | 抽到 `scripts/lib/http.mjs` |
+
+**重构安全网**：迁移前后三档订阅输出**逐字节一致**（已核对），
+测试从 132 项增至 **161 项**（新增 10g/10h/10i/10j/10k）。
+
+### 未修（需要你决定）
+
+**Worker 对源站请求零缓存** —— `handleProxy` 直接 fetch 转发，实测
+`cf-cache-status: DYNAMIC`（未缓存）。影响：
+
+- full 档 65 个源，**一次搜索 = 65 次回源请求**
+- 10 万免费额度 ≈ 每天 1538 次搜索
+- 每次搜索延迟 = 65 个源站真实延迟之和
+
+源站列表数据变化是小时级，缓存 30~60 秒完全安全。这是「低改动、高收益」项，
+但需要重新在 Cloudflare Dashboard 粘贴部署 Worker，故暂缓。
+
+### 已知的架构约束（不是 bug）
+
+- **源数会持续缓降**：type:1 供给在萎缩，池子 2026-12-11 已补空（0 个）。
+  这是生态趋势，不是代码问题。
+- **中转是单点**：Worker 挂了订阅全挂。但订阅本身存 KV，Worker 只负责转发，
+  风险可控。
+
+---
+
 ## 目录结构
 
 ```
@@ -164,19 +204,27 @@ scripts/
   diagnose.mjs             一条命令查全链路，排查先跑这个
   push-kv.mjs              推送订阅到 KV
   seed.mjs                 一次性初始化（三份配置→登记表）
-  discover.mjs             源发现，从公开配置抓新源
+  discover.mjs             源发现（优先按 JSON 结构取 type:1，正则兜底）
   test-feeds.mjs           验证候选 feed 是否可用
+  migrate-registry.mjs     一次性迁移：去 site 冗余、瘦身墓园（幂等）
   lib/health.mjs           单源探测（列表/搜索/自搜/污染四关）
   lib/probe.mjs            经中转的探测 + 三态归一
-  lib/registry.mjs         状态机、剔除、补位
-  lib/render.mjs           订阅生成（api 改写为中转地址）
+  lib/registry.mjs         状态机、剔除、补位、isSubscribable/countTier 唯一口径
+  lib/render.mjs           订阅生成（buildSite 合成 + api 改写为中转地址）
   lib/config.mjs           读 relay.json / 环境变量
+  lib/http.mjs             带重试的 fetch + sha256/令牌指纹（diagnose/push-kv 共用）
 state/                     registry / pool / report / last-run
 subscription/              lite / adult / full.json
 config/relay.json          中转地址（公开信息，不是机密）
+config/discovery-feeds.json 源发现用的 22 个公开配置
 docs/pollution-analysis.md 污染源问题的完整数据
 seed/                      三份原始配置（registry 损坏时重建用）
 ```
+
+> **registry 格式约定（2026-12-11 起）**：只存 `ext`，不存 `site` 对象。
+> `site` 由 `render.buildSite()` 从顶层字段现拼。
+> 墓园记录只有 `key/name/api/purgedAt/failStreak/死因/source`，
+> `validateRegistry()` 对墓园放宽检查（不要求 tiers）。
 
 ---
 
@@ -214,7 +262,7 @@ $env:ADMIN_TOKEN="xxx"; node scripts/push-kv.mjs
 node scripts/discover.mjs
 
 # 测试
-node test/state-machine.test.mjs   # 104 项
+node test/state-machine.test.mjs   # 161 项
 node test/simulation.test.mjs      # 17 项
 node test/worker.test.mjs          # 83 项
 node test/probe-classify.test.mjs  # 18 项（探测分类，stub fetch 不联网）
@@ -246,6 +294,9 @@ git push origin main
 | 「发现为 0」就以为探测器坏了 | 先反测已知活跃源（`dyttzy`/`bfzy` 判 ok 说明探测器好的），再去查提取器。真因是 92% 的站点已转 `type:3` JS spider |
 | 以为扩 feed 就能补池子 | 从 17 扩到 22 个 feed，97 个候选里只捞出 2 个可用。**供给在萎缩，不是 feed 不够多** |
 | 973a1b4 以为修好了档位 bug | 只改了默认值那半边，`tiers \|\| ...` 仍然短路。每个 feed 都写着 `tiers:["full"]`，所以 bug 一直在。验证方式：看真实 `pool.json` 里合格候选有没有 `lite` |
+| 同一语义写两遍 | 补位算负载自己写 `status !== PURGED`，渲染那边排除 `polluting`，两边口径分叉了两个月没人发现。**状态语义只能有一个定义处**，现在收拢到 `isSubscribable` |
+| 瘦身墓园后忘了改校验 | 剔除时删掉 `tiers`，但 `validateRegistry` 仍要求所有源有 `tiers` → 下一次体检直接 `exit 1`。改动数据结构必须同步检查所有读取方 |
+| 以为「没提交」=「没跑」 | 本地 `origin/main` 引用过期，我据此判断 12-10/12-11 的 Actions 没产生提交，实际两次都跑了。**判断远程状态前先 `git fetch`** |
 
 ---
 
