@@ -22,3 +22,6 @@ temp/
 
 # 探测脚本的输出（临时）
 exit-probe-result.json
+
+# 提交信息临时文件
+.commitmsg.txt
