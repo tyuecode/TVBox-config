@@ -8,11 +8,14 @@ import {
   applyProbeResults,
   promoteFromPool,
   prunePool,
+  isSubscribable,
+  countTier,
+  validateRegistry,
   PURGE_THRESHOLD,
   STATUS,
 } from '../scripts/lib/registry.mjs'
 import { isHealthy, isConfirmedDead, isUnreachable, isRateLimited, isSearchBroken, VERDICT } from '../scripts/lib/health.mjs'
-import { renderTier, validateSubscription, SHARED_TEMPLATE } from '../scripts/lib/render.mjs'
+import { renderTier, validateSubscription, SHARED_TEMPLATE, buildSite } from '../scripts/lib/render.mjs'
 
 let pass = 0
 let fail = 0
@@ -337,6 +340,119 @@ console.log('\n=== 10f. 池子里每个合格候选都必须能覆盖 lite ===')
   const pool = JSON.parse(await fs.readFile(new URL('../state/pool.json', import.meta.url), 'utf8'))
   const bad = pool.filter((p) => p.healthOk && !p.isAdult && !(p.tiers || []).includes('lite'))
   eq('没有「合格但补不进 lite」的候选', bad.map((p) => p.key), [])
+}
+
+/**
+ * tierLoad 口径必须等于实际订阅数。
+ *
+ * 2026-12-11 审计抓到的真 bug：promoteFromPool 算档位负载时
+ * 只排除 purged，没排除 polluting，而 renderTier 是排除 polluting 的。
+ * 结果负载数字偏大，补位补错档位。
+ */
+console.log('\n=== 10g. countTier 与 renderTier 输出必须一致 ===')
+{
+  const mk = (key, status, tiers) => ({
+    key, name: key, api: `https://${key}`, tiers, status, failStreak: 0, isAdult: false,
+  })
+  const srcs = [
+    mk('a', STATUS.ACTIVE, ['lite', 'adult', 'full']),
+    mk('b', STATUS.DEGRADED, ['lite', 'adult', 'full']),
+    mk('p1', STATUS.POLLUTING, ['lite', 'adult', 'full']),
+    mk('p2', STATUS.POLLUTING, ['full']),
+    mk('g', STATUS.PURGED, ['lite', 'adult', 'full']),
+  ]
+
+  for (const t of ['lite', 'adult', 'full']) {
+    eq(`${t}: countTier === renderTier 条数`, countTier(srcs, t), renderTier(srcs, t).sites.length)
+  }
+
+  eq('lite 实际订阅 2 个（a+b，排除 p1/p2/g）', countTier(srcs, 'lite'), 2)
+  eq('full 实际订阅 3 个（a+b+p1? 否，polluting 全排除）', countTier(srcs, 'full'), 2)
+
+  // isSubscribable 是唯一口径
+  check('polluting 不可订阅', !isSubscribable({ status: STATUS.POLLUTING }))
+  check('purged 不可订阅', !isSubscribable({ status: STATUS.PURGED }))
+  check('degraded 可订阅（仍在订阅里）', isSubscribable({ status: STATUS.DEGRADED }))
+  check('active 可订阅', isSubscribable({ status: STATUS.ACTIVE }))
+}
+
+console.log('\n=== 10h. 补位按「实际订阅数」判断缺口，不被 polluting 误导 ===')
+{
+  // lite 只有 1 个 active，但有 4 个 polluting（不该算进 lite 负载）
+  const mk = (key, status, tiers) => ({
+    key, name: key, api: `https://${key}`, tiers, status, failStreak: 0, isAdult: false,
+  })
+  const srcs = [
+    mk('onlyLite', STATUS.ACTIVE, ['lite']),
+    ...Array.from({ length: 4 }, (_, i) => mk('p' + i, STATUS.POLLUTING, ['lite', 'adult', 'full'])),
+    ...Array.from({ length: 3 }, (_, i) => mk('a' + i, STATUS.ACTIVE, ['adult', 'full'])),
+  ]
+  // lite 实际 1 个，adult 实际 3 个 → 缺口最大的是 lite，应补进 lite
+  const pool = [
+    { key: 'new1', name: 'new1', api: 'https://n1', tiers: ['lite', 'adult', 'full'], healthOk: true, lastOk: '2026-12-09', isAdult: false },
+  ]
+  const r = promoteFromPool(srcs, pool, '2026-12-11', { slots: 1 })
+  eq('补进 lite（缺口最大的档）', r.promoted[0] && r.promoted[0].tier, 'lite')
+}
+
+console.log('\n=== 10i. buildSite：site 从顶层合成，ext 单独保留 ===')
+{
+  const src = {
+    key: 'k', name: '名字', api: 'http://api.ffzyapi.com/api.php/provide/vod',
+    ext: 'http://ffzy5.tv', isAdult: false, tiers: ['full'], status: STATUS.ACTIVE,
+  }
+  const site = buildSite(src)
+  eq('key 来自顶层', site.key, 'k')
+  eq('name 来自顶层', site.name, '名字')
+  eq('api 来自顶层', site.api, src.api)
+  eq('type 固定 1', site.type, 1)
+  eq('ext 被保留', site.ext, 'http://ffzy5.tv')
+  check('不含多余字段', Object.keys(site).sort().join(',') === 'api,changeable,ext,filterable,key,name,quickSearch,searchable,type')
+
+  // 旧格式兼容：ext 还在 s.site.ext 里时也要取到
+  const legacy = { ...src, ext: undefined, site: { ext: 'http://old.tv' } }
+  eq('兼容旧格式 site.ext', buildSite(legacy).ext, 'http://old.tv')
+
+  // 没有 ext 就不该出现该键
+  const noExt = { ...src, ext: undefined }
+  check('无 ext 时不含该键', !('ext' in buildSite(noExt)))
+}
+
+console.log('\n=== 10j. 剔除后墓园记录只留最小字段 ===')
+{
+  let srcs = [mkSource('dying', STATUS.ACTIVE, 0, ['full'])]
+  for (let d = 1; d <= PURGE_THRESHOLD; d++) {
+    srcs = applyProbeResults(srcs, [mkResult('dying', VERDICT.NOT_JSON)], `2026-12-0${d}`).sources
+  }
+  const rec = srcs[0]
+  eq('状态为 purged', rec.status, STATUS.PURGED)
+  check('保留 api（discover 去重要用）', !!rec.api)
+  check('保留 purgedAt', !!rec.purgedAt)
+  check('删掉了 tiers', rec.tiers === undefined)
+  check('删掉了 site', rec.site === undefined)
+  check('删掉了 lastCheck', rec.lastCheck === undefined)
+  check('保留 failStreak（排查误杀要看）', rec.failStreak === PURGE_THRESHOLD)
+  check('字段数 ≤ 11', Object.keys(rec).length <= 11, `实际 ${Object.keys(rec).length}: ${Object.keys(rec).join(',')}`)
+}
+
+console.log('\n=== 10k. validateRegistry 不因墓园精简而误报 ===')
+{
+  const alive = mkSource('alive', STATUS.ACTIVE, 0, ['lite', 'full'])
+  // 墓园记录按精简格式：没有 tiers / lastCheck
+  const grave = {
+    key: 'gone', name: 'gone', api: 'https://gone', isAdult: false,
+    status: STATUS.PURGED, purgedAt: '2026-12-10', failStreak: 7,
+    lastVerdict: 'notjson', lastNote: '域名出售页', source: 'seed',
+  }
+  eq('墓园精简记录不报错', validateRegistry([alive, grave]), [])
+
+  // 对照：活跃源缺 tiers 仍然要报错
+  const broken = { ...alive, tiers: undefined }
+  check('活跃源缺 tiers 仍报错', validateRegistry([broken]).some((p) => /缺少 tiers/.test(p)))
+
+  // 墓园里 api 非法仍然要报错（去重要用）
+  const badGrave = { ...grave, api: 'not-a-url' }
+  check('墓园 api 非法仍报错', validateRegistry([badGrave]).some((p) => /api 非法/.test(p)))
 }
 
 console.log('\n=== 11. 池子空不硬凑 ===')

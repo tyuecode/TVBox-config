@@ -23,6 +23,7 @@ import fs from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { loadRelayConfig } from './lib/config.mjs'
+import { sha256Hex } from './lib/http.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const SUB_DIR = path.join(ROOT, 'subscription')
@@ -228,11 +229,6 @@ async function printTokenComparison(relayBase, localToken) {
   } catch (e) {
     console.error(`  （无法获取 Worker 指纹: ${e.message}）`)
   }
-}
-
-async function sha256Hex(str) {
-  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str))
-  return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('')
 }
 
 /**

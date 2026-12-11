@@ -394,35 +394,3 @@ async function probeSearch(api, keyword, timeoutMs) {
     clearTimeout(timer)
   }
 }
-
-/**
- * 并发探测一批源。
- *
- * Actions 环境没有子请求限制，可以放心并发，
- * 但仍要控制并发数避免被源站限流。
- */
-export async function probeBatch(sources, opts = {}) {
-  const concurrency = opts.concurrency ?? 10
-  const results = new Array(sources.length)
-  let cursor = 0
-  let done = 0
-
-  const onProgress = opts.onProgress
-
-  const workers = Array.from(
-    { length: Math.min(concurrency, sources.length) },
-    async () => {
-      while (cursor < sources.length) {
-        const i = cursor++
-        const src = sources[i]
-        const r = await probeSource(src.api, opts)
-        results[i] = { key: src.key, api: src.api, ...r }
-        done++
-        if (onProgress) onProgress(done, sources.length, results[i])
-      }
-    }
-  )
-
-  await Promise.all(workers)
-  return results
-}

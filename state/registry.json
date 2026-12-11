@@ -61,18 +61,8 @@
       "lastVerdict": "ok",
       "lastNote": "",
       "source": "seed",
-      "site": {
-        "key": "dyttzy",
-        "name": "电影天堂",
-        "type": 1,
-        "api": "http://caiji.dyttzyapi.com/api.php/provide/vod/",
-        "searchable": 1,
-        "quickSearch": 1,
-        "filterable": 1,
-        "changeable": 1,
-        "ext": "http://caiji.dyttzyapi.com"
-      },
-      "unreachableStreak": 0
+      "unreachableStreak": 0,
+      "ext": "http://caiji.dyttzyapi.com"
     },
     {
       "key": "bfzy",
@@ -92,16 +82,6 @@
       "lastVerdict": "ok",
       "lastNote": "",
       "source": "seed",
-      "site": {
-        "key": "bfzy",
-        "name": "暴风资源",
-        "type": 1,
-        "api": "https://bfzyapi.com/api.php/provide/vod/",
-        "searchable": 1,
-        "quickSearch": 1,
-        "filterable": 1,
-        "changeable": 1
-      },
       "unreachableStreak": 0
     },
     {
@@ -122,16 +102,6 @@
       "lastVerdict": "listonly",
       "lastNote": "list ok(20) but search notjson",
       "source": "seed",
-      "site": {
-        "key": "tyyszy",
-        "name": "天涯资源",
-        "type": 1,
-        "api": "https://tyyszy.com/api.php/provide/vod/",
-        "searchable": 1,
-        "quickSearch": 1,
-        "filterable": 1,
-        "changeable": 1
-      },
       "pollutingSince": "2026-12-04",
       "pollutingReason": "listonly",
       "unreachableStreak": 0
@@ -154,19 +124,9 @@
       "lastVerdict": "ok",
       "lastNote": "",
       "source": "seed",
-      "site": {
-        "key": "ffzy",
-        "name": "非凡影视",
-        "type": 1,
-        "api": "https://api.ffzyapi.com/api.php/provide/vod/",
-        "searchable": 1,
-        "quickSearch": 1,
-        "filterable": 1,
-        "changeable": 1,
-        "ext": "http://ffzy5.tv"
-      },
       "unreachableStreak": 0,
-      "pollutingReason": "listonly"
+      "pollutingReason": "listonly",
+      "ext": "http://ffzy5.tv"
     },
     {
       "key": "zy360",
@@ -186,16 +146,6 @@
       "lastVerdict": "ok",
       "lastNote": "",
       "source": "seed",
-      "site": {
-        "key": "zy360",
-        "name": "360资源",
-        "type": 1,
-        "api": "https://360zy.com/api.php/provide/vod/",
-        "searchable": 1,
-        "quickSearch": 1,
-        "filterable": 1,
-        "changeable": 1
-      },
       "unreachableStreak": 0,
       "pollutingReason": "unsearchable"
     },
@@ -217,16 +167,6 @@
       "lastVerdict": "listonly",
       "lastNote": "list ok(20) but search nolist",
       "source": "seed",
-      "site": {
-        "key": "maotaizy",
-        "name": "茅台资源",
-        "type": 1,
-        "api": "https://caiji.maotaizy.cc/api.php/provide/vod/",
-        "searchable": 1,
-        "quickSearch": 1,
-        "filterable": 1,
-        "changeable": 1
-      },
       "pollutingSince": "2026-12-04",
       "pollutingReason": "listonly",
       "unreachableStreak": 0
@@ -236,31 +176,11 @@
       "name": "卧龙资源",
       "api": "https://wolongzyw.com/api.php/provide/vod/",
       "isAdult": false,
-      "tiers": [
-        "lite",
-        "adult",
-        "full"
-      ],
       "status": "purged",
-      "failStreak": 7,
-      "addedAt": "2026-12-04",
-      "lastOk": null,
-      "lastCheck": "2026-12-10",
+      "purgedAt": "2026-12-10",
       "lastVerdict": "notjson",
       "lastNote": "域名出售页",
-      "source": "seed",
-      "site": {
-        "key": "wolong",
-        "name": "卧龙资源",
-        "type": 1,
-        "api": "https://wolongzyw.com/api.php/provide/vod/",
-        "searchable": 1,
-        "quickSearch": 1,
-        "filterable": 1,
-        "changeable": 1
-      },
-      "unreachableStreak": 0,
-      "purgedAt": "2026-12-10"
+      "source": "seed"
     },
     {
       "key": "jisu",
@@ -280,81 +200,31 @@
       "lastVerdict": "ok",
       "lastNote": "",
       "source": "seed",
-      "site": {
-        "key": "jisu",
-        "name": "极速资源",
-        "type": 1,
-        "api": "https://jszyapi.com/api.php/provide/vod/",
-        "searchable": 1,
-        "quickSearch": 1,
-        "filterable": 1,
-        "changeable": 1,
-        "ext": "https://jszyapi.com"
-      },
       "pollutingReason": "listonly",
-      "unreachableStreak": 0
+      "unreachableStreak": 0,
+      "ext": "https://jszyapi.com"
     },
     {
       "key": "dbzy",
       "name": "豆瓣资源",
       "api": "https://dbzy.tv/api.php/provide/vod/",
       "isAdult": false,
-      "tiers": [
-        "lite",
-        "adult",
-        "full"
-      ],
       "status": "purged",
-      "failStreak": 7,
-      "addedAt": "2026-12-04",
-      "lastOk": null,
-      "lastCheck": "2026-12-10",
+      "purgedAt": "2026-12-10",
       "lastVerdict": "http",
       "lastNote": "relay HTTP 530",
-      "source": "seed",
-      "site": {
-        "key": "dbzy",
-        "name": "豆瓣资源",
-        "type": 1,
-        "api": "https://dbzy.tv/api.php/provide/vod/",
-        "searchable": 1,
-        "quickSearch": 1,
-        "filterable": 1,
-        "changeable": 1
-      },
-      "unreachableStreak": 0,
-      "purgedAt": "2026-12-10"
+      "source": "seed"
     },
     {
       "key": "mozhua",
       "name": "魔爪资源",
       "api": "https://mozhuazy.com/api.php/provide/vod/",
       "isAdult": false,
-      "tiers": [
-        "lite",
-        "adult",
-        "full"
-      ],
       "status": "purged",
-      "failStreak": 7,
-      "addedAt": "2026-12-04",
-      "lastOk": null,
-      "lastCheck": "2026-12-10",
+      "purgedAt": "2026-12-10",
       "lastVerdict": "notjson",
       "lastNote": "域名出售页",
-      "source": "seed",
-      "site": {
-        "key": "mozhua",
-        "name": "魔爪资源",
-        "type": 1,
-        "api": "https://mozhuazy.com/api.php/provide/vod/",
-        "searchable": 1,
-        "quickSearch": 1,
-        "filterable": 1,
-        "changeable": 1
-      },
-      "unreachableStreak": 0,
-      "purgedAt": "2026-12-10"
+      "source": "seed"
     },
     {
       "key": "mdzy",
@@ -374,16 +244,6 @@
       "lastVerdict": "ok",
       "lastNote": "",
       "source": "seed",
-      "site": {
-        "key": "mdzy",
-        "name": "魔都资源",
-        "type": 1,
-        "api": "https://www.mdzyapi.com/api.php/provide/vod/",
-        "searchable": 1,
-        "quickSearch": 1,
-        "filterable": 1,
-        "changeable": 1
-      },
       "unreachableStreak": 0
     },
     {
@@ -404,16 +264,6 @@
       "lastVerdict": "polluting",
       "lastNote": "忽略搜索词：搜不存在的词仍返回 20 条",
       "source": "seed",
-      "site": {
-        "key": "zuid",
-        "name": "最大资源",
-        "type": 1,
-        "api": "https://api.zuidapi.com/api.php/provide/vod/",
-        "searchable": 1,
-        "quickSearch": 1,
-        "filterable": 1,
-        "changeable": 1
-      },
       "pollutingReason": "polluting",
       "unreachableStreak": 0,
       "pollutingSince": "2026-12-09"
@@ -436,16 +286,6 @@
       "lastVerdict": "listonly",
       "lastNote": "list ok(20) but search http",
       "source": "seed",
-      "site": {
-        "key": "yinghua",
-        "name": "樱花资源",
-        "type": 1,
-        "api": "https://m3u8.apiyhzy.com/api.php/provide/vod/",
-        "searchable": 1,
-        "quickSearch": 1,
-        "filterable": 1,
-        "changeable": 1
-      },
       "pollutingSince": "2026-12-04",
       "pollutingReason": "listonly",
       "unreachableStreak": 0
@@ -468,16 +308,6 @@
       "lastVerdict": "ok",
       "lastNote": "",
       "source": "seed",
-      "site": {
-        "key": "wujin",
-        "name": "无尽资源",
-        "type": 1,
-        "api": "https://api.wujinapi.me/api.php/provide/vod/",
-        "searchable": 1,
-        "quickSearch": 1,
-        "filterable": 1,
-        "changeable": 1
-      },
       "pollutingReason": "listonly",
       "unreachableStreak": 0
     },
@@ -486,31 +316,11 @@
       "name": "旺旺短剧",
       "api": "https://wwzy.tv/api.php/provide/vod/",
       "isAdult": false,
-      "tiers": [
-        "lite",
-        "adult",
-        "full"
-      ],
       "status": "purged",
-      "failStreak": 7,
-      "addedAt": "2026-12-04",
-      "lastOk": null,
-      "lastCheck": "2026-12-10",
+      "purgedAt": "2026-12-10",
       "lastVerdict": "notjson",
       "lastNote": "天涯影视资源 | 海量资源永久免费 var maccms={\"path\":\"\",",
-      "source": "seed",
-      "site": {
-        "key": "wwzy",
-        "name": "旺旺短剧",
-        "type": 1,
-        "api": "https://wwzy.tv/api.php/provide/vod/",
-        "searchable": 1,
-        "quickSearch": 1,
-        "filterable": 1,
-        "changeable": 1
-      },
-      "unreachableStreak": 0,
-      "purgedAt": "2026-12-10"
+      "source": "seed"
     },
     {
       "key": "ikun",
@@ -530,16 +340,6 @@
       "lastVerdict": "ok",
       "lastNote": "",
       "source": "seed",
-      "site": {
-        "key": "ikun",
-        "name": "iKun资源",
-        "type": 1,
-        "api": "https://ikunzyapi.com/api.php/provide/vod/",
-        "searchable": 1,
-        "quickSearch": 1,
-        "filterable": 1,
-        "changeable": 1
-      },
       "unreachableStreak": 0
     },
     {
@@ -560,16 +360,6 @@
       "lastVerdict": "ok",
       "lastNote": "",
       "source": "seed",
-      "site": {
-        "key": "lzi",
-        "name": "量子资源",
-        "type": 1,
-        "api": "https://cj.lziapi.com/api.php/provide/vod/",
-        "searchable": 1,
-        "quickSearch": 1,
-        "filterable": 1,
-        "changeable": 1
-      },
       "unreachableStreak": 0,
       "pollutingReason": "listonly"
     },
@@ -591,16 +381,6 @@
       "lastVerdict": "http",
       "lastNote": "relay HTTP 403",
       "source": "seed",
-      "site": {
-        "key": "bdzy",
-        "name": "百度资源",
-        "type": 1,
-        "api": "https://api.apibdzy.com/api.php/provide/vod/",
-        "searchable": 1,
-        "quickSearch": 1,
-        "filterable": 1,
-        "changeable": 1
-      },
       "unreachableStreak": 0
     },
     {
@@ -621,16 +401,6 @@
       "lastVerdict": "ok",
       "lastNote": "",
       "source": "seed",
-      "site": {
-        "key": "hongniuzy",
-        "name": "红牛资源",
-        "type": 1,
-        "api": "https://www.hongniuzy2.com/api.php/provide/vod/",
-        "searchable": 1,
-        "quickSearch": 1,
-        "filterable": 1,
-        "changeable": 1
-      },
       "unreachableStreak": 0
     },
     {
@@ -651,16 +421,6 @@
       "lastVerdict": "ok",
       "lastNote": "",
       "source": "seed",
-      "site": {
-        "key": "xinlangaa",
-        "name": "新浪资源",
-        "type": 1,
-        "api": "https://api.xinlangapi.com/xinlangapi.php/provide/vod/",
-        "searchable": 1,
-        "quickSearch": 1,
-        "filterable": 1,
-        "changeable": 1
-      },
       "unreachableStreak": 0,
       "pollutingReason": "listonly"
     },
@@ -682,18 +442,8 @@
       "lastVerdict": "ok",
       "lastNote": "",
       "source": "seed",
-      "site": {
-        "key": "ckzy",
-        "name": "CK资源",
-        "type": 1,
-        "api": "https://ckzy.me/api.php/provide/vod/",
-        "searchable": 1,
-        "quickSearch": 1,
-        "filterable": 1,
-        "changeable": 1,
-        "ext": "https://ckzy.me"
-      },
-      "unreachableStreak": 0
+      "unreachableStreak": 0,
+      "ext": "https://ckzy.me"
     },
     {
       "key": "ukuapi",
@@ -713,19 +463,9 @@
       "lastVerdict": "ok",
       "lastNote": "",
       "source": "seed",
-      "site": {
-        "key": "ukuapi",
-        "name": "U酷资源",
-        "type": 1,
-        "api": "https://api.ukuapi.com/api.php/provide/vod/",
-        "searchable": 1,
-        "quickSearch": 1,
-        "filterable": 1,
-        "changeable": 1,
-        "ext": "https://api.ukuapi.com"
-      },
       "unreachableStreak": 0,
-      "pollutingReason": "listonly"
+      "pollutingReason": "listonly",
+      "ext": "https://api.ukuapi.com"
     },
     {
       "key": "1080zyk",
@@ -745,19 +485,9 @@
       "lastVerdict": "ok",
       "lastNote": "",
       "source": "seed",
-      "site": {
-        "key": "1080zyk",
-        "name": "1080资源",
-        "type": 1,
-        "api": "https://api.1080zyku.com/inc/apijson.php/",
-        "searchable": 1,
-        "quickSearch": 1,
-        "filterable": 1,
-        "changeable": 1,
-        "ext": "https://api.1080zyku.com"
-      },
       "unreachableStreak": 0,
-      "pollutingReason": "unsearchable"
+      "pollutingReason": "unsearchable",
+      "ext": "https://api.1080zyku.com"
     },
     {
       "key": "hhzyapi",
@@ -777,19 +507,9 @@
       "lastVerdict": "ok",
       "lastNote": "",
       "source": "seed",
-      "site": {
-        "key": "hhzyapi",
-        "name": "豪华资源",
-        "type": 1,
-        "api": "https://hhzyapi.com/api.php/provide/vod/",
-        "searchable": 1,
-        "quickSearch": 1,
-        "filterable": 1,
-        "changeable": 1,
-        "ext": "https://hhzyapi.com"
-      },
       "unreachableStreak": 0,
-      "pollutingReason": "listonly"
+      "pollutingReason": "listonly",
+      "ext": "https://hhzyapi.com"
     },
     {
       "key": "subocaiji",
@@ -809,16 +529,6 @@
       "lastVerdict": "ok",
       "lastNote": "",
       "source": "seed",
-      "site": {
-        "key": "subocaiji",
-        "name": "速博资源",
-        "type": 1,
-        "api": "https://subocaiji.com/api.php/provide/vod/",
-        "searchable": 1,
-        "quickSearch": 1,
-        "filterable": 1,
-        "changeable": 1
-      },
       "unreachableStreak": 0
     },
     {
@@ -826,32 +536,11 @@
       "name": "飘零资源",
       "api": "https://p2100.net/api.php/provide/vod/",
       "isAdult": false,
-      "tiers": [
-        "lite",
-        "adult",
-        "full"
-      ],
       "status": "purged",
-      "failStreak": 7,
-      "addedAt": "2026-12-04",
-      "lastOk": null,
-      "lastCheck": "2026-12-10",
+      "purgedAt": "2026-12-10",
       "lastVerdict": "http",
       "lastNote": "relay HTTP 403",
-      "source": "seed",
-      "site": {
-        "key": "p2100",
-        "name": "飘零资源",
-        "type": 1,
-        "api": "https://p2100.net/api.php/provide/vod/",
-        "searchable": 1,
-        "quickSearch": 1,
-        "filterable": 1,
-        "changeable": 1,
-        "ext": "https://p2100.net"
-      },
-      "unreachableStreak": 0,
-      "purgedAt": "2026-12-10"
+      "source": "seed"
     },
     {
       "key": "aqyzy",
@@ -871,19 +560,9 @@
       "lastVerdict": "ok",
       "lastNote": "",
       "source": "seed",
-      "site": {
-        "key": "aqyzy",
-        "name": "爱奇艺",
-        "type": 1,
-        "api": "https://iqiyizyapi.com/api.php/provide/vod/",
-        "searchable": 1,
-        "quickSearch": 1,
-        "filterable": 1,
-        "changeable": 1,
-        "ext": "https://iqiyizyapi.com"
-      },
       "unreachableStreak": 0,
-      "pollutingReason": "listonly"
+      "pollutingReason": "listonly",
+      "ext": "https://iqiyizyapi.com"
     },
     {
       "key": "yzzy",
@@ -903,16 +582,6 @@
       "lastVerdict": "ok",
       "lastNote": "",
       "source": "seed",
-      "site": {
-        "key": "yzzy",
-        "name": "优质资源",
-        "type": 1,
-        "api": "https://api.yzzy-api.com/inc/apijson.php/",
-        "searchable": 1,
-        "quickSearch": 1,
-        "filterable": 1,
-        "changeable": 1
-      },
       "unreachableStreak": 0,
       "pollutingReason": "unsearchable"
     },
@@ -934,16 +603,6 @@
       "lastVerdict": "ok",
       "lastNote": "",
       "source": "seed",
-      "site": {
-        "key": "rycj",
-        "name": "如意资源",
-        "type": 1,
-        "api": "https://cj.rycjapi.com/api.php/provide/vod/",
-        "searchable": 1,
-        "quickSearch": 1,
-        "filterable": 1,
-        "changeable": 1
-      },
       "unreachableStreak": 0
     },
     {
@@ -964,19 +623,9 @@
       "lastVerdict": "ok",
       "lastNote": "",
       "source": "seed",
-      "site": {
-        "key": "jinyingzy",
-        "name": "金鹰点播",
-        "type": 1,
-        "api": "https://jinyingzy.com/api.php/provide/vod/",
-        "searchable": 1,
-        "quickSearch": 1,
-        "filterable": 1,
-        "changeable": 1,
-        "ext": "https://jinyingzy.com"
-      },
       "unreachableStreak": 0,
-      "pollutingReason": "listonly"
+      "pollutingReason": "listonly",
+      "ext": "https://jinyingzy.com"
     },
     {
       "key": "guangsuapi",
@@ -996,19 +645,9 @@
       "lastVerdict": "ok",
       "lastNote": "",
       "source": "seed",
-      "site": {
-        "key": "guangsuapi",
-        "name": "光速资源",
-        "type": 1,
-        "api": "https://api.guangsuapi.com/api.php/provide/vod/",
-        "searchable": 1,
-        "quickSearch": 1,
-        "filterable": 1,
-        "changeable": 1,
-        "ext": "https://api.guangsuapi.com"
-      },
       "unreachableStreak": 0,
-      "pollutingReason": "listonly"
+      "pollutingReason": "listonly",
+      "ext": "https://api.guangsuapi.com"
     },
     {
       "key": "www_maoyanzy_com",
@@ -1028,51 +667,20 @@
       "lastVerdict": "ok",
       "lastNote": "",
       "source": "seed",
-      "site": {
-        "key": "www_maoyanzy_com",
-        "name": "🎬猫眼资源",
-        "type": 1,
-        "api": "https://api.maoyanapi.top/api.php/provide/vod",
-        "searchable": 1,
-        "quickSearch": 1,
-        "filterable": 1,
-        "changeable": 1,
-        "ext": "https://www.maoyanzy.com"
-      },
       "unreachableStreak": 0,
-      "pollutingReason": "listonly"
+      "pollutingReason": "listonly",
+      "ext": "https://www.maoyanzy.com"
     },
     {
       "key": "api_wwzy_tv",
       "name": "🎬旺旺资源",
       "api": "https://api.wwzy.tv/api.php/provide/vod",
       "isAdult": false,
-      "tiers": [
-        "lite",
-        "adult",
-        "full"
-      ],
       "status": "purged",
-      "failStreak": 7,
-      "addedAt": "2026-12-04",
-      "lastOk": null,
-      "lastCheck": "2026-12-10",
+      "purgedAt": "2026-12-10",
       "lastVerdict": "notjson",
       "lastNote": "天涯影视资源 | 海量资源永久免费 var maccms={\"path\":\"\",",
-      "source": "seed",
-      "site": {
-        "key": "api_wwzy_tv",
-        "name": "🎬旺旺资源",
-        "type": 1,
-        "api": "https://api.wwzy.tv/api.php/provide/vod",
-        "searchable": 1,
-        "quickSearch": 1,
-        "filterable": 1,
-        "changeable": 1,
-        "ext": "https://api.wwzy.tv"
-      },
-      "unreachableStreak": 0,
-      "purgedAt": "2026-12-10"
+      "source": "seed"
     },
     {
       "key": "api_ukuapi88_com",
@@ -1092,18 +700,8 @@
       "lastVerdict": "ok",
       "lastNote": "",
       "source": "seed",
-      "site": {
-        "key": "api_ukuapi88_com",
-        "name": "🎬U酷影视",
-        "type": 1,
-        "api": "https://api.ukuapi88.com/api.php/provide/vod",
-        "searchable": 1,
-        "quickSearch": 1,
-        "filterable": 1,
-        "changeable": 1,
-        "ext": "https://www.ukuzy.com"
-      },
-      "unreachableStreak": 0
+      "unreachableStreak": 0,
+      "ext": "https://www.ukuzy.com"
     },
     {
       "key": "caiji_moduapi_cc",
@@ -1123,18 +721,8 @@
       "lastVerdict": "ok",
       "lastNote": "",
       "source": "seed",
-      "site": {
-        "key": "caiji_moduapi_cc",
-        "name": "🎬魔都动漫",
-        "type": 1,
-        "api": "https://caiji.moduapi.cc/api.php/provide/vod",
-        "searchable": 1,
-        "quickSearch": 1,
-        "filterable": 1,
-        "changeable": 1,
-        "ext": "https://caiji.moduapi.cc"
-      },
-      "unreachableStreak": 0
+      "unreachableStreak": 0,
+      "ext": "https://caiji.moduapi.cc"
     },
     {
       "key": "91md_me",
@@ -1153,18 +741,8 @@
       "lastVerdict": "ok",
       "lastNote": "",
       "source": "seed",
-      "site": {
-        "key": "91md_me",
-        "name": "🔞麻豆视频",
-        "type": 1,
-        "api": "https://91md.me/api.php/provide/vod",
-        "searchable": 1,
-        "quickSearch": 1,
-        "filterable": 1,
-        "changeable": 1,
-        "ext": "https://91md.me"
-      },
-      "unreachableStreak": 0
+      "unreachableStreak": 0,
+      "ext": "https://91md.me"
     },
     {
       "key": "155zy2_com",
@@ -1183,18 +761,8 @@
       "lastVerdict": "ok",
       "lastNote": "",
       "source": "seed",
-      "site": {
-        "key": "155zy2_com",
-        "name": "🔞155-资源",
-        "type": 1,
-        "api": "https://155api.com/api.php/provide/vod",
-        "searchable": 1,
-        "quickSearch": 1,
-        "filterable": 1,
-        "changeable": 1,
-        "ext": "https://155zy2.com"
-      },
-      "unreachableStreak": 0
+      "unreachableStreak": 0,
+      "ext": "https://155zy2.com"
     },
     {
       "key": "apiyutu_com",
@@ -1213,18 +781,8 @@
       "lastVerdict": "ok",
       "lastNote": "",
       "source": "seed",
-      "site": {
-        "key": "apiyutu_com",
-        "name": "🔞玉兔资源",
-        "type": 1,
-        "api": "https://apiyutu.com/api.php/provide/vod",
-        "searchable": 1,
-        "quickSearch": 1,
-        "filterable": 1,
-        "changeable": 1,
-        "ext": "https://apiyutu.com"
-      },
-      "unreachableStreak": 0
+      "unreachableStreak": 0,
+      "ext": "https://apiyutu.com"
     },
     {
       "key": "fhapi9_com",
@@ -1243,18 +801,8 @@
       "lastVerdict": "ok",
       "lastNote": "",
       "source": "seed",
-      "site": {
-        "key": "fhapi9_com",
-        "name": "🔞番号资源",
-        "type": 1,
-        "api": "http://fhapi9.com/api.php/provide/vod",
-        "searchable": 1,
-        "quickSearch": 1,
-        "filterable": 1,
-        "changeable": 1,
-        "ext": "http://fhapi9.com"
-      },
-      "unreachableStreak": 0
+      "unreachableStreak": 0,
+      "ext": "http://fhapi9.com"
     },
     {
       "key": "apilsbzy1_com",
@@ -1273,18 +821,8 @@
       "lastVerdict": "ok",
       "lastNote": "",
       "source": "seed",
-      "site": {
-        "key": "apilsbzy1_com",
-        "name": "🔞-老色逼-",
-        "type": 1,
-        "api": "https://apilsbzy1.com/api.php/provide/vod",
-        "searchable": 1,
-        "quickSearch": 1,
-        "filterable": 1,
-        "changeable": 1,
-        "ext": "https://apilsbzy1.com"
-      },
-      "unreachableStreak": 0
+      "unreachableStreak": 0,
+      "ext": "https://apilsbzy1.com"
     },
     {
       "key": "xiaojizy_live",
@@ -1303,18 +841,8 @@
       "lastVerdict": "ok",
       "lastNote": "",
       "source": "seed",
-      "site": {
-        "key": "xiaojizy_live",
-        "name": "🔞小鸡资源",
-        "type": 1,
-        "api": "https://api.xiaojizy.live/provide/vod",
-        "searchable": 1,
-        "quickSearch": 1,
-        "filterable": 1,
-        "changeable": 1,
-        "ext": "https://xiaojizy.live"
-      },
-      "unreachableStreak": 0
+      "unreachableStreak": 0,
+      "ext": "https://xiaojizy.live"
     },
     {
       "key": "hsckzy_xyz",
@@ -1333,19 +861,9 @@
       "lastVerdict": "ok",
       "lastNote": "",
       "source": "seed",
-      "site": {
-        "key": "hsckzy_xyz",
-        "name": "🔞黄色仓库",
-        "type": 1,
-        "api": "https://hsckzy.xyz/api.php/provide/vod",
-        "searchable": 1,
-        "quickSearch": 1,
-        "filterable": 1,
-        "changeable": 1,
-        "ext": "https://hsckzy.xyz"
-      },
       "unreachableStreak": 0,
-      "pollutingReason": "listonly"
+      "pollutingReason": "listonly",
+      "ext": "https://hsckzy.xyz"
     },
     {
       "key": "apidanaizi_com",
@@ -1364,18 +882,8 @@
       "lastVerdict": "ok",
       "lastNote": "",
       "source": "seed",
-      "site": {
-        "key": "apidanaizi_com",
-        "name": "🔞-大奶子-",
-        "type": 1,
-        "api": "https://apidanaizi.com/api.php/provide/vod",
-        "searchable": 1,
-        "quickSearch": 1,
-        "filterable": 1,
-        "changeable": 1,
-        "ext": "https://apidanaizi.com"
-      },
-      "unreachableStreak": 0
+      "unreachableStreak": 0,
+      "ext": "https://apidanaizi.com"
     },
     {
       "key": "jkunzyapi_com",
@@ -1394,18 +902,8 @@
       "lastVerdict": "ok",
       "lastNote": "",
       "source": "seed",
-      "site": {
-        "key": "jkunzyapi_com",
-        "name": "🔞jkun资源",
-        "type": 1,
-        "api": "https://jkunzyapi.com/api.php/provide/vod",
-        "searchable": 1,
-        "quickSearch": 1,
-        "filterable": 1,
-        "changeable": 1,
-        "ext": "https://jkunzyapi.com"
-      },
-      "unreachableStreak": 0
+      "unreachableStreak": 0,
+      "ext": "https://jkunzyapi.com"
     },
     {
       "key": "lbapi9_com",
@@ -1424,19 +922,9 @@
       "lastVerdict": "ok",
       "lastNote": "",
       "source": "seed",
-      "site": {
-        "key": "lbapi9_com",
-        "name": "🔞乐播资源",
-        "type": 1,
-        "api": "https://lbapi9.com/api.php/provide/vod",
-        "searchable": 1,
-        "quickSearch": 1,
-        "filterable": 1,
-        "changeable": 1,
-        "ext": "https://lbapi9.com"
-      },
       "unreachableStreak": 0,
-      "pollutingReason": "unsearchable"
+      "pollutingReason": "unsearchable",
+      "ext": "https://lbapi9.com"
     },
     {
       "key": "naixxzy_com",
@@ -1455,20 +943,10 @@
       "lastVerdict": "http",
       "lastNote": "relay HTTP 504",
       "source": "seed",
-      "site": {
-        "key": "naixxzy_com",
-        "name": "🔞奶香资源",
-        "type": 1,
-        "api": "https://Naixxzy.com/api.php/provide/vod",
-        "searchable": 1,
-        "quickSearch": 1,
-        "filterable": 1,
-        "changeable": 1,
-        "ext": "https://Naixxzy.com"
-      },
       "pollutingSince": "2026-12-04",
       "pollutingReason": "listonly",
-      "unreachableStreak": 0
+      "unreachableStreak": 0,
+      "ext": "https://Naixxzy.com"
     },
     {
       "key": "slapibf_com",
@@ -1487,19 +965,9 @@
       "lastVerdict": "ok",
       "lastNote": "",
       "source": "seed",
-      "site": {
-        "key": "slapibf_com",
-        "name": "🔞森林资源",
-        "type": 1,
-        "api": "https://beiyong.slapibf.com/api.php/provide/vod",
-        "searchable": 1,
-        "quickSearch": 1,
-        "filterable": 1,
-        "changeable": 1,
-        "ext": "https://slapibf.com"
-      },
       "unreachableStreak": 0,
-      "pollutingReason": "unsearchable"
+      "pollutingReason": "unsearchable",
+      "ext": "https://slapibf.com"
     },
     {
       "key": "apilj_com",
@@ -1518,18 +986,8 @@
       "lastVerdict": "ok",
       "lastNote": "",
       "source": "seed",
-      "site": {
-        "key": "apilj_com",
-        "name": "🔞辣椒资源",
-        "type": 1,
-        "api": "https://apilj.com/api.php/provide/vod",
-        "searchable": 1,
-        "quickSearch": 1,
-        "filterable": 1,
-        "changeable": 1,
-        "ext": "https://apilj.com"
-      },
-      "unreachableStreak": 0
+      "unreachableStreak": 0,
+      "ext": "https://apilj.com"
     },
     {
       "key": "shayuapi_com",
@@ -1548,18 +1006,8 @@
       "lastVerdict": "ok",
       "lastNote": "",
       "source": "seed",
-      "site": {
-        "key": "shayuapi_com",
-        "name": "🔞鲨鱼资源",
-        "type": 1,
-        "api": "https://shayuapi.com/api.php/provide/vod",
-        "searchable": 1,
-        "quickSearch": 1,
-        "filterable": 1,
-        "changeable": 1,
-        "ext": "https://shayuapi.com"
-      },
-      "unreachableStreak": 0
+      "unreachableStreak": 0,
+      "ext": "https://shayuapi.com"
     },
     {
       "key": "didizy_com",
@@ -1578,18 +1026,8 @@
       "lastVerdict": "ok",
       "lastNote": "",
       "source": "seed",
-      "site": {
-        "key": "didizy_com",
-        "name": "🔞滴滴资源",
-        "type": 1,
-        "api": "https://api.ddapi.cc/api.php/provide/vod",
-        "searchable": 1,
-        "quickSearch": 1,
-        "filterable": 1,
-        "changeable": 1,
-        "ext": "https://didizy.com"
-      },
-      "unreachableStreak": 0
+      "unreachableStreak": 0,
+      "ext": "https://didizy.com"
     },
     {
       "key": "heiliaozy_cc",
@@ -1608,18 +1046,8 @@
       "lastVerdict": "ok",
       "lastNote": "",
       "source": "seed",
-      "site": {
-        "key": "heiliaozy_cc",
-        "name": "🔞黑料资源",
-        "type": 1,
-        "api": "https://www.heiliaozyapi.com/api.php/provide/vod",
-        "searchable": 1,
-        "quickSearch": 1,
-        "filterable": 1,
-        "changeable": 1,
-        "ext": "https://heiliaozy.cc"
-      },
-      "unreachableStreak": 0
+      "unreachableStreak": 0,
+      "ext": "https://heiliaozy.cc"
     },
     {
       "key": "thzy8_me",
@@ -1638,19 +1066,9 @@
       "lastVerdict": "ok",
       "lastNote": "",
       "source": "seed",
-      "site": {
-        "key": "thzy8_me",
-        "name": "🔞桃花资源",
-        "type": 1,
-        "api": "https://thzy1.me/api.php/provide/vod",
-        "searchable": 1,
-        "quickSearch": 1,
-        "filterable": 1,
-        "changeable": 1,
-        "ext": "https://thzy8.me"
-      },
       "unreachableStreak": 0,
-      "pollutingReason": "listonly"
+      "pollutingReason": "listonly",
+      "ext": "https://thzy8.me"
     },
     {
       "key": "www_jingpinx_com",
@@ -1669,49 +1087,19 @@
       "lastVerdict": "ok",
       "lastNote": "",
       "source": "seed",
-      "site": {
-        "key": "www_jingpinx_com",
-        "name": "🔞精品资源",
-        "type": 1,
-        "api": "https://www.jingpinx.com/api.php/provide/vod",
-        "searchable": 1,
-        "quickSearch": 1,
-        "filterable": 1,
-        "changeable": 1,
-        "ext": "https://www.jingpinx.com"
-      },
-      "unreachableStreak": 0
+      "unreachableStreak": 0,
+      "ext": "https://www.jingpinx.com"
     },
     {
       "key": "souavzyw_com",
       "name": "🔞souavZY",
       "api": "https://api.souavzyw.net/api.php/provide/vod",
       "isAdult": true,
-      "tiers": [
-        "adult",
-        "full"
-      ],
       "status": "purged",
-      "failStreak": 7,
-      "addedAt": "2026-12-04",
-      "lastOk": null,
-      "lastCheck": "2026-12-10",
+      "purgedAt": "2026-12-10",
       "lastVerdict": "http",
       "lastNote": "relay HTTP 530",
-      "source": "seed",
-      "site": {
-        "key": "souavzyw_com",
-        "name": "🔞souavZY",
-        "type": 1,
-        "api": "https://api.souavzyw.net/api.php/provide/vod",
-        "searchable": 1,
-        "quickSearch": 1,
-        "filterable": 1,
-        "changeable": 1,
-        "ext": "https://api.souavzyw.net"
-      },
-      "unreachableStreak": 0,
-      "purgedAt": "2026-12-10"
+      "source": "seed"
     },
     {
       "key": "zuidazy_co",
@@ -1729,20 +1117,10 @@
       "lastVerdict": "polluting",
       "lastNote": "忽略搜索词：搜不存在的词仍返回 20 条",
       "source": "seed",
-      "site": {
-        "key": "zuidazy_co",
-        "name": "🎬最大点播",
-        "type": 1,
-        "api": "https://zuidazy.me/api.php/provide/vod",
-        "searchable": 1,
-        "quickSearch": 1,
-        "filterable": 1,
-        "changeable": 1,
-        "ext": "https://zuidazy.co"
-      },
       "pollutingSince": "2026-12-04",
       "pollutingReason": "polluting",
-      "unreachableStreak": 0
+      "unreachableStreak": 0,
+      "ext": "https://zuidazy.co"
     },
     {
       "key": "wujinzy_com",
@@ -1760,18 +1138,8 @@
       "lastVerdict": "ok",
       "lastNote": "",
       "source": "seed",
-      "site": {
-        "key": "wujinzy_com",
-        "name": "🎬无尽影视",
-        "type": 1,
-        "api": "https://api.wujinapi.com/api.php/provide/vod",
-        "searchable": 1,
-        "quickSearch": 1,
-        "filterable": 1,
-        "changeable": 1,
-        "ext": "https://wujinzy.com"
-      },
-      "unreachableStreak": 0
+      "unreachableStreak": 0,
+      "ext": "https://wujinzy.com"
     },
     {
       "key": "www_huyaapi_com",
@@ -1789,18 +1157,8 @@
       "lastVerdict": "ok",
       "lastNote": "",
       "source": "seed",
-      "site": {
-        "key": "www_huyaapi_com",
-        "name": "🎬虎牙资源",
-        "type": 1,
-        "api": "https://www.huyaapi.com/api.php/provide/vod",
-        "searchable": 1,
-        "quickSearch": 1,
-        "filterable": 1,
-        "changeable": 1,
-        "ext": "https://www.huyaapi.com"
-      },
-      "unreachableStreak": 0
+      "unreachableStreak": 0,
+      "ext": "https://www.huyaapi.com"
     },
     {
       "key": "yayazy3_com",
@@ -1818,20 +1176,10 @@
       "lastVerdict": "listonly",
       "lastNote": "list ok(20) but search notjson",
       "source": "seed",
-      "site": {
-        "key": "yayazy3_com",
-        "name": "🎬鸭鸭资源",
-        "type": 1,
-        "api": "https://cj.yayazy.net/api.php/provide/vod",
-        "searchable": 1,
-        "quickSearch": 1,
-        "filterable": 1,
-        "changeable": 1,
-        "ext": "https://yayazy3.com"
-      },
       "pollutingSince": "2026-12-04",
       "pollutingReason": "listonly",
-      "unreachableStreak": 0
+      "unreachableStreak": 0,
+      "ext": "https://yayazy3.com"
     },
     {
       "key": "suonizy_net",
@@ -1849,20 +1197,10 @@
       "lastVerdict": "listonly",
       "lastNote": "list ok(20) but search notjson",
       "source": "seed",
-      "site": {
-        "key": "suonizy_net",
-        "name": "🎬索尼资源",
-        "type": 1,
-        "api": "https://suoniapi.com/api.php/provide/vod",
-        "searchable": 1,
-        "quickSearch": 1,
-        "filterable": 1,
-        "changeable": 1,
-        "ext": "https://suonizy.net"
-      },
       "pollutingSince": "2026-12-04",
       "pollutingReason": "listonly",
-      "unreachableStreak": 0
+      "unreachableStreak": 0,
+      "ext": "https://suonizy.net"
     },
     {
       "key": "kuaichezy_com",
@@ -1880,20 +1218,10 @@
       "lastVerdict": "listonly",
       "lastNote": "list ok(20) but search notjson",
       "source": "seed",
-      "site": {
-        "key": "kuaichezy_com",
-        "name": "🎬快车资源",
-        "type": 1,
-        "api": "https://caiji.kuaichezy.org/api.php/provide/vod",
-        "searchable": 1,
-        "quickSearch": 1,
-        "filterable": 1,
-        "changeable": 1,
-        "ext": "https://kuaichezy.com"
-      },
       "pollutingSince": "2026-12-04",
       "pollutingReason": "listonly",
-      "unreachableStreak": 0
+      "unreachableStreak": 0,
+      "ext": "https://kuaichezy.com"
     },
     {
       "key": "shandianzy_com",
@@ -1911,20 +1239,10 @@
       "lastVerdict": "listonly",
       "lastNote": "list ok(20) but search notjson",
       "source": "seed",
-      "site": {
-        "key": "shandianzy_com",
-        "name": "🎬闪电资源",
-        "type": 1,
-        "api": "https://xsd.sdzyapi.com/api.php/provide/vod",
-        "searchable": 1,
-        "quickSearch": 1,
-        "filterable": 1,
-        "changeable": 1,
-        "ext": "https://shandianzy.com"
-      },
       "pollutingSince": "2026-12-04",
       "pollutingReason": "listonly",
-      "unreachableStreak": 0
+      "unreachableStreak": 0,
+      "ext": "https://shandianzy.com"
     },
     {
       "key": "doudouzy_com",
@@ -1942,78 +1260,30 @@
       "lastVerdict": "ok",
       "lastNote": "",
       "source": "seed",
-      "site": {
-        "key": "doudouzy_com",
-        "name": "🔞豆豆资源",
-        "type": 1,
-        "api": "https://api.douapi.cc/api.php/provide/vod",
-        "searchable": 1,
-        "quickSearch": 1,
-        "filterable": 1,
-        "changeable": 1,
-        "ext": "https://doudouzy.com"
-      },
-      "unreachableStreak": 0
+      "unreachableStreak": 0,
+      "ext": "https://doudouzy.com"
     },
     {
       "key": "www_xxibaozyw_com",
       "name": "🔞细胞资源",
       "api": "https://www.xxibaozyw.com/api.php/provide/vod",
       "isAdult": true,
-      "tiers": [
-        "full"
-      ],
       "status": "purged",
-      "failStreak": 7,
-      "addedAt": "2026-12-04",
-      "lastOk": null,
-      "lastCheck": "2026-12-10",
+      "purgedAt": "2026-12-10",
       "lastVerdict": "notjson",
       "lastNote": "域名出售页",
-      "source": "seed",
-      "site": {
-        "key": "www_xxibaozyw_com",
-        "name": "🔞细胞资源",
-        "type": 1,
-        "api": "https://www.xxibaozyw.com/api.php/provide/vod",
-        "searchable": 1,
-        "quickSearch": 1,
-        "filterable": 1,
-        "changeable": 1,
-        "ext": "https://www.xxibaozyw.com"
-      },
-      "unreachableStreak": 0,
-      "purgedAt": "2026-12-10"
+      "source": "seed"
     },
     {
       "key": "xiangjiaozyw_com",
       "name": "🔞香蕉资源",
       "api": "https://www.xiangjiaozyw.com/api.php/provide/vod",
       "isAdult": true,
-      "tiers": [
-        "full"
-      ],
       "status": "purged",
-      "failStreak": 7,
-      "addedAt": "2026-12-04",
-      "lastOk": null,
-      "lastCheck": "2026-12-10",
+      "purgedAt": "2026-12-10",
       "lastVerdict": "http",
       "lastNote": "relay HTTP 530",
-      "source": "seed",
-      "site": {
-        "key": "xiangjiaozyw_com",
-        "name": "🔞香蕉资源",
-        "type": 1,
-        "api": "https://www.xiangjiaozyw.com/api.php/provide/vod",
-        "searchable": 1,
-        "quickSearch": 1,
-        "filterable": 1,
-        "changeable": 1,
-        "ext": "https://www.xiangjiaozyw.com"
-      },
-      "unreachableStreak": 0,
-      "purgedAt": "2026-12-10"
+      "source": "seed"
     },
     {
       "key": "www_msnii_com",
@@ -2031,18 +1301,8 @@
       "lastVerdict": "ok",
       "lastNote": "",
       "source": "seed",
-      "site": {
-        "key": "www_msnii_com",
-        "name": "🔞-美少女-",
-        "type": 1,
-        "api": "https://www.msnii.com/api/json.php",
-        "searchable": 1,
-        "quickSearch": 1,
-        "filterable": 1,
-        "changeable": 1,
-        "ext": "https://www.msnii.com"
-      },
-      "unreachableStreak": 0
+      "unreachableStreak": 0,
+      "ext": "https://www.msnii.com"
     },
     {
       "key": "www_pgxdy_com",
@@ -2060,18 +1320,8 @@
       "lastVerdict": "ok",
       "lastNote": "",
       "source": "seed",
-      "site": {
-        "key": "www_pgxdy_com",
-        "name": "🔞-黄AVZY",
-        "type": 1,
-        "api": "https://www.pgxdy.com/api/json.php",
-        "searchable": 1,
-        "quickSearch": 1,
-        "filterable": 1,
-        "changeable": 1,
-        "ext": "https://www.pgxdy.com"
-      },
-      "unreachableStreak": 0
+      "unreachableStreak": 0,
+      "ext": "https://www.pgxdy.com"
     },
     {
       "key": "www_kxgav_com",
@@ -2089,18 +1339,8 @@
       "lastVerdict": "ok",
       "lastNote": "",
       "source": "seed",
-      "site": {
-        "key": "www_kxgav_com",
-        "name": "🔞白嫖资源",
-        "type": 1,
-        "api": "https://www.kxgav.com/api/json.php",
-        "searchable": 1,
-        "quickSearch": 1,
-        "filterable": 1,
-        "changeable": 1,
-        "ext": "https://www.kxgav.com"
-      },
-      "unreachableStreak": 0
+      "unreachableStreak": 0,
+      "ext": "https://www.kxgav.com"
     },
     {
       "key": "xingba111_com",
@@ -2118,108 +1358,41 @@
       "lastVerdict": "ok",
       "lastNote": "",
       "source": "seed",
-      "site": {
-        "key": "xingba111_com",
-        "name": "🔞杏吧资源",
-        "type": 1,
-        "api": "https://xingba222.com/api.php/provide/vod",
-        "searchable": 1,
-        "quickSearch": 1,
-        "filterable": 1,
-        "changeable": 1,
-        "ext": "https://xingba111.com"
-      },
-      "unreachableStreak": 0
+      "unreachableStreak": 0,
+      "ext": "https://xingba111.com"
     },
     {
       "key": "dadizy11_com",
       "name": "🔞大地资源",
       "api": "https://dadiapi.com/feifei",
       "isAdult": true,
-      "tiers": [
-        "full"
-      ],
       "status": "purged",
-      "failStreak": 7,
-      "addedAt": "2026-12-04",
-      "lastOk": null,
-      "lastCheck": "2026-12-10",
+      "purgedAt": "2026-12-10",
       "lastVerdict": "notjson",
       "lastNote": "RSS/XML",
-      "source": "seed",
-      "site": {
-        "key": "dadizy11_com",
-        "name": "🔞大地资源",
-        "type": 1,
-        "api": "https://dadiapi.com/feifei",
-        "searchable": 1,
-        "quickSearch": 1,
-        "filterable": 1,
-        "changeable": 1,
-        "ext": "https://dadizy11.com"
-      },
-      "unreachableStreak": 0,
-      "purgedAt": "2026-12-10"
+      "source": "seed"
     },
     {
       "key": "semaozy1_com",
       "name": "🔞色猫资源",
       "api": "https://caiji.semaozy.net/inc/apijson_vod.php/provide/vod",
       "isAdult": true,
-      "tiers": [
-        "full"
-      ],
       "status": "purged",
-      "failStreak": 7,
-      "addedAt": "2026-12-04",
-      "lastOk": null,
-      "lastCheck": "2026-12-10",
+      "purgedAt": "2026-12-10",
       "lastVerdict": "nolist",
       "lastNote": "",
-      "source": "seed",
-      "site": {
-        "key": "semaozy1_com",
-        "name": "🔞色猫资源",
-        "type": 1,
-        "api": "https://caiji.semaozy.net/inc/apijson_vod.php/provide/vod",
-        "searchable": 1,
-        "quickSearch": 1,
-        "filterable": 1,
-        "changeable": 1,
-        "ext": "https://semaozy1.com"
-      },
-      "unreachableStreak": 0,
-      "purgedAt": "2026-12-10"
+      "source": "seed"
     },
     {
       "key": "aosikazy_com",
       "name": "🔞-奥斯卡-",
       "api": "https://aosikazy.com/api.php/provide/vod",
       "isAdult": true,
-      "tiers": [
-        "full"
-      ],
       "status": "purged",
-      "failStreak": 7,
-      "addedAt": "2026-12-04",
-      "lastOk": null,
-      "lastCheck": "2026-12-10",
+      "purgedAt": "2026-12-10",
       "lastVerdict": "http",
       "lastNote": "relay HTTP 520",
-      "source": "seed",
-      "site": {
-        "key": "aosikazy_com",
-        "name": "🔞-奥斯卡-",
-        "type": 1,
-        "api": "https://aosikazy.com/api.php/provide/vod",
-        "searchable": 1,
-        "quickSearch": 1,
-        "filterable": 1,
-        "changeable": 1,
-        "ext": "https://aosikazy.com"
-      },
-      "unreachableStreak": 0,
-      "purgedAt": "2026-12-10"
+      "source": "seed"
     },
     {
       "key": "madouse_la",
@@ -2236,16 +1409,6 @@
       "lastCheck": "2026-12-11",
       "lastVerdict": "ok",
       "source": "discovery:qist/99188",
-      "site": {
-        "key": "madouse_la",
-        "name": "madouse_la",
-        "type": 1,
-        "api": "http://madouse.la/api.php/provide/vod",
-        "searchable": 1,
-        "quickSearch": 1,
-        "filterable": 1,
-        "changeable": 1
-      },
       "lastNote": "",
       "unreachableStreak": 0
     },
@@ -2264,16 +1427,6 @@
       "lastCheck": "2026-12-11",
       "lastVerdict": "ok",
       "source": "discovery:qist/99188",
-      "site": {
-        "key": "cj_ffzyapi_com",
-        "name": "cj_ffzyapi_com",
-        "type": 1,
-        "api": "http://cj.ffzyapi.com/api.php/provide/vod",
-        "searchable": 1,
-        "quickSearch": 1,
-        "filterable": 1,
-        "changeable": 1
-      },
       "lastNote": "",
       "unreachableStreak": 0
     },
@@ -2292,16 +1445,6 @@
       "lastCheck": "2026-12-11",
       "lastVerdict": "ok",
       "source": "discovery:qist/99188",
-      "site": {
-        "key": "ffzy_tv",
-        "name": "ffzy_tv",
-        "type": 1,
-        "api": "https://ffzy.tv/api.php/provide/vod",
-        "searchable": 1,
-        "quickSearch": 1,
-        "filterable": 1,
-        "changeable": 1
-      },
       "lastNote": "",
       "unreachableStreak": 0
     },
@@ -2320,16 +1463,6 @@
       "lastCheck": "2026-12-11",
       "lastVerdict": "ok",
       "source": "discovery:jifeng250/tvbox-sources",
-      "site": {
-        "key": "lzizy1_com",
-        "name": "lzizy1_com",
-        "type": 1,
-        "api": "https://lzizy1.com/api.php/provide/vod",
-        "searchable": 1,
-        "quickSearch": 1,
-        "filterable": 1,
-        "changeable": 1
-      },
       "lastNote": "",
       "unreachableStreak": 0
     },
@@ -2348,16 +1481,6 @@
       "lastCheck": "2026-12-11",
       "lastVerdict": "ok",
       "source": "discovery:niubihu1/tvbox",
-      "site": {
-        "key": "xiguazy_tv",
-        "name": "xiguazy_tv",
-        "type": 1,
-        "api": "https://xiguazy.tv/api.php/provide/vod",
-        "searchable": 1,
-        "quickSearch": 1,
-        "filterable": 1,
-        "changeable": 1
-      },
       "lastNote": "",
       "unreachableStreak": 0
     },
@@ -2376,16 +1499,6 @@
       "lastCheck": "2026-12-11",
       "lastVerdict": "ok",
       "source": "discovery:niubihu1/tvbox",
-      "site": {
-        "key": "cdn_dzzyapi_com",
-        "name": "cdn_dzzyapi_com",
-        "type": 1,
-        "api": "https://cdn.dzzyapi.com/api.php/provide/vod",
-        "searchable": 1,
-        "quickSearch": 1,
-        "filterable": 1,
-        "changeable": 1
-      },
       "lastNote": "",
       "unreachableStreak": 0
     },
@@ -2406,16 +1519,6 @@
       "lastCheck": "2026-12-11",
       "lastVerdict": "http",
       "source": "discovery:jifeng250/curated",
-      "site": {
-        "key": "lovedan_net",
-        "name": "lovedan_net",
-        "type": 1,
-        "api": "https://lovedan.net/api.php/provide/vod",
-        "searchable": 1,
-        "quickSearch": 1,
-        "filterable": 1,
-        "changeable": 1
-      },
       "lastNote": "relay HTTP 403",
       "unreachableStreak": 0
     },
@@ -2436,16 +1539,6 @@
       "lastCheck": "2026-12-11",
       "lastVerdict": "ok",
       "source": "discovery:liu673cn/box",
-      "site": {
-        "key": "ffzy1_tv",
-        "name": "ffzy1_tv",
-        "type": 1,
-        "api": "http://ffzy1.tv/api.php/provide/vod",
-        "searchable": 1,
-        "quickSearch": 1,
-        "filterable": 1,
-        "changeable": 1
-      },
       "lastNote": "",
       "unreachableStreak": 0
     },
@@ -2466,16 +1559,6 @@
       "lastCheck": "2026-12-11",
       "lastVerdict": "ok",
       "source": "discovery:maoystv/6",
-      "site": {
-        "key": "qp_69mini_com",
-        "name": "qp_69mini_com",
-        "type": 1,
-        "api": "http://qp.69mini.com/api.php/provide/vod",
-        "searchable": 1,
-        "quickSearch": 1,
-        "filterable": 1,
-        "changeable": 1
-      },
       "lastNote": "",
       "unreachableStreak": 0
     },
@@ -2496,16 +1579,6 @@
       "lastCheck": "2026-12-11",
       "lastVerdict": "ok",
       "source": "discovery:TVboxorg/official",
-      "site": {
-        "key": "ffzy5_tv",
-        "name": "ffzy5_tv",
-        "type": 1,
-        "api": "http://ffzy5.tv/api.php/provide/vod",
-        "searchable": 1,
-        "quickSearch": 1,
-        "filterable": 1,
-        "changeable": 1
-      },
       "lastNote": "",
       "unreachableStreak": 0
     },
@@ -2526,16 +1599,6 @@
       "lastCheck": "2026-12-11",
       "lastVerdict": "ok",
       "source": "discovery:TVboxorg/official",
-      "site": {
-        "key": "api_dyttcj_com",
-        "name": "api_dyttcj_com",
-        "type": 1,
-        "api": "https://api.dyttcj.com/api.php/provide/vod",
-        "searchable": 1,
-        "quickSearch": 1,
-        "filterable": 1,
-        "changeable": 1
-      },
       "lastNote": "",
       "unreachableStreak": 0
     },
@@ -2556,16 +1619,6 @@
       "lastCheck": "2026-12-11",
       "lastVerdict": "ok",
       "source": "discovery:niubihu1/tvbox",
-      "site": {
-        "key": "subocj_com",
-        "name": "subocj_com",
-        "type": 1,
-        "api": "https://subocj.com/api.php/provide/vod",
-        "searchable": 1,
-        "quickSearch": 1,
-        "filterable": 1,
-        "changeable": 1
-      },
       "lastNote": "",
       "unreachableStreak": 0
     },
@@ -2586,16 +1639,6 @@
       "lastCheck": "2026-12-11",
       "lastVerdict": "ok",
       "source": "discovery:liu673cn/box",
-      "site": {
-        "key": "app_bfzyapi_com",
-        "name": "app_bfzyapi_com",
-        "type": 1,
-        "api": "https://app.bfzyapi.com/api.php/provide/vod",
-        "searchable": 1,
-        "quickSearch": 1,
-        "filterable": 1,
-        "changeable": 1
-      },
       "lastNote": "",
       "unreachableStreak": 0
     },
@@ -2616,16 +1659,6 @@
       "lastCheck": "2026-12-11",
       "lastVerdict": "ok",
       "source": "discovery:jifeng250/tvbox-sources",
-      "site": {
-        "key": "taopianapi_com",
-        "name": "taopianapi_com",
-        "type": 1,
-        "api": "https://taopianapi.com/cjapi/mc/vod/json.html",
-        "searchable": 1,
-        "quickSearch": 1,
-        "filterable": 1,
-        "changeable": 1
-      },
       "lastNote": "",
       "unreachableStreak": 0
     },
@@ -2646,16 +1679,6 @@
       "lastCheck": "2026-12-11",
       "lastVerdict": "ok",
       "source": "discovery:qist/jsm",
-      "site": {
-        "key": "xkykmovie_com",
-        "name": "xkykmovie_com",
-        "type": 1,
-        "api": "https://xkykmovie.com/api/maccms",
-        "searchable": 1,
-        "quickSearch": 1,
-        "filterable": 1,
-        "changeable": 1
-      },
       "lastNote": "",
       "unreachableStreak": 0
     }

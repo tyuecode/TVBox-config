@@ -281,7 +281,15 @@ async function main() {
     fail: live.length - okCount,
     confirmedDead: deadKeys.size,
     unknown: unknownCount,
-    relayUsable: directOnly,
+    /**
+     * 直连不通、但经中转可用的源数 —— 即「中转救回来的源」。
+     *
+     * 2026-12-11 审计：这个字段原名 relayUsable，字面意思是「中转可用数」，
+     * 但存的其实是 directOnly（仅直连失败的那部分）。历史值全是 0,0,0,0,0,2，
+     * 按字面理解会误以为「中转几乎不可用」，实际是「中转救回来的很少」。
+     * 改名 relayRescued 消除歧义。
+     */
+    relayRescued: directOnly,
     purged: applied.purged.length,
     promoted: promoted.length,
     recovered: applied.recovered.length,

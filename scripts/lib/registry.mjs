@@ -34,6 +34,37 @@ export const STATUS = {
   POLLUTING: 'polluting',
 }
 
+/**
+ * 这个源能不能出现在订阅里 —— **唯一定义处**。
+ *
+ * 排除两类：
+ *   purged    —— 已剔除去墓园
+ *   polluting —— 搜索不可用的源，放进来会污染搜索结果排序
+ *
+ * ===== 为什么必须只有这一份实现 =====
+ *
+ * 2026-12-11 审计发现：补位逻辑算「每档有多少源」时自己写了一遍
+ * `status !== PURGED`，漏掉了 polluting，而订阅渲染这边是排除 polluting 的。
+ * 结果 tierLoad 比实际订阅数偏大（实测 lite +4 / adult +4 / full +9），
+ * 补位时按错误的数字判断哪档缺口大，把源补错了档位。
+ *
+ * 所以这个判断收拢到状态机模块（状态语义本来就归它管），
+ * render.mjs 反向导入，两边永远同一口径。
+ */
+export function isSubscribable(src) {
+  if (!src) return false
+  if (src.status === STATUS.PURGED) return false
+  if (src.status === STATUS.POLLUTING) return false
+  return true
+}
+
+/** 某一档当前的**实际订阅源数**（与 renderTier 的输出条数一致） */
+export function countTier(sources, tier) {
+  return sources.filter(
+    (s) => isSubscribable(s) && (s.tiers || []).includes(tier)
+  ).length
+}
+
 /** 今天（UTC+8）的 YYYY-MM-DD */
 export function today() {
   return new Date(Date.now() + 8 * 3600 * 1000).toISOString().slice(0, 10)
@@ -174,14 +205,37 @@ export function applyProbeResults(sources, results, date, opts = {}) {
     // ---- 剔除判定 ----
     if (s.status !== STATUS.PURGED) {
       if (s.failStreak >= PURGE_THRESHOLD) {
-        s.status = STATUS.PURGED
-        s.purgedAt = date
         purged.push({
           key: s.key,
           name: s.name,
           failStreak: s.failStreak,
           lastVerdict: r.verdict,
         })
+        /**
+         * 进墓园后只保留「证明它曾经存在过、且别再被发现回来」的最小字段。
+         *
+         * 2026-12-11 审计：12 条墓园记录占了 registry.json 的 14%，
+         * 每条还带着完整 tiers / source / site / lastCheck 等，
+         * 但这些对已死的源毫无用处 —— 它们永不出订阅。
+         *
+         * 保留的都是有实际用途的：
+         *   api         discover 的 host 去重要用（防止重新发现同一个死源）
+         *   purgedAt    什么时候剔的
+         *   failStreak  死的时候累积了几天（排查「是不是被误杀」要看）
+         *   lastVerdict / lastNote  死因
+         */
+        return {
+          key: s.key,
+          name: s.name,
+          api: s.api,
+          isAdult: !!s.isAdult,
+          status: STATUS.PURGED,
+          purgedAt: date,
+          failStreak: s.failStreak,
+          lastVerdict: r.verdict,
+          lastNote: s.lastNote || '',
+          source: s.source || '',
+        }
       } else {
         s.status = STATUS.DEGRADED
         degraded.push({ key: s.key, name: s.name, failStreak: s.failStreak })
@@ -228,12 +282,12 @@ export function promoteFromPool(sources, pool, date, opts = {}) {
 
   if (candidates.length === 0) return { sources, pool, promoted: [] }
 
-  // 每档当前源数
+  // 每档**实际订阅源数**。
+  // 必须用 countTier（排除 polluting），不能只排除 purged——
+  // 否则 polluting 会被算进负载，补位补错档位（2026-12-11 审计修复）。
   const tierLoad = {}
   for (const t of ['lite', 'adult', 'full']) {
-    tierLoad[t] = sources.filter(
-      (s) => s.status !== STATUS.PURGED && (s.tiers || []).includes(t)
-    ).length
+    tierLoad[t] = countTier(sources, t)
   }
 
   const promoted = []
@@ -274,30 +328,26 @@ export function promoteFromPool(sources, pool, date, opts = {}) {
     ...sources,
     ...candidates
       .filter((c) => promotedSet.has(c.key))
-      .map((c) => ({
-        key: c.key,
-        name: c.name,
-        api: c.api,
-        isAdult: !!c.isAdult,
-        tiers: c.tiers || ['full'],
-        status: STATUS.ACTIVE,
-        failStreak: 0,
-        addedAt: date,
-        lastOk: date,
-        lastCheck: date,
-        lastVerdict: VERDICT.OK,
-        source: c.source || 'pool',
-        site: c.site || {
+      .map((c) => {
+        const rec = {
           key: c.key,
           name: c.name,
-          type: 1,
           api: c.api,
-          searchable: 1,
-          quickSearch: 1,
-          filterable: 1,
-          changeable: 1,
-        },
-      })),
+          isAdult: !!c.isAdult,
+          tiers: c.tiers || ['full'],
+          status: STATUS.ACTIVE,
+          failStreak: 0,
+          addedAt: date,
+          lastOk: date,
+          lastCheck: date,
+          lastVerdict: VERDICT.OK,
+          source: c.source || 'pool',
+        }
+        // ext 是唯一无法从 api 推导的站点字段，其余由 render.buildSite() 现拼
+        const ext = c.ext ?? (c.site && c.site.ext)
+        if (ext) rec.ext = ext
+        return rec
+      }),
   ]
 
   const nextPool = pool.filter((p) => !promotedSet.has(p.key))
@@ -330,6 +380,10 @@ export function prunePool(pool, results, date) {
 
 /**
  * 注册表完整性检查，用于部署/提交前的自检。
+ *
+ * 注意：墓园（purged）记录是刻意精简过的，只有 key/name/api 等最小字段，
+ * 没有 tiers / lastCheck。所以对它们只检查「还能认出这是哪个源」，
+ * 不要求完整的活跃字段——否则瘦身之后每次体检都会在这里报错。
  */
 export function validateRegistry(sources) {
   const problems = []
@@ -343,11 +397,15 @@ export function validateRegistry(sources) {
     if (!s.api || !/^https?:\/\//.test(s.api)) {
       problems.push(`key=${s.key} api 非法: ${s.api}`)
     }
-    if (!Array.isArray(s.tiers) || s.tiers.length === 0) {
-      problems.push(`key=${s.key} 缺少 tiers`)
-    }
     if (!Object.values(STATUS).includes(s.status)) {
       problems.push(`key=${s.key} 状态非法: ${s.status}`)
+    }
+
+    // 墓园只要求最小字段，下面的活跃字段检查跳过
+    if (s.status === STATUS.PURGED) continue
+
+    if (!Array.isArray(s.tiers) || s.tiers.length === 0) {
+      problems.push(`key=${s.key} 缺少 tiers`)
     }
     if (s.isAdult && (s.tiers || []).includes('lite')) {
       problems.push(`key=${s.key} 成人源出现在 lite 档`)

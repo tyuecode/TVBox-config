@@ -105,7 +105,7 @@ async function main() {
       const isAdult = /🔞/.test(site.name || '')
 
       if (!byKey.has(key)) {
-        byKey.set(key, {
+        const rec = {
           key,
           name: site.name,
           api: site.api,
@@ -119,18 +119,17 @@ async function main() {
           lastVerdict: null,
           lastNote: '',
           source: 'seed',
-          site: {
-            key: site.key,
-            name: site.name,
-            type: site.type ?? 1,
-            api: site.api,
-            searchable: site.searchable ?? 1,
-            quickSearch: site.quickSearch ?? 1,
-            filterable: site.filterable ?? 1,
-            changeable: site.changeable ?? 1,
-            ...(site.ext ? { ext: site.ext } : {}),
-          },
-        })
+        }
+        /**
+         * 只存 ext。
+         *
+         * site 对象里 key/name/api 与顶层逐字重复，
+         * type/searchable/quickSearch/filterable/changeable 全是固定值 1，
+         * 都能由 render.buildSite() 推导。ext 是唯一推不出来的
+         * （51 条里有 19 条的 host 与 api 不同，如 api.ffzyapi.com → ffzy5.tv）。
+         */
+        if (site.ext) rec.ext = site.ext
+        byKey.set(key, rec)
       }
       const rec = byKey.get(key)
       if (!rec.tiers.includes(tier)) rec.tiers.push(tier)

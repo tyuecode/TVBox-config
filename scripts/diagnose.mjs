@@ -18,6 +18,7 @@
  */
 
 import { loadRelayConfig } from './lib/config.mjs'
+import { fetchWithRetry, tokenFingerprint } from './lib/http.mjs'
 
 const TIERS = ['lite', 'adult', 'full']
 
@@ -34,6 +35,10 @@ const TIMEOUT = 20000
 /** 每个端点最多试几次 */
 const RETRIES = 3
 
+/** 薄封装，固定本脚本的超时/重试口径 */
+const fetchWithTimeout = (url, opts = {}) =>
+  fetchWithRetry(url, { ...opts, retries: RETRIES, timeoutMs: TIMEOUT })
+
 let relayBase = ''
 let problems = 0
 
@@ -47,40 +52,6 @@ function bad(msg, hint) {
 }
 function info(msg) {
   console.log(`    ${msg}`)
-}
-
-/**
- * 带重试的请求。
- *
- * 只有"连不上"类的错误才重试（超时 / reset / DNS），
- * HTTP 4xx/5xx 是服务端明确响应，不重试。
- */
-async function fetchWithTimeout(url, opts = {}) {
-  let last = null
-
-  for (let attempt = 1; attempt <= RETRIES; attempt++) {
-    const t0 = Date.now()
-    try {
-      const res = await fetch(url, { ...opts, signal: AbortSignal.timeout(TIMEOUT) })
-      const text = await res.text()
-      return { status: res.status, text, ms: Date.now() - t0, error: null, attempts: attempt }
-    } catch (e) {
-      const code = e.cause?.code || e.name
-      last = { status: -1, text: '', ms: Date.now() - t0, error: code || e.message, attempts: attempt }
-      // 还有机会就等一会儿再来
-      if (attempt < RETRIES) await new Promise((r) => setTimeout(r, 1500))
-    }
-  }
-
-  return last
-}
-
-async function sha256_12(s) {
-  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s))
-  return [...new Uint8Array(buf)]
-    .map((b) => b.toString(16).padStart(2, '0'))
-    .join('')
-    .slice(0, 12)
 }
 
 async function main() {
@@ -139,7 +110,7 @@ async function main() {
       if (!s || s.configured === false) {
         bad('Worker 未设置 ADMIN_TOKEN', 'Cloudflare → Worker → Settings → Variables 添加')
       } else if (token) {
-        const localHash = await sha256_12(token)
+        const localHash = await tokenFingerprint(token)
         if (localHash === s.sha256_12) {
           ok(`两边一致 (sha256_12=${localHash})`)
         } else {

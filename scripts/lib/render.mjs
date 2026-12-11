@@ -17,6 +17,8 @@
  * 一次搜索 ≈ 源数 次请求，个人用绰绰有余，但订阅地址不能公开。
  */
 
+import { isSubscribable } from './registry.mjs'
+
 /**
  * 三档共享的模板段
  *
@@ -87,17 +89,47 @@ export function buildRelayUrl(relayBase, token, api) {
 /**
  * 这个源能不能出现在订阅里。
  *
- * 排除两类：
- *   purged    —— 已剔除去墓园
- *   polluting —— 忽略搜索词的源，放进来会污染搜索结果排序
- *
- * polluting 只是不出现在订阅里，源仍在登记表中保留记录，
- * 源站恢复正常后会自动回到 active（见 registry.mjs 的状态机）。
+ * 定义已收拢到 registry.mjs（状态语义归它管），这里重新导出，
+ * 避免两边各写一份导致口径分叉——2026-12-11 审计就是因为
+ * 补位那边自己写了一遍 `status !== PURGED`，漏掉 polluting，
+ * 造成 tierLoad 与实际订阅数不一致。
  */
-export function isSubscribable(src) {
-  if (src.status === 'purged') return false
-  if (src.status === 'polluting') return false
-  return true
+export { isSubscribable }
+
+/**
+ * 把登记表里的一条源，合成 TVBox 的 site 对象。
+ *
+ * ===== 为什么不把 site 存在 registry 里 =====
+ *
+ * 2026-12-11 审计：registry 里 86/86 条都带着完整 site 对象，
+ * 而 site.key/name/api 与顶层同名字段**逐字重复**，
+ * type/searchable/quickSearch/filterable/changeable 则全部是固定值 1。
+ * 也就是说除了 ext，整个 site 都能从顶层字段推导出来，白占体积
+ * （registry.json 66KB，其中约 1/4 是这种重复）。
+ *
+ * 现在只存真正独有的 ext（51 条有，其中 19 条的 host 与 api 不同，推不出来），
+ * site 在渲染时现拼。这样 registry 更小、git diff 更干净。
+ *
+ * 兼容旧数据：如果记录里还带完整的 s.site（旧格式），优先用它的 ext，
+ * 其余字段仍然以顶层为准 —— 保证老 registry 不用迁移也能正常渲染。
+ */
+export function buildSite(src) {
+  const site = {
+    key: src.key,
+    name: src.name,
+    type: 1,
+    api: src.api,
+    searchable: 1,
+    quickSearch: 1,
+    filterable: 1,
+    changeable: 1,
+  }
+
+  // ext 是唯一无法从顶层推导的字段（如 api.ffzyapi.com 配 ext=ffzy5.tv）
+  const ext = src.ext ?? (src.site && src.site.ext)
+  if (ext) site.ext = ext
+
+  return site
 }
 
 /**
@@ -117,22 +149,11 @@ export function renderTier(sources, tier, opts = {}) {
     .filter(isSubscribable)
     .filter((s) => allowedInTier(s, tier))
     .map((s) => {
-      const site = { ...(s.site || {}) }
-      if (!site.api) {
-        site.key = s.key
-        site.name = s.name
-        site.type = 1
-        site.api = s.api
-        site.searchable = 1
-        site.quickSearch = 1
-        site.filterable = 1
-        site.changeable = 1
-      }
+      const site = buildSite(s)
 
       // 方案 A：改写成中转地址
       if (relayBase) {
-        const original = site.api || s.api
-        site.api = buildRelayUrl(relayBase, relayToken, original)
+        site.api = buildRelayUrl(relayBase, relayToken, site.api)
       }
 
       return site
