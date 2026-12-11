@@ -1,121 +1,29 @@
 {
   "summary": {
-    "date": "2026-12-10",
-    "ok": 57,
-    "fail": 26,
-    "confirmedDead": 14,
+    "date": "2026-12-11",
+    "ok": 62,
+    "fail": 12,
+    "confirmedDead": 3,
     "unknown": 0,
-    "relayUsable": 0,
-    "purged": 12,
-    "promoted": 3,
+    "relayUsable": 2,
+    "purged": 0,
+    "promoted": 0,
     "recovered": 0,
-    "degraded": 2,
-    "polluting": 12,
-    "depolluted": 1,
+    "degraded": 3,
+    "polluting": 9,
+    "depolluted": 2,
     "poolSize": 0,
     "tierCounts": {
-      "lite": 32,
-      "adult": 49,
-      "full": 62
+      "lite": 34,
+      "adult": 52,
+      "full": 65
     },
     "relayEnabled": true,
     "judgedBy": "relay",
-    "at": "2026-12-10T06:47:55.558Z"
+    "at": "2026-12-11T08:30:08.366Z"
   },
-  "purged": [
-    {
-      "key": "wolong",
-      "name": "卧龙资源",
-      "failStreak": 7,
-      "lastVerdict": "notjson"
-    },
-    {
-      "key": "dbzy",
-      "name": "豆瓣资源",
-      "failStreak": 7,
-      "lastVerdict": "http"
-    },
-    {
-      "key": "mozhua",
-      "name": "魔爪资源",
-      "failStreak": 7,
-      "lastVerdict": "notjson"
-    },
-    {
-      "key": "wwzy",
-      "name": "旺旺短剧",
-      "failStreak": 7,
-      "lastVerdict": "notjson"
-    },
-    {
-      "key": "p2100",
-      "name": "飘零资源",
-      "failStreak": 7,
-      "lastVerdict": "http"
-    },
-    {
-      "key": "api_wwzy_tv",
-      "name": "🎬旺旺资源",
-      "failStreak": 7,
-      "lastVerdict": "notjson"
-    },
-    {
-      "key": "souavzyw_com",
-      "name": "🔞souavZY",
-      "failStreak": 7,
-      "lastVerdict": "http"
-    },
-    {
-      "key": "www_xxibaozyw_com",
-      "name": "🔞细胞资源",
-      "failStreak": 7,
-      "lastVerdict": "notjson"
-    },
-    {
-      "key": "xiangjiaozyw_com",
-      "name": "🔞香蕉资源",
-      "failStreak": 7,
-      "lastVerdict": "http"
-    },
-    {
-      "key": "dadizy11_com",
-      "name": "🔞大地资源",
-      "failStreak": 7,
-      "lastVerdict": "notjson"
-    },
-    {
-      "key": "semaozy1_com",
-      "name": "🔞色猫资源",
-      "failStreak": 7,
-      "lastVerdict": "nolist"
-    },
-    {
-      "key": "aosikazy_com",
-      "name": "🔞-奥斯卡-",
-      "failStreak": 7,
-      "lastVerdict": "http"
-    }
-  ],
-  "promoted": [
-    {
-      "key": "app_bfzyapi_com",
-      "name": "app_bfzyapi_com",
-      "tier": "lite",
-      "source": "discovery:liu673cn/box"
-    },
-    {
-      "key": "taopianapi_com",
-      "name": "taopianapi_com",
-      "tier": "adult",
-      "source": "discovery:jifeng250/tvbox-sources"
-    },
-    {
-      "key": "xkykmovie_com",
-      "name": "xkykmovie_com",
-      "tier": "full",
-      "source": "discovery:qist/jsm"
-    }
-  ],
+  "purged": [],
+  "promoted": [],
   "polluting": [
     {
       "key": "tyyszy",
@@ -144,27 +52,6 @@
       "since": "2026-12-04",
       "reason": "listonly",
       "note": "list ok(20) but search http"
-    },
-    {
-      "key": "1080zyk",
-      "name": "1080资源",
-      "since": "2026-12-10",
-      "reason": "unsearchable",
-      "note": "自搜失败：搜自己的「小松空 Sora 空色的第一音符」返回 0 条"
-    },
-    {
-      "key": "yzzy",
-      "name": "优质资源",
-      "since": "2026-12-10",
-      "reason": "unsearchable",
-      "note": "自搜失败：搜自己的「小松空 Sora 空色的第一音符」返回 0 条"
-    },
-    {
-      "key": "naixxzy_com",
-      "name": "🔞奶香资源",
-      "since": "2026-12-04",
-      "reason": "listonly",
-      "note": "list ok(50) but search notjson"
     },
     {
       "key": "zuidazy_co",
@@ -204,8 +91,12 @@
   ],
   "depolluted": [
     {
-      "key": "zy360",
-      "name": "360资源"
+      "key": "1080zyk",
+      "name": "1080资源"
+    },
+    {
+      "key": "yzzy",
+      "name": "优质资源"
     }
   ],
   "unknownKeys": []
