@@ -1,26 +1,26 @@
 {
   "summary": {
-    "date": "2026-12-11",
-    "ok": 62,
-    "fail": 12,
-    "confirmedDead": 3,
+    "date": "2026-12-12",
+    "ok": 60,
+    "fail": 14,
+    "confirmedDead": 2,
     "unknown": 0,
-    "relayUsable": 2,
+    "relayRescued": 1,
     "purged": 0,
     "promoted": 0,
     "recovered": 0,
-    "degraded": 3,
-    "polluting": 9,
-    "depolluted": 2,
+    "degraded": 2,
+    "polluting": 12,
+    "depolluted": 0,
     "poolSize": 0,
     "tierCounts": {
-      "lite": 34,
-      "adult": 52,
-      "full": 65
+      "lite": 33,
+      "adult": 50,
+      "full": 62
     },
     "relayEnabled": true,
     "judgedBy": "relay",
-    "at": "2026-12-11T08:30:08.366Z"
+    "at": "2026-12-12T08:42:59.670Z"
   },
   "purged": [],
   "promoted": [],
@@ -54,9 +54,30 @@
       "note": "list ok(20) but search http"
     },
     {
+      "key": "wujin",
+      "name": "无尽资源",
+      "since": "2026-12-12",
+      "reason": "polluting",
+      "note": "忽略搜索词：搜不存在的词仍返回 20 条"
+    },
+    {
+      "key": "naixxzy_com",
+      "name": "🔞奶香资源",
+      "since": "2026-12-04",
+      "reason": "listonly",
+      "note": "list ok(50) but search notjson"
+    },
+    {
       "key": "zuidazy_co",
       "name": "🎬最大点播",
       "since": "2026-12-04",
+      "reason": "polluting",
+      "note": "忽略搜索词：搜不存在的词仍返回 20 条"
+    },
+    {
+      "key": "wujinzy_com",
+      "name": "🎬无尽影视",
+      "since": "2026-12-12",
       "reason": "polluting",
       "note": "忽略搜索词：搜不存在的词仍返回 20 条"
     },
@@ -89,15 +110,6 @@
       "note": "list ok(20) but search notjson"
     }
   ],
-  "depolluted": [
-    {
-      "key": "1080zyk",
-      "name": "1080资源"
-    },
-    {
-      "key": "yzzy",
-      "name": "优质资源"
-    }
-  ],
+  "depolluted": [],
   "unknownKeys": []
 }

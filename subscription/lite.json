@@ -64,16 +64,6 @@
       "changeable": 1
     },
     {
-      "key": "wujin",
-      "name": "无尽资源",
-      "type": 1,
-      "api": "https://tyue.cc.cd/?url=https%3A%2F%2Fapi.wujinapi.me%2Fapi.php%2Fprovide%2Fvod%2F",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1,
-      "changeable": 1
-    },
-    {
       "key": "ikun",
       "name": "iKun资源",
       "type": 1,
