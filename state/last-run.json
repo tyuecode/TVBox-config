@@ -1,8 +1,8 @@
 {
   "summary": {
-    "date": "2026-12-14",
-    "ok": 60,
-    "fail": 14,
+    "date": "2026-12-15",
+    "ok": 58,
+    "fail": 16,
     "confirmedDead": 2,
     "unknown": 0,
     "relayRescued": 0,
@@ -10,17 +10,17 @@
     "promoted": 0,
     "recovered": 0,
     "degraded": 2,
-    "polluting": 12,
+    "polluting": 14,
     "depolluted": 0,
     "poolSize": 0,
     "tierCounts": {
       "lite": 33,
-      "adult": 50,
-      "full": 62
+      "adult": 48,
+      "full": 60
     },
     "relayEnabled": true,
     "judgedBy": "relay",
-    "at": "2026-12-14T07:02:11.713Z"
+    "at": "2026-12-15T13:17:19.995Z"
   },
   "purged": [],
   "promoted": [],
@@ -59,6 +59,20 @@
       "since": "2026-12-12",
       "reason": "polluting",
       "note": "忽略搜索词：搜不存在的词仍返回 20 条"
+    },
+    {
+      "key": "hsckzy_xyz",
+      "name": "🔞黄色仓库",
+      "since": "2026-12-15",
+      "reason": "listonly",
+      "note": "list ok(20) but search http"
+    },
+    {
+      "key": "lbapi9_com",
+      "name": "🔞乐播资源",
+      "since": "2026-12-15",
+      "reason": "unsearchable",
+      "note": "自搜失败：搜自己的「高桥千凛-「轻俏」」返回 0 条"
     },
     {
       "key": "naixxzy_com",
