@@ -1,28 +1,41 @@
 {
   "summary": {
-    "date": "2026-12-15",
-    "ok": 58,
-    "fail": 16,
-    "confirmedDead": 2,
+    "date": "2026-12-16",
+    "ok": 57,
+    "fail": 17,
+    "confirmedDead": 5,
     "unknown": 0,
     "relayRescued": 0,
-    "purged": 0,
+    "purged": 2,
     "promoted": 0,
     "recovered": 0,
-    "degraded": 2,
-    "polluting": 14,
-    "depolluted": 0,
+    "degraded": 3,
+    "polluting": 12,
+    "depolluted": 2,
     "poolSize": 0,
     "tierCounts": {
-      "lite": 33,
+      "lite": 31,
       "adult": 48,
       "full": 60
     },
     "relayEnabled": true,
     "judgedBy": "relay",
-    "at": "2026-12-15T13:17:19.995Z"
+    "at": "2026-12-16T08:01:02.777Z"
   },
-  "purged": [],
+  "purged": [
+    {
+      "key": "bdzy",
+      "name": "百度资源",
+      "failStreak": 7,
+      "lastVerdict": "http"
+    },
+    {
+      "key": "lovedan_net",
+      "name": "lovedan_net",
+      "failStreak": 7,
+      "lastVerdict": "http"
+    }
+  ],
   "promoted": [],
   "polluting": [
     {
@@ -59,20 +72,6 @@
       "since": "2026-12-12",
       "reason": "polluting",
       "note": "忽略搜索词：搜不存在的词仍返回 20 条"
-    },
-    {
-      "key": "hsckzy_xyz",
-      "name": "🔞黄色仓库",
-      "since": "2026-12-15",
-      "reason": "listonly",
-      "note": "list ok(20) but search http"
-    },
-    {
-      "key": "lbapi9_com",
-      "name": "🔞乐播资源",
-      "since": "2026-12-15",
-      "reason": "unsearchable",
-      "note": "自搜失败：搜自己的「高桥千凛-「轻俏」」返回 0 条"
     },
     {
       "key": "naixxzy_com",
@@ -124,6 +123,15 @@
       "note": "list ok(20) but search notjson"
     }
   ],
-  "depolluted": [],
+  "depolluted": [
+    {
+      "key": "hsckzy_xyz",
+      "name": "🔞黄色仓库"
+    },
+    {
+      "key": "lbapi9_com",
+      "name": "🔞乐播资源"
+    }
+  ],
   "unknownKeys": []
 }

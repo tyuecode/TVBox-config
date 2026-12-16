@@ -84,16 +84,6 @@
       "changeable": 1
     },
     {
-      "key": "bdzy",
-      "name": "百度资源",
-      "type": 1,
-      "api": "https://tyue.cc.cd/?url=https%3A%2F%2Fapi.apibdzy.com%2Fapi.php%2Fprovide%2Fvod%2F",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1,
-      "changeable": 1
-    },
-    {
       "key": "hongniuzy",
       "name": "红牛资源",
       "type": 1,
@@ -320,6 +310,17 @@
       "ext": "https://xiaojizy.live"
     },
     {
+      "key": "hsckzy_xyz",
+      "name": "🔞黄色仓库",
+      "type": 1,
+      "api": "https://tyue.cc.cd/?url=https%3A%2F%2Fhsckzy.xyz%2Fapi.php%2Fprovide%2Fvod",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "changeable": 1,
+      "ext": "https://hsckzy.xyz"
+    },
+    {
       "key": "apidanaizi_com",
       "name": "🔞-大奶子-",
       "type": 1,
@@ -340,6 +341,17 @@
       "filterable": 1,
       "changeable": 1,
       "ext": "https://jkunzyapi.com"
+    },
+    {
+      "key": "lbapi9_com",
+      "name": "🔞乐播资源",
+      "type": 1,
+      "api": "https://tyue.cc.cd/?url=https%3A%2F%2Flbapi9.com%2Fapi.php%2Fprovide%2Fvod",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "changeable": 1,
+      "ext": "https://lbapi9.com"
     },
     {
       "key": "slapibf_com",
@@ -539,16 +551,6 @@
       "name": "cdn_dzzyapi_com",
       "type": 1,
       "api": "https://tyue.cc.cd/?url=https%3A%2F%2Fcdn.dzzyapi.com%2Fapi.php%2Fprovide%2Fvod",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1,
-      "changeable": 1
-    },
-    {
-      "key": "lovedan_net",
-      "name": "lovedan_net",
-      "type": 1,
-      "api": "https://tyue.cc.cd/?url=https%3A%2F%2Flovedan.net%2Fapi.php%2Fprovide%2Fvod",
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1,
