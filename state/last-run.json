@@ -1,41 +1,28 @@
 {
   "summary": {
-    "date": "2026-12-16",
-    "ok": 57,
-    "fail": 17,
-    "confirmedDead": 5,
+    "date": "2026-12-17",
+    "ok": 59,
+    "fail": 13,
+    "confirmedDead": 0,
     "unknown": 0,
     "relayRescued": 0,
-    "purged": 2,
+    "purged": 0,
     "promoted": 0,
-    "recovered": 0,
-    "degraded": 3,
-    "polluting": 12,
-    "depolluted": 2,
+    "recovered": 3,
+    "degraded": 0,
+    "polluting": 13,
+    "depolluted": 0,
     "poolSize": 0,
     "tierCounts": {
       "lite": 31,
-      "adult": 48,
-      "full": 60
+      "adult": 47,
+      "full": 59
     },
     "relayEnabled": true,
     "judgedBy": "relay",
-    "at": "2026-12-16T08:01:02.777Z"
+    "at": "2026-12-16T23:25:19.414Z"
   },
-  "purged": [
-    {
-      "key": "bdzy",
-      "name": "百度资源",
-      "failStreak": 7,
-      "lastVerdict": "http"
-    },
-    {
-      "key": "lovedan_net",
-      "name": "lovedan_net",
-      "failStreak": 7,
-      "lastVerdict": "http"
-    }
-  ],
+  "purged": [],
   "promoted": [],
   "polluting": [
     {
@@ -72,6 +59,13 @@
       "since": "2026-12-12",
       "reason": "polluting",
       "note": "忽略搜索词：搜不存在的词仍返回 20 条"
+    },
+    {
+      "key": "lbapi9_com",
+      "name": "🔞乐播资源",
+      "since": "2026-12-17",
+      "reason": "unsearchable",
+      "note": "自搜失败：搜自己的「natsu067-户外抽插喷水调」返回 0 条"
     },
     {
       "key": "naixxzy_com",
@@ -123,15 +117,6 @@
       "note": "list ok(20) but search notjson"
     }
   ],
-  "depolluted": [
-    {
-      "key": "hsckzy_xyz",
-      "name": "🔞黄色仓库"
-    },
-    {
-      "key": "lbapi9_com",
-      "name": "🔞乐播资源"
-    }
-  ],
+  "depolluted": [],
   "unknownKeys": []
 }
