@@ -1,15 +1,15 @@
 {
   "summary": {
-    "date": "2026-12-18",
-    "ok": 59,
-    "fail": 13,
-    "confirmedDead": 0,
+    "date": "2026-12-19",
+    "ok": 58,
+    "fail": 14,
+    "confirmedDead": 1,
     "unknown": 0,
     "relayRescued": 0,
     "purged": 0,
     "promoted": 0,
     "recovered": 0,
-    "degraded": 0,
+    "degraded": 1,
     "polluting": 13,
     "depolluted": 0,
     "poolSize": 0,
@@ -20,7 +20,7 @@
     },
     "relayEnabled": true,
     "judgedBy": "relay",
-    "at": "2026-12-17T21:09:17.423Z"
+    "at": "2026-12-18T21:05:27.996Z"
   },
   "purged": [],
   "promoted": [],
@@ -65,7 +65,7 @@
       "name": "🔞乐播资源",
       "since": "2026-12-17",
       "reason": "unsearchable",
-      "note": "自搜失败：搜自己的「小夏-女仆装」返回 0 条"
+      "note": "自搜失败：搜自己的「Ms. Rin-「哥特修女」」返回 0 条"
     },
     {
       "key": "naixxzy_com",
