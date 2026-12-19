@@ -1,26 +1,26 @@
 {
   "summary": {
-    "date": "2026-12-19",
-    "ok": 58,
-    "fail": 14,
-    "confirmedDead": 1,
+    "date": "2026-12-20",
+    "ok": 57,
+    "fail": 15,
+    "confirmedDead": 3,
     "unknown": 0,
     "relayRescued": 0,
     "purged": 0,
     "promoted": 0,
     "recovered": 0,
-    "degraded": 1,
-    "polluting": 13,
-    "depolluted": 0,
+    "degraded": 3,
+    "polluting": 12,
+    "depolluted": 1,
     "poolSize": 0,
     "tierCounts": {
       "lite": 31,
-      "adult": 47,
-      "full": 59
+      "adult": 48,
+      "full": 60
     },
     "relayEnabled": true,
     "judgedBy": "relay",
-    "at": "2026-12-18T21:05:27.996Z"
+    "at": "2026-12-19T20:13:34.069Z"
   },
   "purged": [],
   "promoted": [],
@@ -59,13 +59,6 @@
       "since": "2026-12-12",
       "reason": "polluting",
       "note": "忽略搜索词：搜不存在的词仍返回 20 条"
-    },
-    {
-      "key": "lbapi9_com",
-      "name": "🔞乐播资源",
-      "since": "2026-12-17",
-      "reason": "unsearchable",
-      "note": "自搜失败：搜自己的「Ms. Rin-「哥特修女」」返回 0 条"
     },
     {
       "key": "naixxzy_com",
@@ -117,6 +110,11 @@
       "note": "list ok(20) but search notjson"
     }
   ],
-  "depolluted": [],
+  "depolluted": [
+    {
+      "key": "lbapi9_com",
+      "name": "🔞乐播资源"
+    }
+  ],
   "unknownKeys": []
 }
