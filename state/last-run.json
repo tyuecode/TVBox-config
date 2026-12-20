@@ -1,17 +1,17 @@
 {
   "summary": {
-    "date": "2026-12-20",
-    "ok": 57,
-    "fail": 15,
-    "confirmedDead": 3,
+    "date": "2026-12-21",
+    "ok": 58,
+    "fail": 14,
+    "confirmedDead": 2,
     "unknown": 0,
     "relayRescued": 0,
     "purged": 0,
     "promoted": 0,
-    "recovered": 0,
-    "degraded": 3,
+    "recovered": 2,
+    "degraded": 2,
     "polluting": 12,
-    "depolluted": 1,
+    "depolluted": 0,
     "poolSize": 0,
     "tierCounts": {
       "lite": 31,
@@ -20,7 +20,7 @@
     },
     "relayEnabled": true,
     "judgedBy": "relay",
-    "at": "2026-12-19T20:13:34.069Z"
+    "at": "2026-12-20T20:33:30.293Z"
   },
   "purged": [],
   "promoted": [],
@@ -110,11 +110,6 @@
       "note": "list ok(20) but search notjson"
     }
   ],
-  "depolluted": [
-    {
-      "key": "lbapi9_com",
-      "name": "🔞乐播资源"
-    }
-  ],
+  "depolluted": [],
   "unknownKeys": []
 }

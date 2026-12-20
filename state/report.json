@@ -389,5 +389,28 @@
     "relayEnabled": true,
     "judgedBy": "relay",
     "at": "2026-12-19T20:13:34.069Z"
+  },
+  {
+    "date": "2026-12-21",
+    "ok": 58,
+    "fail": 14,
+    "confirmedDead": 2,
+    "unknown": 0,
+    "relayRescued": 0,
+    "purged": 0,
+    "promoted": 0,
+    "recovered": 2,
+    "degraded": 2,
+    "polluting": 12,
+    "depolluted": 0,
+    "poolSize": 0,
+    "tierCounts": {
+      "lite": 31,
+      "adult": 48,
+      "full": 60
+    },
+    "relayEnabled": true,
+    "judgedBy": "relay",
+    "at": "2026-12-20T20:33:30.293Z"
   }
 ]
