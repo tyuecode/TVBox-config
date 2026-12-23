@@ -1,26 +1,26 @@
 {
   "summary": {
-    "date": "2026-12-23",
+    "date": "2026-12-24",
     "ok": 58,
     "fail": 14,
-    "confirmedDead": 2,
+    "confirmedDead": 1,
     "unknown": 0,
     "relayRescued": 0,
     "purged": 0,
     "promoted": 0,
-    "recovered": 0,
-    "degraded": 2,
-    "polluting": 12,
+    "recovered": 1,
+    "degraded": 1,
+    "polluting": 13,
     "depolluted": 0,
     "poolSize": 0,
     "tierCounts": {
       "lite": 31,
-      "adult": 48,
-      "full": 60
+      "adult": 47,
+      "full": 59
     },
     "relayEnabled": true,
     "judgedBy": "relay",
-    "at": "2026-12-22T21:53:36.012Z"
+    "at": "2026-12-23T21:55:20.961Z"
   },
   "purged": [],
   "promoted": [],
@@ -57,6 +57,13 @@
       "key": "wujin",
       "name": "无尽资源",
       "since": "2026-12-12",
+      "reason": "polluting",
+      "note": "忽略搜索词：搜不存在的词仍返回 20 条"
+    },
+    {
+      "key": "xiaojizy_live",
+      "name": "🔞小鸡资源",
+      "since": "2026-12-24",
       "reason": "polluting",
       "note": "忽略搜索词：搜不存在的词仍返回 20 条"
     },

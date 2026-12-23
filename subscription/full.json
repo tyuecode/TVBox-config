@@ -299,17 +299,6 @@
       "ext": "https://apilsbzy1.com"
     },
     {
-      "key": "xiaojizy_live",
-      "name": "🔞小鸡资源",
-      "type": 1,
-      "api": "https://tyue.cc.cd/?url=https%3A%2F%2Fapi.xiaojizy.live%2Fprovide%2Fvod",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1,
-      "changeable": 1,
-      "ext": "https://xiaojizy.live"
-    },
-    {
       "key": "hsckzy_xyz",
       "name": "🔞黄色仓库",
       "type": 1,
