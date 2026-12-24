@@ -1,28 +1,35 @@
 {
   "summary": {
-    "date": "2026-12-24",
+    "date": "2026-12-25",
     "ok": 58,
     "fail": 14,
     "confirmedDead": 1,
     "unknown": 0,
     "relayRescued": 0,
-    "purged": 0,
+    "purged": 1,
     "promoted": 0,
-    "recovered": 1,
-    "degraded": 1,
+    "recovered": 0,
+    "degraded": 0,
     "polluting": 13,
-    "depolluted": 0,
+    "depolluted": 1,
     "poolSize": 0,
     "tierCounts": {
-      "lite": 31,
+      "lite": 30,
       "adult": 47,
-      "full": 59
+      "full": 58
     },
     "relayEnabled": true,
     "judgedBy": "relay",
-    "at": "2026-12-23T21:55:20.961Z"
+    "at": "2026-12-24T21:57:57.324Z"
   },
-  "purged": [],
+  "purged": [
+    {
+      "key": "www_maoyanzy_com",
+      "name": "🎬猫眼资源",
+      "failStreak": 7,
+      "lastVerdict": "http"
+    }
+  ],
   "promoted": [],
   "polluting": [
     {
@@ -57,13 +64,6 @@
       "key": "wujin",
       "name": "无尽资源",
       "since": "2026-12-12",
-      "reason": "polluting",
-      "note": "忽略搜索词：搜不存在的词仍返回 20 条"
-    },
-    {
-      "key": "xiaojizy_live",
-      "name": "🔞小鸡资源",
-      "since": "2026-12-24",
       "reason": "polluting",
       "note": "忽略搜索词：搜不存在的词仍返回 20 条"
     },
@@ -115,8 +115,20 @@
       "since": "2026-12-04",
       "reason": "listonly",
       "note": "list ok(20) but search notjson"
+    },
+    {
+      "key": "ffzy_tv",
+      "name": "ffzy_tv",
+      "since": "2026-12-25",
+      "reason": "unsearchable",
+      "note": "自搜失败：搜自己的「GROTESQQQUE-怪异-」返回 0 条"
     }
   ],
-  "depolluted": [],
+  "depolluted": [
+    {
+      "key": "xiaojizy_live",
+      "name": "🔞小鸡资源"
+    }
+  ],
   "unknownKeys": []
 }

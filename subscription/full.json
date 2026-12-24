@@ -211,17 +211,6 @@
       "ext": "https://api.guangsuapi.com"
     },
     {
-      "key": "www_maoyanzy_com",
-      "name": "🎬猫眼资源",
-      "type": 1,
-      "api": "https://tyue.cc.cd/?url=https%3A%2F%2Fapi.maoyanapi.top%2Fapi.php%2Fprovide%2Fvod",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1,
-      "changeable": 1,
-      "ext": "https://www.maoyanzy.com"
-    },
-    {
       "key": "api_ukuapi88_com",
       "name": "🎬U酷影视",
       "type": 1,
@@ -297,6 +286,17 @@
       "filterable": 1,
       "changeable": 1,
       "ext": "https://apilsbzy1.com"
+    },
+    {
+      "key": "xiaojizy_live",
+      "name": "🔞小鸡资源",
+      "type": 1,
+      "api": "https://tyue.cc.cd/?url=https%3A%2F%2Fapi.xiaojizy.live%2Fprovide%2Fvod",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "changeable": 1,
+      "ext": "https://xiaojizy.live"
     },
     {
       "key": "hsckzy_xyz",
@@ -500,16 +500,6 @@
       "name": "cj_ffzyapi_com",
       "type": 1,
       "api": "https://tyue.cc.cd/?url=http%3A%2F%2Fcj.ffzyapi.com%2Fapi.php%2Fprovide%2Fvod",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1,
-      "changeable": 1
-    },
-    {
-      "key": "ffzy_tv",
-      "name": "ffzy_tv",
-      "type": 1,
-      "api": "https://tyue.cc.cd/?url=https%3A%2F%2Fffzy.tv%2Fapi.php%2Fprovide%2Fvod",
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1,
