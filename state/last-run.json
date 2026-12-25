@@ -1,36 +1,42 @@
 {
   "summary": {
-    "date": "2026-12-25",
-    "ok": 58,
+    "date": "2026-12-26",
+    "ok": 57,
     "fail": 14,
-    "confirmedDead": 1,
+    "confirmedDead": 0,
     "unknown": 0,
     "relayRescued": 0,
-    "purged": 1,
-    "promoted": 0,
+    "purged": 0,
+    "promoted": 2,
     "recovered": 0,
     "degraded": 0,
-    "polluting": 13,
+    "polluting": 14,
     "depolluted": 1,
-    "poolSize": 0,
+    "poolSize": 1,
     "tierCounts": {
-      "lite": 30,
+      "lite": 31,
       "adult": 47,
-      "full": 58
+      "full": 59
     },
     "relayEnabled": true,
     "judgedBy": "relay",
-    "at": "2026-12-24T21:57:57.324Z"
+    "at": "2026-12-25T21:56:25.569Z"
   },
-  "purged": [
+  "purged": [],
+  "promoted": [
     {
-      "key": "www_maoyanzy_com",
-      "name": "🎬猫眼资源",
-      "failStreak": 7,
-      "lastVerdict": "http"
+      "key": "api_juliang_live",
+      "name": "api_juliang_live",
+      "tier": "lite",
+      "source": "discovery:qist/jsm"
+    },
+    {
+      "key": "lzzyapi_com",
+      "name": "lzzyapi_com",
+      "tier": "adult",
+      "source": "discovery:qist/99188"
     }
   ],
-  "promoted": [],
   "polluting": [
     {
       "key": "tyyszy",
@@ -64,6 +70,20 @@
       "key": "wujin",
       "name": "无尽资源",
       "since": "2026-12-12",
+      "reason": "polluting",
+      "note": "忽略搜索词：搜不存在的词仍返回 20 条"
+    },
+    {
+      "key": "lzi",
+      "name": "量子资源",
+      "since": "2026-12-26",
+      "reason": "listonly",
+      "note": "list ok(20) but search http"
+    },
+    {
+      "key": "xiaojizy_live",
+      "name": "🔞小鸡资源",
+      "since": "2026-12-26",
       "reason": "polluting",
       "note": "忽略搜索词：搜不存在的词仍返回 20 条"
     },
@@ -115,19 +135,12 @@
       "since": "2026-12-04",
       "reason": "listonly",
       "note": "list ok(20) but search notjson"
-    },
-    {
-      "key": "ffzy_tv",
-      "name": "ffzy_tv",
-      "since": "2026-12-25",
-      "reason": "unsearchable",
-      "note": "自搜失败：搜自己的「GROTESQQQUE-怪异-」返回 0 条"
     }
   ],
   "depolluted": [
     {
-      "key": "xiaojizy_live",
-      "name": "🔞小鸡资源"
+      "key": "ffzy_tv",
+      "name": "ffzy_tv"
     }
   ],
   "unknownKeys": []
