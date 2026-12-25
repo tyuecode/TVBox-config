@@ -1,1 +1,56 @@
-[]
+[
+  {
+    "key": "api_juliang_live",
+    "name": "api_juliang_live",
+    "api": "https://api.juliang.live/api/provide/vod",
+    "tiers": [
+      "lite",
+      "adult",
+      "full"
+    ],
+    "isAdult": false,
+    "status": "pending",
+    "healthOk": true,
+    "failStreak": 0,
+    "addedAt": "2026-12-25",
+    "source": "discovery:qist/jsm",
+    "lastOk": "2026-12-25",
+    "items": 20
+  },
+  {
+    "key": "lzzyapi_com",
+    "name": "lzzyapi_com",
+    "api": "https://lzzyapi.com/api.php/provide/vod",
+    "tiers": [
+      "lite",
+      "adult",
+      "full"
+    ],
+    "isAdult": false,
+    "status": "pending",
+    "healthOk": true,
+    "failStreak": 0,
+    "addedAt": "2026-12-25",
+    "source": "discovery:qist/99188",
+    "lastOk": "2026-12-25",
+    "items": 20
+  },
+  {
+    "key": "apibfzy_com",
+    "name": "apibfzy_com",
+    "api": "https://apibfzy.com/api.php/provide/vod",
+    "tiers": [
+      "lite",
+      "adult",
+      "full"
+    ],
+    "isAdult": false,
+    "status": "pending",
+    "healthOk": true,
+    "failStreak": 0,
+    "addedAt": "2026-12-25",
+    "source": "discovery:qist/jsm",
+    "lastOk": "2026-12-25",
+    "items": 20
+  }
+]

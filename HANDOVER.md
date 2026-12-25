@@ -1,7 +1,7 @@
 # TVBox Mesh 项目交接
 
 > 写给接手的新会话。看完这份就能继续工作，不需要重新摸索。
-> 最后更新：2026-12-09
+> 最后更新：2026-12-25
 
 ## 一句话说清
 
@@ -13,12 +13,12 @@
 
 ---
 
-## 当前状态（2026-12-09 晚，源发现改造后）
+## 当前状态（2026-12-25）
 
 ```
-订阅：lite 36 源 / adult 55 源 / full 73 源
-registry：active 57 / degraded 15 / polluting 10（共 82）
-备源池：3 个候选（均已验证可用，待命）
+订阅：lite 30 源 / adult 47 源 / full 58 源
+registry：active 58 / polluting 13 / purged 15（共 86）
+备源池：3 个候选（api_juliang_live / lzzyapi_com / apibfzy_com，均已实测可用，待命）
 Worker：2026-12-09-d  kvOnly=true
 KV 与仓库：完全对齐（三档逐字节核对一致）
 确诊：diagnose 五组检查全部 ✓
@@ -31,21 +31,19 @@ https://tyue.cc.cd/sub/adult.json
 https://tyue.cc.cd/sub/full.json
 ```
 
-### ⚠️ 即将发生的事
+### 近期变化（2026-12-10 ~ 12-25）
 
-**12 个源的 `failStreak` 已经是 6**，下次体检（每天自动跑）会触发剔除：
-
-```
-wolong  dbzy  mozhua  wwzy  p2100  api_wwzy_tv
-souavzyw_com  www_xxibaozyw_com  xiangjiaozyw_com
-dadizy11_com  semaozy1_com  aosikazy_com
-```
-
-这 12 个我经中转逐个复核过，**0/12 可用**，死法对得上（域名出售页 / 530 / 返回网页 / RSS）。
-剔除它们是正确的。备源池现在有 3 个候选，剔除 12 个最多补 3 个，
-**净减 9 个**，预期落到 lite 33 / adult 49 / full 64 左右。
-
-用户已确认**接受这个净减**（2026-12-09）。
+- **12-10**：12 个 `failStreak=6` 的源如期被剔除，补位 3 个，三档落到 32/49/62。
+  备源池被补空（0）。
+- **12-11**：3 个 polluting 源恢复，一度回到 34/52/65；同日另一轮审计修了 `tierLoad`
+  口径等（见下方「2026-12-11 审计结论」）。
+- **12-16**：再剔除 2 个（`bdzy`、`lovedan_net`）。
+- **12-25**：剔除 1 个（`www_maoyanzy_com`）。当日手动跑了两轮源发现，补进 3 个候选到池子。
+- **目前没有逼近剔除的源**：58 个 active 的 `failStreak` 全是 0。
+  13 个 polluting（移出订阅、不删源）里：4 个忽略搜索词
+  （`zuid`、`zuidazy_co`、`wujin`、`wujinzy_com`）、8 个搜索接口不通、1 个自搜失败（`ffzy_tv`）。
+- **注意**：`discover` 只在手动 `workflow_dispatch` 带 `discover=true` 时才跑；
+  每日定时体检不会自动补池。池子补满后要记得适时手动跑一次，否则又会空。
 
 ---
 
@@ -53,7 +51,7 @@ dadizy11_com  semaozy1_com  aosikazy_com
 
 ```
 GitHub Actions（每天 01:10 CST，实际延迟 6-12 小时）
-  ├─ 体检 82 个源（经 Cloudflare 中转）
+  ├─ 体检全部未剔除源（当前 71 个，经 Cloudflare 中转）
   ├─ 状态机：7 天剔除 + 补位
   ├─ 生成三档订阅 → commit
   └─ POST /admin/push → Worker 写进 KV
@@ -188,6 +186,7 @@ KV 有就返回，没有就明确 503。**不要加回源兜底**——试过，
 ### 已知的架构约束（不是 bug）
 
 - **源数会持续缓降**：type:1 供给在萎缩，池子 2026-12-11 已补空（0 个）。
+  2026-12-25 手动跑两轮源发现补进 3 个候选（`api_juliang_live`、`lzzyapi_com`、`apibfzy_com`）。
   这是生态趋势，不是代码问题。
 - **中转是单点**：Worker 挂了订阅全挂。但订阅本身存 KV，Worker 只负责转发，
   风险可控。
