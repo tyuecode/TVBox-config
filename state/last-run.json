@@ -1,42 +1,29 @@
 {
   "summary": {
-    "date": "2026-12-26",
-    "ok": 57,
-    "fail": 14,
-    "confirmedDead": 0,
+    "date": "2026-12-27",
+    "ok": 60,
+    "fail": 13,
+    "confirmedDead": 1,
     "unknown": 0,
     "relayRescued": 0,
     "purged": 0,
-    "promoted": 2,
+    "promoted": 0,
     "recovered": 0,
-    "degraded": 0,
-    "polluting": 14,
+    "degraded": 1,
+    "polluting": 12,
     "depolluted": 1,
     "poolSize": 1,
     "tierCounts": {
-      "lite": 31,
-      "adult": 47,
-      "full": 59
+      "lite": 32,
+      "adult": 49,
+      "full": 61
     },
     "relayEnabled": true,
     "judgedBy": "relay",
-    "at": "2026-12-25T21:56:25.569Z"
+    "at": "2026-12-26T20:48:46.211Z"
   },
   "purged": [],
-  "promoted": [
-    {
-      "key": "api_juliang_live",
-      "name": "api_juliang_live",
-      "tier": "lite",
-      "source": "discovery:qist/jsm"
-    },
-    {
-      "key": "lzzyapi_com",
-      "name": "lzzyapi_com",
-      "tier": "adult",
-      "source": "discovery:qist/99188"
-    }
-  ],
+  "promoted": [],
   "polluting": [
     {
       "key": "tyyszy",
@@ -70,20 +57,6 @@
       "key": "wujin",
       "name": "无尽资源",
       "since": "2026-12-12",
-      "reason": "polluting",
-      "note": "忽略搜索词：搜不存在的词仍返回 20 条"
-    },
-    {
-      "key": "lzi",
-      "name": "量子资源",
-      "since": "2026-12-26",
-      "reason": "listonly",
-      "note": "list ok(20) but search http"
-    },
-    {
-      "key": "xiaojizy_live",
-      "name": "🔞小鸡资源",
-      "since": "2026-12-26",
       "reason": "polluting",
       "note": "忽略搜索词：搜不存在的词仍返回 20 条"
     },
@@ -139,8 +112,8 @@
   ],
   "depolluted": [
     {
-      "key": "ffzy_tv",
-      "name": "ffzy_tv"
+      "key": "lzi",
+      "name": "量子资源"
     }
   ],
   "unknownKeys": []
