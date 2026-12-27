@@ -1,29 +1,36 @@
 {
   "summary": {
-    "date": "2026-12-27",
-    "ok": 60,
-    "fail": 13,
-    "confirmedDead": 1,
+    "date": "2026-12-28",
+    "ok": 58,
+    "fail": 15,
+    "confirmedDead": 0,
     "unknown": 0,
-    "relayRescued": 0,
+    "relayRescued": 2,
     "purged": 0,
-    "promoted": 0,
+    "promoted": 1,
     "recovered": 0,
-    "degraded": 1,
-    "polluting": 12,
-    "depolluted": 1,
-    "poolSize": 1,
+    "degraded": 0,
+    "polluting": 15,
+    "depolluted": 0,
+    "poolSize": 0,
     "tierCounts": {
       "lite": 32,
-      "adult": 49,
-      "full": 61
+      "adult": 47,
+      "full": 59
     },
     "relayEnabled": true,
     "judgedBy": "relay",
-    "at": "2026-12-26T20:48:46.211Z"
+    "at": "2026-12-27T21:24:24.315Z"
   },
   "purged": [],
-  "promoted": [],
+  "promoted": [
+    {
+      "key": "apibfzy_com",
+      "name": "apibfzy_com",
+      "tier": "lite",
+      "source": "discovery:qist/jsm"
+    }
+  ],
   "polluting": [
     {
       "key": "tyyszy",
@@ -59,6 +66,27 @@
       "since": "2026-12-12",
       "reason": "polluting",
       "note": "忽略搜索词：搜不存在的词仍返回 20 条"
+    },
+    {
+      "key": "lzi",
+      "name": "量子资源",
+      "since": "2026-12-28",
+      "reason": "unsearchable",
+      "note": "自搜失败：搜自己的「天赋2026」返回 0 条"
+    },
+    {
+      "key": "xiaojizy_live",
+      "name": "🔞小鸡资源",
+      "since": "2026-12-26",
+      "reason": "polluting",
+      "note": "忽略搜索词：搜不存在的词仍返回 20 条"
+    },
+    {
+      "key": "lbapi9_com",
+      "name": "🔞乐播资源",
+      "since": "2026-12-28",
+      "reason": "unsearchable",
+      "note": "自搜失败：搜自己的「玻璃泡芙-校服装」返回 0 条"
     },
     {
       "key": "naixxzy_com",
@@ -110,11 +138,6 @@
       "note": "list ok(20) but search notjson"
     }
   ],
-  "depolluted": [
-    {
-      "key": "lzi",
-      "name": "量子资源"
-    }
-  ],
+  "depolluted": [],
   "unknownKeys": []
 }

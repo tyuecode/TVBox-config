@@ -74,16 +74,6 @@
       "changeable": 1
     },
     {
-      "key": "lzi",
-      "name": "量子资源",
-      "type": 1,
-      "api": "https://tyue.cc.cd/?url=https%3A%2F%2Fcj.lziapi.com%2Fapi.php%2Fprovide%2Fvod%2F",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1,
-      "changeable": 1
-    },
-    {
       "key": "hongniuzy",
       "name": "红牛资源",
       "type": 1,
@@ -327,6 +317,16 @@
       "name": "lzzyapi_com",
       "type": 1,
       "api": "https://tyue.cc.cd/?url=https%3A%2F%2Flzzyapi.com%2Fapi.php%2Fprovide%2Fvod",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "changeable": 1
+    },
+    {
+      "key": "apibfzy_com",
+      "name": "apibfzy_com",
+      "type": 1,
+      "api": "https://tyue.cc.cd/?url=https%3A%2F%2Fapibfzy.com%2Fapi.php%2Fprovide%2Fvod",
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1,
