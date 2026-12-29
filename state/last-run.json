@@ -1,13 +1,13 @@
 {
   "summary": {
-    "date": "2026-12-28",
-    "ok": 58,
+    "date": "2026-12-29",
+    "ok": 59,
     "fail": 15,
     "confirmedDead": 0,
     "unknown": 0,
     "relayRescued": 2,
     "purged": 0,
-    "promoted": 1,
+    "promoted": 0,
     "recovered": 0,
     "degraded": 0,
     "polluting": 15,
@@ -20,17 +20,10 @@
     },
     "relayEnabled": true,
     "judgedBy": "relay",
-    "at": "2026-12-27T21:24:24.315Z"
+    "at": "2026-12-29T01:01:21.176Z"
   },
   "purged": [],
-  "promoted": [
-    {
-      "key": "apibfzy_com",
-      "name": "apibfzy_com",
-      "tier": "lite",
-      "source": "discovery:qist/jsm"
-    }
-  ],
+  "promoted": [],
   "polluting": [
     {
       "key": "tyyszy",
@@ -71,8 +64,8 @@
       "key": "lzi",
       "name": "量子资源",
       "since": "2026-12-28",
-      "reason": "unsearchable",
-      "note": "自搜失败：搜自己的「天赋2026」返回 0 条"
+      "reason": "listonly",
+      "note": "list ok(20) but search http"
     },
     {
       "key": "xiaojizy_live",
@@ -86,7 +79,7 @@
       "name": "🔞乐播资源",
       "since": "2026-12-28",
       "reason": "unsearchable",
-      "note": "自搜失败：搜自己的「玻璃泡芙-校服装」返回 0 条"
+      "note": "自搜失败：搜自己的「澪-水手服乳夹自慰」返回 0 条"
     },
     {
       "key": "naixxzy_com",
