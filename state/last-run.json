@@ -1,26 +1,26 @@
 {
   "summary": {
-    "date": "2026-12-30",
+    "date": "2026-12-31",
     "ok": 61,
     "fail": 13,
-    "confirmedDead": 1,
+    "confirmedDead": 0,
     "unknown": 0,
     "relayRescued": 0,
     "purged": 0,
     "promoted": 0,
     "recovered": 0,
-    "degraded": 1,
-    "polluting": 12,
-    "depolluted": 2,
+    "degraded": 0,
+    "polluting": 13,
+    "depolluted": 0,
     "poolSize": 0,
     "tierCounts": {
       "lite": 33,
-      "adult": 50,
-      "full": 62
+      "adult": 49,
+      "full": 61
     },
     "relayEnabled": true,
     "judgedBy": "relay",
-    "at": "2026-12-29T22:41:25.644Z"
+    "at": "2026-12-30T23:25:55.548Z"
   },
   "purged": [],
   "promoted": [],
@@ -57,6 +57,13 @@
       "key": "wujin",
       "name": "无尽资源",
       "since": "2026-12-12",
+      "reason": "polluting",
+      "note": "忽略搜索词：搜不存在的词仍返回 20 条"
+    },
+    {
+      "key": "xiaojizy_live",
+      "name": "🔞小鸡资源",
+      "since": "2026-12-26",
       "reason": "polluting",
       "note": "忽略搜索词：搜不存在的词仍返回 20 条"
     },
@@ -110,15 +117,6 @@
       "note": "list ok(20) but search notjson"
     }
   ],
-  "depolluted": [
-    {
-      "key": "lzi",
-      "name": "量子资源"
-    },
-    {
-      "key": "lbapi9_com",
-      "name": "🔞乐播资源"
-    }
-  ],
+  "depolluted": [],
   "unknownKeys": []
 }
