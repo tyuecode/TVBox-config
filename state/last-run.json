@@ -1,8 +1,8 @@
 {
   "summary": {
-    "date": "2026-12-31",
-    "ok": 61,
-    "fail": 13,
+    "date": "2027-01-01",
+    "ok": 60,
+    "fail": 14,
     "confirmedDead": 0,
     "unknown": 0,
     "relayRescued": 0,
@@ -10,17 +10,17 @@
     "promoted": 0,
     "recovered": 0,
     "degraded": 0,
-    "polluting": 13,
+    "polluting": 14,
     "depolluted": 0,
     "poolSize": 0,
     "tierCounts": {
       "lite": 33,
-      "adult": 49,
-      "full": 61
+      "adult": 48,
+      "full": 60
     },
     "relayEnabled": true,
     "judgedBy": "relay",
-    "at": "2026-12-30T23:25:55.548Z"
+    "at": "2026-12-31T22:38:32.332Z"
   },
   "purged": [],
   "promoted": [],
@@ -65,7 +65,14 @@
       "name": "🔞小鸡资源",
       "since": "2026-12-26",
       "reason": "polluting",
-      "note": "忽略搜索词：搜不存在的词仍返回 20 条"
+      "note": "忽略搜索词：搜不存在的词仍返回 1 条"
+    },
+    {
+      "key": "lbapi9_com",
+      "name": "🔞乐播资源",
+      "since": "2027-01-01",
+      "reason": "unsearchable",
+      "note": "自搜失败：搜自己的「小鸢宝宝-元旦特辑 双头玩具个人」返回 0 条"
     },
     {
       "key": "naixxzy_com",
